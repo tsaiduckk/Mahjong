@@ -1,8 +1,8 @@
 /* Draws traditional mahjong tile faces as inline SVG (viewBox 44 x 60).
    Needs glyphs.js (character outlines) loaded first. */
 const Tiles = (() => {
-  const INK = '#1c1b19', GREEN = '#1b6a4a', RED = '#be2f26', BLUE = '#1f4f8f', IV = '#f3ead2';
-  const PINK = '#d8665c', DRED = '#8d231c', BROWN = '#5a3a22', DGREEN = '#124a33';
+  const INK = '#1a1a1f', GREEN = '#2b5a2f', RED = '#cf2530', BLUE = '#16161a', IV = '#f5edd8';
+  const PINK = '#d8665c', DRED = '#8f1f1f', BROWN = '#5a3a22', DGREEN = '#143a1c';
   const NUMS = '一二三四伍六七八九';
 
   const NAMES = (() => {
@@ -31,154 +31,227 @@ const Tiles = (() => {
     return `<use href="#g${ch.codePointAt(0)}" transform="translate(${(cx - G.cx * s).toFixed(2)} ${(cy + G.cy * s).toFixed(2)}) scale(${s} ${-s})" fill="${fill}"/>`;
   };
 
-  // ---------- dots: a ring, a scalloped edge, then rings inward ----------
-  const dot = (x, y, r, c) =>
-    `<circle cx="${x}" cy="${y}" r="${r}" fill="${c}"/>` +
-    `<circle cx="${x}" cy="${y}" r="${r * 0.8}" fill="none" stroke="${IV}" stroke-width="${r * 0.14}" stroke-dasharray="${r * 0.3} ${r * 0.22}"/>` +
-    `<circle cx="${x}" cy="${y}" r="${r * 0.68}" fill="${IV}"/><circle cx="${x}" cy="${y}" r="${r * 0.57}" fill="${c}"/>` +
-    `<circle cx="${x}" cy="${y}" r="${r * 0.33}" fill="${IV}"/><circle cx="${x}" cy="${y}" r="${r * 0.19}" fill="${c}"/>`;
+  // ---------- dots: a solid disc with four white petals cut out, like a printed set ----------
+  const dot = (x, y, r, c) => {
+    const pet = [45, 135, 225, 315].map(a => `<ellipse cx="${(x + r * 0.5).toFixed(2)}" cy="${y}" rx="${(r * 0.33).toFixed(2)}" ry="${(r * 0.18).toFixed(2)}" transform="rotate(${a} ${x} ${y})" fill="${IV}"/>`).join('');
+    return `<circle cx="${x}" cy="${y}" r="${r}" fill="${c}"/>` +
+      `<circle cx="${x}" cy="${y}" r="${(r * 0.86).toFixed(2)}" fill="none" stroke="${IV}" stroke-width="${(r * 0.06).toFixed(2)}" opacity=".7"/>` + pet;
+  };
 
   const DOTS = {
-    2: [[22, 16, 9, GREEN], [22, 44, 9, RED]],
-    3: [[11, 12, 8, BLUE], [22, 30, 8, RED], [33, 48, 8, GREEN]],
-    4: [[13, 17, 8.5, GREEN], [31, 17, 8.5, BLUE], [13, 43, 8.5, BLUE], [31, 43, 8.5, GREEN]],
-    5: [[12, 15, 7.5, BLUE], [32, 15, 7.5, GREEN], [22, 30, 7.5, RED], [12, 45, 7.5, GREEN], [32, 45, 7.5, BLUE]],
-    6: [[13, 13, 7.5, GREEN], [31, 13, 7.5, GREEN], [13, 30, 7.5, RED], [31, 30, 7.5, RED], [13, 47, 7.5, RED], [31, 47, 7.5, RED]],
-    7: [[9, 10, 6.5, GREEN], [22, 15, 6.5, GREEN], [35, 20, 6.5, GREEN], [13, 37, 6.5, RED], [31, 37, 6.5, RED], [13, 51, 6.5, RED], [31, 51, 6.5, RED]],
-    8: [[14, 10, 6.5, BLUE], [30, 10, 6.5, BLUE], [14, 24, 6.5, BLUE], [30, 24, 6.5, BLUE], [14, 38, 6.5, BLUE], [30, 38, 6.5, BLUE], [14, 52, 6.5, BLUE], [30, 52, 6.5, BLUE]],
-    9: [[10, 12, 6.3, GREEN], [22, 12, 6.3, GREEN], [34, 12, 6.3, GREEN], [10, 30, 6.3, RED], [22, 30, 6.3, RED], [34, 30, 6.3, RED], [10, 48, 6.3, BLUE], [22, 48, 6.3, BLUE], [34, 48, 6.3, BLUE]],
+    2: [[22, 17, 9.2, GREEN], [22, 43, 9.2, BLUE]],
+    3: [[12.5, 14.5, 8.3, BLUE], [22.5, 31, 8.3, RED], [31.5, 46.5, 8.3, GREEN]],
+    4: [[13, 19, 7, GREEN], [31, 19, 7, BLUE], [13, 43, 7, BLUE], [31, 43, 7, GREEN]],
+    5: [[14, 17.5, 6.9, GREEN], [31, 17.5, 6.9, BLUE], [22.5, 30.4, 6.9, RED], [14, 43, 6.9, BLUE], [31, 43, 6.9, GREEN]],
+    6: [[15, 12.5, 6.6, GREEN], [29, 12.5, 6.6, GREEN], [15, 32.5, 6.6, RED], [29, 32.5, 6.6, RED], [15, 47.5, 6.6, RED], [29, 47.5, 6.6, RED]],
+    7: [[11.5, 10.5, 5.9, GREEN], [22, 17.5, 5.9, GREEN], [32.5, 24.5, 5.9, GREEN], [15.5, 37, 6.3, RED], [28.5, 37, 6.3, RED], [15.5, 50.5, 6.3, RED], [28.5, 50.5, 6.3, RED]],
+    8: [[15, 9.8, 6, BLUE], [28.5, 9.8, 6, BLUE], [15, 23.3, 6, BLUE], [28.5, 23.3, 6, BLUE], [15, 36.8, 6, BLUE], [28.5, 36.8, 6, BLUE], [15, 50.2, 6, BLUE], [28.5, 50.2, 6, BLUE]],
+    9: [[10.5, 14.3, 5.8, GREEN], [22, 14.3, 5.8, GREEN], [33.5, 14.3, 5.8, GREEN], [10.5, 30.4, 5.8, RED], [22, 30.4, 5.8, RED], [33.5, 30.4, 5.8, RED], [10.5, 46.2, 5.8, BLUE], [22, 46.2, 5.8, BLUE], [33.5, 46.2, 5.8, BLUE]],
   };
 
   function dots(n) {
-    if (n === 1) {   // the big rosette
-      const ring = (r, c) => `<circle cx="22" cy="30" r="${r}" fill="${c}"/>`;
-      const petals = Array.from({ length: 12 }, (_, i) => {
-        const a = i * Math.PI / 6;
-        return `<circle cx="${(22 + Math.cos(a) * 11.6).toFixed(2)}" cy="${(30 + Math.sin(a) * 11.6).toFixed(2)}" r="1.7" fill="${IV}"/>`;
-      }).join('');
-      return ring(17.5, GREEN) +
-        `<circle cx="22" cy="30" r="15" fill="none" stroke="${IV}" stroke-width="1.7" stroke-dasharray="2.7 2.1"/>` +
-        ring(12.6, IV) + ring(12, BLUE) + petals + ring(8.8, IV) + ring(8.1, RED) +
-        `<circle cx="22" cy="30" r="6" fill="none" stroke="${IV}" stroke-width="1.2" stroke-dasharray="1.8 1.5"/>` +
-        ring(4.4, IV) + ring(3.1, GREEN);
+    if (n === 1) {   // the big rosette: a green ring, a band of white petals, then a small red dot
+      const petals = Array.from({ length: 14 }, (_, i) => `<ellipse cx="${(22 + 11.3).toFixed(2)}" cy="30" rx="2.6" ry="1.45" transform="rotate(${(i * 360 / 14).toFixed(1)} 22 30)" fill="${IV}"/>`).join('');
+      return `<circle cx="22" cy="30" r="17.2" fill="${GREEN}"/>` +
+        `<circle cx="22" cy="30" r="15.4" fill="none" stroke="${IV}" stroke-width=".8"/>` + petals +
+        `<circle cx="22" cy="30" r="7.7" fill="${IV}"/>` + dot(22, 30, 6.6, RED);
     }
     return DOTS[n].map(([x, y, r, c]) => dot(x, y, r, c)).join('');
   }
 
-  // ---------- bamboo ----------
-  // A bamboo stick: dark outline, green body, a join in the middle, cut ends.
-  const stick = (x, y, c, h = 15, w = 6, rot = 0) => {
-    const tr = rot ? ` transform="rotate(${rot} ${x} ${y})"` : '';
-    return `<g${tr}><rect x="${x - w / 2}" y="${y - h / 2}" width="${w}" height="${h}" rx="${w * 0.14}" fill="${c}" stroke="${DGREEN}" stroke-width=".55"/>` +
-      `<rect x="${x - w / 2 - .3}" y="${y - .8}" width="${w + .6}" height="1.6" rx=".3" fill="${IV}" stroke="${DGREEN}" stroke-width=".35"/>` +
-      `<line x1="${x - w / 2}" y1="${y - h / 2 + 1.3}" x2="${x + w / 2}" y2="${y - h / 2 + 1.3}" stroke="${IV}" stroke-width=".45" opacity=".7"/>` +
-      `<line x1="${x - w / 2}" y1="${y + h / 2 - 1.3}" x2="${x + w / 2}" y2="${y + h / 2 - 1.3}" stroke="${IV}" stroke-width=".45" opacity=".7"/>` +
-      `<line x1="${x - w * 0.22}" y1="${y - h / 2 + 2}" x2="${x - w * 0.22}" y2="${y - 2.4}" stroke="${IV}" stroke-width=".6" opacity=".55"/>` +
-      `<line x1="${x - w * 0.22}" y1="${y + 2.4}" x2="${x - w * 0.22}" y2="${y + h / 2 - 2}" stroke="${IV}" stroke-width=".6" opacity=".55"/></g>`;
+  // ---------- bamboo: solid sticks of round lobes with white holes, measured from a printed set ----------
+  const BG = '#2c5a27', BK = '#151517', BR = '#cc2229';
+  // A stick is a row of lobes (one per hole). pts = hole centres, D = lobe width.
+  const lobes = (pts, c, D, join = false) => {
+    const r = D / 2, hole = (D * 0.18).toFixed(2), dot = (D * 0.075).toFixed(2);
+    let body = join ? `<path d="M${pts.map(p => p[0].toFixed(2) + ' ' + p[1].toFixed(2)).join(' L')}" fill="none" stroke="${c}" stroke-width="${(D * 0.92).toFixed(2)}" stroke-linejoin="round" stroke-linecap="round"/>` : '', holes = '', dots = '';
+    pts.forEach(([x, y], i) => {
+      body += `<circle cx="${x.toFixed(2)}" cy="${y.toFixed(2)}" r="${r}" fill="${c}"/>`;
+      holes += `<circle cx="${x.toFixed(2)}" cy="${y.toFixed(2)}" r="${hole}" fill="${IV}"/>`;
+      if (i) {
+        const [px, py] = pts[i - 1], mx = (x + px) / 2, my = (y + py) / 2;
+        body += `<circle cx="${mx.toFixed(2)}" cy="${my.toFixed(2)}" r="${(r * 0.84).toFixed(2)}" fill="${c}"/>`;
+        dots += `<circle cx="${mx.toFixed(2)}" cy="${my.toFixed(2)}" r="${dot}" fill="${IV}"/>`;
+      }
+    });
+    return body + holes + dots;
   };
-
-  const STICKS = {
-    2: [[22, 17, GREEN], [22, 43, BLUE]],
-    3: [[22, 16, GREEN], [14, 43, BLUE], [30, 43, BLUE]],
-    4: [[14, 17, GREEN], [30, 17, BLUE], [14, 43, BLUE], [30, 43, GREEN]],
-    5: [[12, 15, GREEN], [32, 15, GREEN], [22, 30, RED], [12, 45, GREEN], [32, 45, GREEN]],
-    6: [[10, 17, GREEN], [22, 17, GREEN], [34, 17, GREEN], [10, 43, BLUE], [22, 43, BLUE], [34, 43, BLUE]],
-    7: [[22, 10, RED], [10, 30, GREEN], [22, 30, GREEN], [34, 30, GREEN], [10, 50, BLUE], [22, 50, BLUE], [34, 50, BLUE]],
-    9: [[10, 11, GREEN], [22, 11, RED], [34, 11, GREEN], [10, 30, GREEN], [22, 30, RED], [34, 30, GREEN], [10, 49, GREEN], [22, 49, RED], [34, 49, GREEN]],
-  };
+  const stick = (x, y0, pitch, c, D) => lobes([0, 1, 2].map(i => [x, y0 + i * pitch]), c, D);
 
   function bamboo(n) {
     if (n === 1) return bird();
-    if (n === 8) {   // an M above a W, as on a real set
-      const up = [8.5, 35.5];
-      return up.map(x => stick(x, 17, GREEN, 17, 5.2)).join('') +
-        stick(16.4, 17, GREEN, 16, 5.2, 20) + stick(27.6, 17, GREEN, 16, 5.2, -20) +
-        up.map(x => stick(x, 43, GREEN, 17, 5.2)).join('') +
-        stick(16.4, 43, GREEN, 16, 5.2, -20) + stick(27.6, 43, GREEN, 16, 5.2, 20);
+    const big = (x, y0, c) => stick(x, y0, 7.8, c, 7.4);     // sticks on 2 to 6
+    const small = (x, y0, c) => stick(x, y0, 5.4, c, 5.3);   // sticks on 7 and 9
+    switch (n) {
+      case 2: return big(22, 10.8, BG) + big(22, 35.4, BK);
+      case 3: return big(22.2, 11.5, BG) + big(12.8, 35.2, BG) + big(32.2, 35.2, BG);
+      case 4: return big(12.6, 11.6, BG) + big(31.4, 11.6, BK) + big(12.6, 36.1, BK) + big(31.4, 36.1, BG);
+      case 5: return big(12.3, 12.3, BG) + big(31.3, 12.3, BK) + big(21.7, 24.3, BR) + big(12.3, 36.7, BK) + big(31.3, 36.7, BG);
+      case 6: return [10.5, 21.3, 32.1].map(x => big(x, 13, BG) + big(x, 37.2, BK)).join('');
+      case 7: return small(22.2, 7.5, BR) + [[10.4, BG], [22.2, BK], [33.7, BG]].map(([x, c]) => small(x, 24.7, c) + small(x, 42.2, c)).join('');
+      case 8: {   // a W of green lobes above an M of black lobes
+        const W = [[9.9, 12.3], [9.9, 20.8], [9.9, 29.1], [16.2, 22.4], [22, 15.9], [27.8, 22.4], [34.1, 29.1], [34.1, 20.8], [34.1, 12.3]];
+        const M = [[9.9, 36.7], [9.9, 45], [9.9, 53.5], [16.2, 43.6], [22, 50.1], [27.8, 43.6], [34.1, 53.5], [34.1, 45], [34.1, 36.7]];
+        return lobes(W, BG, 5.6, true) + lobes(M, BK, 5.6, true);
+      }
+      default: return [[10.2, BG], [21.8, BR], [33.2, BK]].map(([x, c]) => small(x, 7.8, c) + small(x, 24.7, c) + small(x, 42.2, c)).join('');   // 9
     }
-    return STICKS[n].map(([x, y, c]) => stick(x, y, c, n >= 7 ? 14 : 15)).join('');
   }
 
+  // ---------- ink-brush helpers: tapered strokes and outlined shapes, like a printed set ----------
+  const INKG = '#1d4a27', INKR = '#d4282c';
+  const bz = (p0, p1, p2, t) => [(1 - t) * (1 - t) * p0[0] + 2 * (1 - t) * t * p1[0] + t * t * p2[0], (1 - t) * (1 - t) * p0[1] + 2 * (1 - t) * t * p1[1] + t * t * p2[1]];
+  // A tapered brush stroke along a curve (start, control, end), width w0 -> w1
+  const ribbon = (p0, p1, p2, w0, w1, c = INKG) => {
+    const L = [], R = [], N = 14;
+    for (let i = 0; i <= N; i++) {
+      const t = i / N, p = bz(p0, p1, p2, t);
+      const dx = 2 * (1 - t) * (p1[0] - p0[0]) + 2 * t * (p2[0] - p1[0]), dy = 2 * (1 - t) * (p1[1] - p0[1]) + 2 * t * (p2[1] - p1[1]);
+      const n = Math.hypot(dx, dy) || 1, w = (w0 + (w1 - w0) * t) / 2;
+      L.push([p[0] - dy / n * w, p[1] + dx / n * w]); R.push([p[0] + dy / n * w, p[1] - dx / n * w]);
+    }
+    const pts = L.concat(R.reverse()).map(q => q[0].toFixed(2) + ' ' + q[1].toFixed(2)).join(' L');
+    return `<path d="M${pts}Z" fill="${c}"/>`;
+  };
+  const ring = (x, y, r, c, w = 0.9, fill = 'none') => `<circle cx="${x}" cy="${y}" r="${r}" fill="${fill}" stroke="${c}" stroke-width="${w}"/>`;
+  // A leaf drawn as an outline with a white inside
+  const leafO = (x, y, rot, len, w, c = INKG) =>
+    `<path transform="translate(${x} ${y}) rotate(${rot})" d="M0 0 C${len * .25} ${-w} ${len * .75} ${-w} ${len} 0 C${len * .75} ${w} ${len * .25} ${w} 0 0Z" fill="${IV}" stroke="${c}" stroke-width="1.1" stroke-linejoin="round"/>`;
+  // A red outlined bloom: scalloped edge, then rings inside
+  const bloom = (x, y, r, n = 7, c = INKR) => {
+    const pr = r * 0.46;
+    return Array.from({ length: n }, (_, i) => { const a = i * 2 * Math.PI / n - Math.PI / 2; return ring((x + Math.cos(a) * r * .72).toFixed(2), (y + Math.sin(a) * r * .72).toFixed(2), pr.toFixed(2), c, 1, IV); }).join('') +
+      `<circle cx="${x}" cy="${y}" r="${(r * .62).toFixed(2)}" fill="${IV}"/>` + ring(x, y, (r * .46).toFixed(2), c, .9) + ring(x, y, (r * .16).toFixed(2), c, .8);
+  };
+
+  // The one-bamboo bird: a red line bird with a big green fan tail and black feet, as on the printed set.
   function bird() {
-    return `<path d="M21 36 C16 44 14 50 11 56 C16 53 19 50 22 46Z" fill="${BLUE}" stroke="${DGREEN}" stroke-width=".4"/>` +
-      `<path d="M23 36 C26 44 29 50 34 55 C32 49 29 44 26 38Z" fill="${RED}" stroke="${DRED}" stroke-width=".4"/>` +
-      `<path d="M22 37 C21 44 21 50 19 57 C22 54 24 52 25 46 C26 42 25 39 24 37Z" fill="${GREEN}" stroke="${DGREEN}" stroke-width=".4"/>` +
-      `<path d="M14 30 C14 22 20 18 26 20 C32 22 33 30 30 37 C26 42 18 41 14 30Z" fill="${GREEN}" stroke="${DGREEN}" stroke-width=".6"/>` +
-      `<path d="M17 28 C19 25 25 25 28 29 C26 35 21 37 17 33Z" fill="${BLUE}" stroke="${DGREEN}" stroke-width=".4"/>` +
-      `<path d="M19 30 Q23 28 26 31 M19 33 Q23 31 25 34" stroke="${IV}" stroke-width=".6" fill="none"/>` +
-      `<circle cx="26" cy="14.5" r="5" fill="${RED}" stroke="${DRED}" stroke-width=".5"/>` +
-      `<path d="M23 11 Q22 6 26 5 Q24 8 26 10Z" fill="${RED}" stroke="${DRED}" stroke-width=".4"/>` +
-      `<path d="M30 13 L36 15.6 L30 17Z" fill="${INK}"/><circle cx="27.4" cy="13.6" r="1" fill="${IV}"/><circle cx="27.6" cy="13.6" r=".45" fill="${INK}"/>` +
-      `<path d="M25 19 Q24 21 22 22" stroke="${DRED}" stroke-width="1.4" fill="none"/>` +
-      `<path d="M20 38 L18 42 M24 39 L24 43" stroke="${BROWN}" stroke-width="1"/>`;
+    const B = [27, 41], rays = [], arcs = [], A0 = -152, A1 = -28, N = 24;
+    for (let i = 0; i <= N; i++) {
+      const th = (A0 + i * (A1 - A0) / N) * Math.PI / 180;
+      rays.push(`M${(B[0] + Math.cos(th) * 11).toFixed(2)} ${(B[1] + Math.sin(th) * 11).toFixed(2)} L${(B[0] + Math.cos(th) * 44).toFixed(2)} ${(B[1] + Math.sin(th) * 44).toFixed(2)}`);
+    }
+    for (const r of [12.5, 16.5, 20.5, 24.5, 28.5, 32.5, 36.5]) {
+      const pts = [];
+      for (let i = 0; i <= N; i++) { const th = (A0 + i * (A1 - A0) / N) * Math.PI / 180; pts.push((B[0] + Math.cos(th) * r).toFixed(2) + ' ' + (B[1] + Math.sin(th) * r).toFixed(2)); }
+      arcs.push(`M${pts.join(' L')}`);
+    }
+    const R = (d, w = 1.25) => `<path d="${d}" fill="none" stroke="${BR}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"/>`;
+    return `<clipPath id="fanclip"><path d="M13.6 17 L16.5 10.5 L23 4.6 L31 3.4 L37.5 8 L40.6 17 L40.8 29 L38.5 35.5 L30 37.6 L22.5 35 L18 29 Z"/></clipPath>` +
+      `<g clip-path="url(#fanclip)"><path d="${rays.join(' ')}" stroke="#1f451c" stroke-width="1.05" fill="none"/><path d="${arcs.join(' ')}" stroke="#1f451c" stroke-width=".8" fill="none"/></g>` +
+      // bird
+      R('M12.6 22.8 L12.2 19.6 M14.5 22.4 L14.7 19.1 M16.3 22.8 L17.2 19.8', 1.3) +
+      `<path d="M7 25.7 L13.4 24.1 L13.6 27.2 L8.6 27.4Z" fill="${BR}"/>` +
+      R('M13.5 24.2 C16.6 23.4 18.2 25.8 17.2 28.2 C16.4 29.8 14.4 29.6 13.6 28') + `<circle cx="15.6" cy="25.8" r=".7" fill="${BR}"/>` +
+      R('M13.3 27.6 C10.6 29.4 9.6 33 10.2 37 C11 41.6 16 44.4 21.2 43.4') + R('M21.2 43.4 C24 43 26 42.2 28.2 41.4') +
+      R('M16.8 28.6 C17.8 31 18 33 19.2 34.4') +
+      R('M17.6 36 C19 33.8 23 33.6 25.2 36 C26.2 38.6 22.6 40.6 19.6 39.6 C17.6 38.8 17.2 37.2 17.6 36', 1.2) + R('M19 36.8 H23 M19.4 38.3 H23.4', .9) +
+      R('M27.6 41.8 C31 40.8 35 38.8 38.7 38.5 M31 41.6 C34 40.8 37 41.2 38.6 40.6 M26 42.8 C29 43.8 31 43.2 32.8 42.4', 1.3) +
+      `<path d="M18 48.6 L26.6 47.8 M22.6 47 L21.8 55 M20.4 50.6 L14.4 53 M18.6 53.4 L12 54.8 M23.2 50.8 L28 53.6 M22 52.2 L17 55.4 M21 49 L16.8 47.4" stroke="${INK}" stroke-width="1.7" stroke-linecap="round" fill="none"/>`;
   }
 
-  // ---------- flowers and seasons: little plant pictures ----------
-  const leaf = (x, y, rot, len = 9, w = 3, c = GREEN) =>
-    `<path transform="translate(${x} ${y}) rotate(${rot})" d="M0 0 Q${len / 2} ${-w} ${len} 0 Q${len / 2} ${w} 0 0Z" fill="${c}" stroke="${DGREEN}" stroke-width=".3"/>`;
-  const blossom = (x, y, r, c = PINK) =>
-    Array.from({ length: 5 }, (_, i) => {
-      const a = -Math.PI / 2 + i * 2 * Math.PI / 5;
-      return `<circle cx="${(x + Math.cos(a) * r * 0.78).toFixed(2)}" cy="${(y + Math.sin(a) * r * 0.78).toFixed(2)}" r="${r * 0.62}" fill="${c}" stroke="${DRED}" stroke-width=".35"/>`;
-    }).join('') + `<circle cx="${x}" cy="${y}" r="${r * 0.3}" fill="#e8b33a"/>`;
-
+  // ---------- flowers and seasons: fine-line pictures in dark green and red ----------
+  const twigs = (p0, p1, p2, n, len, side = 1) => {
+    let o = '';
+    for (let i = 1; i <= n; i++) {
+      const t = i / (n + 1), p = bz(p0, p1, p2, t), q = bz(p0, p1, p2, t + .02);
+      const dx = q[0] - p[0], dy = q[1] - p[1], m = Math.hypot(dx, dy) || 1, nx = -dy / m, ny = dx / m;
+      for (const s of (side === 0 ? [1, -1] : [side])) o += ribbon([p[0], p[1]], [p[0] + (nx * s + dx / m) * len * .5, p[1] + (ny * s + dy / m) * len * .5], [p[0] + (nx * s * .8 + dx / m * 1.1) * len, p[1] + (ny * s * .8 + dy / m * 1.1) * len], .9, .2);
+    }
+    return o;
+  };
+  const GL = '#24502a';
   const ART = [
-    () => `<path d="M8 55 C14 46 20 42 24 34 S31 25 37 20" stroke="${BROWN}" stroke-width="1.7" fill="none"/>` +
-      `<path d="M19 40 C21 36 25 35 29 36 M26 29 C26 25 28 23 31 22" stroke="${BROWN}" stroke-width="1.1" fill="none"/>` +
-      blossom(35, 22, 4.6) + blossom(28, 35, 4.2) + blossom(17, 43, 4.6, RED) + blossom(11, 52, 3.4) +
-      `<circle cx="31" cy="21" r="1.6" fill="${RED}"/><circle cx="23" cy="31" r="1.5" fill="${RED}"/>`,
-    () => `<path d="M22 56 C20 44 11 34 6 24 M22 56 C24 42 31 32 38 24 M22 56 C22 46 21 36 22 27" stroke="${GREEN}" stroke-width="2.3" fill="none" stroke-linecap="round"/>` +
-      `<path d="M22 56 C20 44 11 34 6 24 M22 56 C24 42 31 32 38 24" stroke="${DGREEN}" stroke-width=".5" fill="none"/>` +
-      `<path d="M26 56 C30 46 28 38 30 31" stroke="${DRED}" stroke-width="1" fill="none"/>` +
-      [[30, 30, 20], [28, 35, -30], [33, 27, 60]].map(([x, y, r]) => `<ellipse cx="${x}" cy="${y}" rx="3.4" ry="1.8" transform="rotate(${r} ${x} ${y})" fill="${PINK}" stroke="${DRED}" stroke-width=".4"/>`).join('') +
-      `<circle cx="30" cy="31" r="1" fill="${DRED}"/>`,
-    () => {
-      const out = [];
-      for (let i = 0; i < 16; i++) out.push(`<ellipse cx="22" cy="${30 - 9.5}" rx="2" ry="5.6" transform="rotate(${i * 22.5} 22 30)" fill="${RED}" stroke="${DRED}" stroke-width=".35"/>`);
-      for (let i = 0; i < 10; i++) out.push(`<ellipse cx="22" cy="${30 - 5.2}" rx="1.7" ry="3.8" transform="rotate(${i * 36 + 10} 22 30)" fill="${PINK}" stroke="${DRED}" stroke-width=".3"/>`);
-      return `<path d="M22 42 C22 48 21 52 21 57" stroke="${GREEN}" stroke-width="1.6" fill="none"/>` +
-        leaf(21.5, 52, -150, 11, 3) + leaf(21.5, 49, -30, 11, 3) + out.join('') + `<circle cx="22" cy="30" r="2.4" fill="#e8b33a" stroke="${DRED}" stroke-width=".4"/>`;
+    () => // plum: a feathery branch and one small red bloom
+      ribbon([20, 52], [30, 44], [37, 18], 1.3, .6) + twigs([20, 52], [30, 44], [37, 18], 6, 5.5, 0) +
+      ribbon([8, 47], [17, 38], [24, 36], 1, .7) + twigs([8, 47], [17, 38], [24, 36], 3, 4, 1) +
+      ribbon([9, 51], [17, 46], [30, 54], 1.5, .8) + ribbon([16, 55], [28, 49], [40, 56], 1.5, .6) + leafO(25, 51, 15, 12, 2.4) + leafO(12, 53, -10, 9, 2) +
+      `<path d="M17.5 33.5 C17.5 30.5 21.5 30.5 22.4 32.4 C23.4 30.5 27.4 30.5 27.4 33.5 C29.4 34.5 29.4 38.5 27.4 39.4 C27.4 42.4 23.4 42.4 22.4 40.6 C21.4 42.4 17.4 42.4 17.4 39.4 C15.4 38.4 15.4 34.5 17.5 33.5Z" fill="none" stroke="${INKR}" stroke-width="1.25"/>` + ring(22.4, 36.5, 2.1, INKR, 1.05),
+    () => // orchid: long fine blades in a fan
+      ribbon([22, 48], [21, 28], [27, 14], 1.6, .3) + ribbon([22, 47], [30, 34], [36, 24], 1.4, .3) + ribbon([22, 48], [30, 41], [38, 34], 1.2, .3) +
+      ribbon([21, 47], [12, 40], [7.5, 41], 1.5, .4) + ribbon([21, 48], [14, 44], [9, 44.5], 1.3, .4) + ribbon([21, 49], [15, 47], [11, 48], 1.2, .4) +
+      ribbon([23, 48], [32, 44], [38, 47], 1.3, .4) + ribbon([23, 48], [28, 52], [33, 57], 1.4, .4) + ribbon([22, 47], [23, 52], [21.5, 58], 1.5, .4) +
+      ribbon([20, 36], [17, 33], [13, 35], 1, .3) + ribbon([20, 35], [19, 32], [18, 30], 1, .3) + ribbon([21, 36], [24, 31], [26, 30], 1, .3) +
+      [0, 1, 2, 3].map(i => ribbon([25 + i * 1.4, 43 + i * 2.2], [28 + i, 43 + i * 2], [31 + i * .6, 45 + i * 2], .9, .3)).join('') +
+      `<path d="M28 51 L31.5 47 M31.5 51 L33.5 48.5" stroke="${INKG}" stroke-width=".8" fill="none"/>`,
+    () => // chrysanthemum: a small red sunburst among fine twigs
+      (() => {
+        const teeth = Array.from({ length: 16 }, (_, i) => `<ellipse cx="${(22 + 5.4).toFixed(2)}" cy="39" rx="1.4" ry=".8" transform="rotate(${(i * 22.5).toFixed(1)} 22 39)" fill="${INKR}"/>`).join('');
+        const dotsR = Array.from({ length: 8 }, (_, i) => { const a = i * Math.PI / 4; return `<circle cx="${(22 + Math.cos(a) * 3.4).toFixed(2)}" cy="${(39 + Math.sin(a) * 3.4).toFixed(2)}" r=".6" fill="${IV}"/>`; }).join('');
+        return ribbon([27, 18], [34, 21], [39, 28], 1, .3) + twigs([27, 18], [34, 21], [39, 28], 4, 4.5, 0) + twigs([28, 30], [33, 29], [38, 38], 3, 4.5, 1) +
+          ribbon([7, 41], [12, 36], [15, 41], 1, .5) + ribbon([6, 49], [14, 41], [24, 53], 1.4, .8) + twigs([6, 49], [14, 41], [24, 53], 3, 4, 1) +
+          ribbon([22, 51], [32, 46], [37, 55], 1.2, .6) + twigs([22, 51], [32, 46], [37, 55], 4, 4, 1) + leafO(11, 44, -30, 8, 2) +
+          `<circle cx="22" cy="39" r="5" fill="${INKR}"/>` + teeth + dotsR + `<circle cx="22" cy="39" r="1.3" fill="${IV}"/>`;
+      })(),
+    () => { // bamboo: stalks with white nodes and drooping leaves
+      const node = (x, y, rot) => `<rect x="${x - 2.4}" y="${y - 2.6}" width="4.8" height="5.2" rx="1.2" transform="rotate(${rot} ${x} ${y})" fill="${IV}" stroke="${INKG}" stroke-width="1"/>`;
+      return ribbon([17, 56], [15, 44], [12, 30], 3.2, 2.2) + [[16.4, 50], [14.8, 43], [13.2, 36]].map(([x, y]) => node(x, y, -8)).join('') +
+        ribbon([27, 56], [29, 42], [32, 24], 3.2, 2.2) + [[27.5, 50], [28.6, 42], [30, 34], [31, 27]].map(([x, y]) => node(x, y, 8)).join('') +
+        leafO(12, 28, -80, 9, 3.2) + leafO(11, 36, -130, 9, 3.2) + leafO(10, 44, -150, 8, 2.8) + leafO(31.5, 25, -65, 8, 3) + leafO(33, 31, -20, 9, 3) + leafO(33, 40, 15, 8, 2.8) + leafO(25, 22, -100, 7, 2.2) +
+        ribbon([8, 56], [22, 53], [38, 56], 1.4, .4) + ribbon([6, 52], [9, 50], [12, 52], 1, .3);
     },
-    () => `<path d="M22 57 L22 17" stroke="${GREEN}" stroke-width="3.2" stroke-linecap="round"/>` +
-      [24, 36, 48].map(y => `<rect x="19.9" y="${y}" width="4.2" height="1.8" rx=".8" fill="${IV}" stroke="${DGREEN}" stroke-width=".4"/>`).join('') +
-      [[22, 36, -35], [22, 36, -150], [22, 24, -50], [22, 24, -135], [22, 48, -40], [22, 48, -145]]
-        .map(([x, y, r]) => leaf(x, y, r, 11, 2.2)).join('') + leaf(22, 17, -80, 8, 2, GREEN),
-    () => {   // spring: peony
-      const o = Array.from({ length: 6 }, (_, i) => { const a = i * Math.PI / 3; return `<circle cx="${(22 + Math.cos(a) * 7).toFixed(2)}" cy="${(29 + Math.sin(a) * 6.4).toFixed(2)}" r="6" fill="${RED}" stroke="${DRED}" stroke-width=".4"/>`; }).join('');
-      const m = Array.from({ length: 5 }, (_, i) => { const a = i * 2 * Math.PI / 5 + .4; return `<circle cx="${(22 + Math.cos(a) * 3.4).toFixed(2)}" cy="${(29 + Math.sin(a) * 3.1).toFixed(2)}" r="3.8" fill="${PINK}" stroke="${DRED}" stroke-width=".35"/>`; }).join('');
-      return `<path d="M22 38 C22 46 22 51 22 57" stroke="${GREEN}" stroke-width="1.6" fill="none"/>` + leaf(22, 50, -165, 12, 3.4) + leaf(22, 47, -15, 12, 3.4) + o + m + `<circle cx="22" cy="29" r="2" fill="#e8b33a"/>`;
-    },
-    () => {   // summer: lotus
-      const petals = [-58, -29, 0, 29, 58].map((a, i) => `<path transform="translate(22 47) rotate(${a})" d="M0 0 C-5.5 -7 -4.5 -17 0 -23 C4.5 -17 5.5 -7 0 0Z" fill="${i % 2 ? PINK : RED}" stroke="${DRED}" stroke-width=".4"/>`);
-      return `<ellipse cx="12" cy="53" rx="10" ry="3.6" fill="${GREEN}" stroke="${DGREEN}" stroke-width=".4"/>` +
-        `<ellipse cx="34" cy="54" rx="9" ry="3.2" fill="${GREEN}" stroke="${DGREEN}" stroke-width=".4"/>` +
-        petals.join('') + `<path d="M22 47 L22 57" stroke="${GREEN}" stroke-width="1.5"/><circle cx="22" cy="43" r="2" fill="#e8b33a"/>`;
-    },
-    () => `<path d="M22 14 L25.5 21 L31 17.5 L29.5 26.5 L37 26 L31.5 32.5 L35 38 L27 37 L22 46 L17 37 L9 38 L12.5 32.5 L7 26 L14.5 26.5 L13 17.5 L18.5 21Z" fill="${RED}" stroke="${DRED}" stroke-width=".6" stroke-linejoin="round"/>` +
-      `<path d="M22 46 L22 57 M22 42 L22 20 M22 38 L12 30 M22 38 L32 30 M22 30 L15 22 M22 30 L29 22" stroke="${DRED}" stroke-width=".7" fill="none"/>`,
-    () => {   // winter: pine
-      const fan = (x, y, base) => Array.from({ length: 7 }, (_, i) => {
-        const a = (base - 55 + i * 18) * Math.PI / 180;
-        return `<line x1="${x}" y1="${y}" x2="${(x + Math.cos(a) * 7.5).toFixed(1)}" y2="${(y + Math.sin(a) * 7.5).toFixed(1)}" stroke="${GREEN}" stroke-width="1" stroke-linecap="round"/>`;
-      }).join('');
-      return `<path d="M6 56 C14 48 21 43 33 28" stroke="${BROWN}" stroke-width="2" fill="none"/>` +
-        fan(12, 51, -62) + fan(19, 44, -62) + fan(26, 37, -62) + fan(32, 29, -62) +
-        `<circle cx="18" cy="38" r="2.3" fill="#8b5a2b" stroke="${BROWN}" stroke-width=".4"/>`;
-    },
+    () => // spring
+      ribbon([12, 19.5], [19, 21], [21.5, 33], 1.6, .8) + ribbon([14, 26], [21, 24], [22, 32], 1.1, .6) +
+      `<path d="M6.5 34 C11 30.5 18 30 24 31.5 C19 36 11 36.5 6.5 34Z" fill="none" stroke="${GL}" stroke-width="1.1"/>` +
+      `<path d="M28.5 26.5 C33 30 35 35 37.5 39.5 C32 38.5 28 33 28.5 26.5Z" fill="none" stroke="${GL}" stroke-width="1.1"/>` + leafO(14, 25, 25, 9, 2.2) + ribbon([22, 32], [22, 36], [22.5, 39], 1.2, .6) +
+      `<path d="M22.5 39.5 C19 36 15.5 38.6 18 41.4 C19.5 42.8 21.6 41.8 22.5 40.8 C23.4 41.8 25.5 42.8 27 41.4 C29.5 38.6 26 36 22.5 39.5Z" fill="none" stroke="${INKR}" stroke-width="1.1"/>` + ring(22.5, 40.2, 1.2, INKR, .8) +
+      ribbon([9, 45.6], [20, 44], [38.7, 45.4], 1.3, 1.1, INKR) + ribbon([14, 47.5], [22, 43.5], [31, 50], 1.1, .6, INKR) + ribbon([34, 47.5], [27, 43.5], [18, 51], 1.1, .6, INKR) + ribbon([27, 47.5], [31, 49.5], [36, 54], 1.3, .3, INKR),
+    () => // summer
+      ribbon([12, 17.5], [19, 20], [19.5, 32], 1.5, .6) + `<path d="M19.5 32 L17.2 29.2 M19.5 32 L21.8 29.3" stroke="${GL}" stroke-width=".9" fill="none"/>` +
+      `<path d="M8.6 24.4 C12 22.5 17 22.5 22 24 C17 27.5 12 27.5 8.6 24.4Z" fill="none" stroke="${GL}" stroke-width="1.1"/>` + ribbon([13, 18], [17, 20], [20, 22.5], 1, .5) +
+      ribbon([22, 28.5], [29, 31], [36, 34.5], 1.3, .8) + [[25, 29, 24, 25], [28, 29.5, 28, 26], [31.5, 31, 32, 27.5], [33.5, 32, 35, 29]].map(([x0, y0, x1, y1]) => ribbon([x0, y0], [(x0 + x1) / 2, (y0 + y1) / 2], [x1, y1], 1, .2)).join('') +
+      `<ellipse cx="23" cy="38.3" rx="9.5" ry="3.7" transform="rotate(-30 23 38.3)" fill="${INKR}"/>` +
+      [[18, 41.2, 24], [22, 39, 28], [26, 36.8, 26], [20.5, 38, -10]].map(([x, y, r]) => `<ellipse cx="${x}" cy="${y}" rx="2.2" ry="1" transform="rotate(${-30 + r * 0} ${x} ${y})" fill="${IV}"/>`).join('') +
+      ribbon([7, 48.5], [16, 45], [25, 48.4], 1.5, .8) + ribbon([25, 48.4], [32, 45.5], [39, 47.5], .8, 1.4) +
+      [[18, 47, 17, 44.5], [22, 47, 22, 44], [26, 47.5, 27, 45], [31, 46, 32, 44]].map(([x0, y0, x1, y1]) => ribbon([x0, y0], [(x0 + x1) / 2, (y0 + y1) / 2], [x1, y1], 1, .2)).join('') +
+      ribbon([8.6, 37.5], [8.4, 41.5], [10.8, 46], 1.3, .6) + ribbon([8.6, 39], [7.6, 38.2], [6.6, 38.2], .8, .3) + ribbon([9, 41.5], [7.6, 40.8], [6.4, 40.8], .8, .3),
+    () => // autumn
+      ribbon([17.6, 13.2], [14, 19], [19, 26], 1.5, .7) +
+      [[7.5, 32.5, -14, 9, 2.5], [11, 37, 18, 8, 2.2], [18.5, 26.5, -28, 8, 2.2], [23, 25.5, 8, 8.5, 2.3], [29, 28.5, 42, 8, 2.2], [33, 34, 70, 8, 2.2], [31, 40, 125, 8, 2.2], [14, 29.5, 28, 7, 2]].map(([x, y, r, l, w]) => leafO(x, y, r, l, w, GL)).join('') +
+      ribbon([14, 42], [22, 39.5], [27, 45], 1.5, .8) + ribbon([26, 44], [32, 50], [38, 48.5], 1.6, .5) + leafO(26, 44.5, 25, 9, 2.1, GL) + leafO(17, 44.5, -10, 9, 2.1, GL) +
+      `<path d="M23 42.4 C14.6 37.4 15.6 30.6 20.6 31.6 C22 31.9 23 33 23 33.8 C23 33 24 31.9 25.4 31.6 C30.4 30.6 31.4 37.4 23 42.4Z" fill="${INKR}"/>` +
+      `<path d="M20.6 35 C21.4 33.4 24.2 33.6 24.4 35.4 C24.4 37 21.8 37.4 21 36 M19 33.4 C19.6 32.8 20.4 32.8 21 33.2" stroke="${IV}" stroke-width=".9" fill="none"/>`,
+    () => // winter
+      leafO(17.5, 15.5, 62, 12, 2.8, GL) + leafO(9.5, 24, 6, 14, 2.5, GL) + leafO(23, 26.5, -14, 13, 2.6, GL) + leafO(22.5, 26.5, -165, 6, 2) +
+      [[24, 36, 9, 33], [24, 36.5, 10, 35.8], [24, 37, 12, 38.5], [24, 37.5, 15, 41], [24, 38, 18.5, 42], [24, 36, 38.5, 33], [24, 36.5, 37.5, 35.8], [24, 37, 35.5, 38.8], [24, 37.5, 32.5, 41.2], [24, 38, 28.5, 42.5]]
+        .map(([x0, y0, x1, y1]) => ribbon([x0, y0], [(x0 + x1) / 2, (y0 + y1) / 2 - 1.2], [x1, y1], 1.2, .4, INKR)).join('') +
+      `<path d="M20.2 34 C21 30.5 27 30.5 27.8 34" fill="none" stroke="${INKR}" stroke-width="1.2"/>` + ring(24, 36.2, 1.7, INKR, 1.1) + ribbon([24, 37], [26, 41], [24, 44], 1, .3, INKR) +
+      [[24, 50.5, 8, 47], [24, 50.5, 10, 50.5], [24, 50.5, 12, 53.5], [24, 50.5, 38, 47], [24, 50.5, 36, 50.5], [24, 50.5, 34, 53.5], [24, 50.5, 21, 45], [24, 50.5, 27, 45], [24, 50.5, 17, 47], [24, 50.5, 31, 47]]
+        .map(([x0, y0, x1, y1]) => ribbon([x0, y0], [(x0 + x1) / 2, (y0 + y1) / 2 - 1], [x1, y1], 1.4, .25)).join('') + ribbon([7, 52], [22, 50], [38, 52], 1.2, .4),
   ];
   const LABEL = '梅蘭菊竹春夏秋冬';
 
+  let SHOW_INDEX = false;   // little red 1-9 in the corner of the suit tiles
+  const setIndex = v => { SHOW_INDEX = !!v; };
+  const bold = x => x ? `<g stroke="${RED}" stroke-width="60" stroke-linejoin="round" paint-order="stroke">${x}</g>` : x;
+  const corner = k => bold(corner0(k));
+  const corner0 = k => {
+    if (!SHOW_INDEX) return '';
+    if (k < 27) return g(String(k % 9 + 1), 5.6, 6.2, 10, RED);
+    if (k < 31) return g('ESWN'[k - 27], 5.8, 6.2, 10, RED);            // winds: E S W N
+    if (k === 31) return g('R', 5.8, 6.2, 10, RED);                       // red dragon
+    if (k === 32) return g('G', 5.8, 6.2, 10, RED);                       // green dragon
+    if (k === 33) return g('W', 5.2, 4.8, 7.6, RED) + g('h', 11.0, 5.1, 6.6, RED);   // white dragon: Wh
+    return '';
+  };
+
   function face(k) {
-    if (k < 9) return g(NUMS[k], 22, 19.5, 22, INK) + g('萬', 22, 43.5, 22.5, RED);
-    if (k < 18) return dots(k - 8);
-    if (k < 27) return bamboo(k - 17);
-    if (k < 31) return g('東南西北'[k - 27], 22, 30, 37, INK);
-    if (k === 31) return g('中', 22, 30, 39, RED);
-    if (k === 32) return g('發', 22, 30, 36, GREEN);
-    if (k === 33) return `<rect x="8.5" y="9" width="27" height="42" rx="1.4" fill="none" stroke="${INK}" stroke-width="2.6"/>` +
-      `<rect x="12.8" y="13.3" width="18.4" height="33.4" rx=".8" fill="none" stroke="${INK}" stroke-width="1"/>`;
-    const i = k - 34, num = String((i % 4) + 1), c = i < 4 ? RED : GREEN;
-    return ART[i]() + g(num, 8.5, 8.5, 10.5, c) + g(LABEL[i], 35, 8.5, 10.5, INK);
+    if (k < 9) return g(NUMS[k], 22, 19.5, 24, INK) + g('萬', 22, 43.5, 22.5, RED) + corner(k);
+    if (k < 18) return dots(k - 8) + corner(k);
+    if (k < 27) return bamboo(k - 17) + corner(k);
+    if (k < 31) return g('東南西北'[k - 27], 22, 30, 37, INK) + corner(k);
+    if (k === 31) return g('中', 22, 30, 39, RED) + corner(k);
+    if (k === 32) return g('發', 22, 30, 36, GREEN) + corner(k);
+    if (k === 33) {   // white dragon: a black frame cut with little double-line slots
+      const slot = (x, y, w, h) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx=".7" fill="${IV}"/><rect x="${x + .9}" y="${y + .9}" width="${w - 1.8}" height="${h - 1.8}" rx=".4" fill="${INK}"/><rect x="${x + 1.5}" y="${y + 1.5}" width="${Math.max(w - 3, .6)}" height="${Math.max(h - 3, .6)}" fill="${IV}"/>`;
+      return `<rect x="8.5" y="8.5" width="27" height="43" rx="1" fill="${INK}"/>` +
+        slot(10.5, 10.5, 8, 3.8) + slot(19.4, 10.5, 2.4, 3.8) + slot(22.2, 10.5, 2.4, 3.8) + slot(25.5, 10.5, 8, 3.8) +
+        slot(10.5, 45.7, 8, 3.8) + slot(19.4, 45.7, 2.4, 3.8) + slot(22.2, 45.7, 2.4, 3.8) + slot(25.5, 45.7, 8, 3.8) +
+        slot(10.5, 16.8, 3.8, 11.4) + slot(10.5, 31.8, 3.8, 11.4) + slot(29.7, 16.8, 3.8, 11.4) + slot(29.7, 31.8, 3.8, 11.4) +
+        `<rect x="15.8" y="16.8" width="12.4" height="26.4" fill="${IV}"/>` + corner(k);
+    }
+    const i = k - 34, num = String((i % 4) + 1);
+    return ART[i]() + (i < 4 ? g(LABEL[i], 12.5, 14, 14.5, INK) + g(num, 32.5, 12.5, 11, RED) : g(num, 10, 12.8, 11, INK) + g(LABEL[i], 32.5, 14, 14.5, RED));
   }
 
   const svg = k => `<svg viewBox="0 0 44 60" aria-hidden="true" focusable="false">${face(k)}</svg>`;
@@ -203,5 +276,5 @@ const Tiles = (() => {
     return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 44 60" width="${w}" height="${h}"><defs>${defs}</defs>${body}</svg>`;
   }
 
-  return { el, svg, standalone, NAMES };
+  return { el, svg, standalone, NAMES, setIndex };
 })();
