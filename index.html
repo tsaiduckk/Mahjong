@@ -74,7 +74,8 @@ const $=s=>document.querySelector(s);
 const WINDS=[['東','East'],['南','South'],['西','West'],['北','North']];
 const LETTERS='ABCDEFGHJKMNPQRSTUVWXYZ', PREFIX='hkmj-';
 const store={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
-const cid=store.get('cid')||(()=>{const v=Math.random().toString(36).slice(2,10);store.set('cid',v);return v})();
+const cid=(()=>{try{let v=sessionStorage.getItem('cid');if(!v){v=Math.random().toString(36).slice(2,10);sessionStorage.setItem('cid',v)}return v}catch(e){return Math.random().toString(36).slice(2,10)}})();
+const CFG={config:{iceServers:[{urls:'stun:stun.l.google.com:19302'},{urls:'stun:stun1.l.google.com:19302'},{urls:'stun:global.stun.twilio.com:3478'},{urls:'stun:stun.cloudflare.com:3478'}]}};
 let peer,conns=[],hostConn,isHost=false,code='',state={players:[]},wake=null;
 
 $('#name').value=store.get('name')||'';
@@ -94,7 +95,7 @@ function leave(m){reset();show('home');err(m||'')}
 
 function createTable(name){
   err('');code=Array.from({length:4},()=>LETTERS[Math.random()*LETTERS.length|0]).join('');
-  peer=new Peer(PREFIX+code);
+  peer=new Peer(PREFIX+code,CFG);
   peer.on('open',()=>{isHost=true;state={players:[{cid,name}]};show('table');keepAwake();render()});
   peer.on('connection',c=>{
     c.on('data',d=>{if(d.t!=='hello')return;
@@ -104,22 +105,22 @@ function createTable(name){
       c.cid=d.cid;conns=conns.filter(x=>x.cid!==d.cid);conns.push(c);broadcast()});
     c.on('close',()=>{if(!c.cid||!conns.includes(c))return;conns=conns.filter(x=>x!==c);state.players=state.players.filter(p=>p.cid!==c.cid);broadcast()});
   });
-  peer.on('error',e=>{if(e.type==='unavailable-id'){peer.destroy();createTable(name)}else leave('Could not set up the table. Check your connection and try again.')});
+  peer.on('error',e=>{if(e.type==='unavailable-id'){peer.destroy();createTable(name)}else leave('Could not set up the table ('+e.type+'). Check your connection and try again.')});
 }
 function broadcast(){conns.forEach(c=>c.open&&c.send({t:'state',code,players:state.players}));render()}
 
 function joinTable(name,c){
-  err('');code=c;peer=new Peer();let opened=false;
-  const timer=setTimeout(()=>{if(!opened)leave("Couldn't reach that table. Check the code and try again.")},12000);
+  err('');code=c;peer=new Peer(undefined,CFG);let opened=false,brokerOk=false;
+  const timer=setTimeout(()=>{if(!opened)leave(brokerOk?"Found the table but couldn't connect to it directly. Try turning off any VPN, or switch between Wi-Fi and cellular.":"Couldn't reach the connection service. Check your internet and try again.")},12000);
   peer.on('open',()=>{
-    hostConn=peer.connect(PREFIX+c,{reliable:true});
+    brokerOk=true;hostConn=peer.connect(PREFIX+c,{reliable:true});
     hostConn.on('open',()=>{opened=true;clearTimeout(timer);hostConn.send({t:'hello',cid,name})});
     hostConn.on('data',d=>{
       if(d.t==='full')leave('That table is full.');
       if(d.t==='state'){state=d;show('table');keepAwake();render()}});
     hostConn.on('close',()=>{if(peer)leave('The host left the table. Ask them for a new code.')});
   });
-  peer.on('error',e=>{clearTimeout(timer);leave(e.type==='peer-unavailable'?'No table with that code.':'Connection problem. Try again.')});
+  peer.on('error',e=>{clearTimeout(timer);leave(e.type==='peer-unavailable'?'No table with that code.':'Connection problem ('+e.type+'). Try again.')});
 }
 
 function el(t,c,x){const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e}
