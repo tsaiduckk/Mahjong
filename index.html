@@ -1,0 +1,149 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<title>HK Mahjong</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#14392e">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="HK Mahjong">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<style>
+:root{--felt:#14392e;--felt2:#0d261e;--ivory:#f4ecd8;--jade:#2a7d5f;--ink:#1d2a25;--red:#b8332a;--serif:"Songti SC","STSong","Noto Serif CJK SC",Georgia,serif}
+*{box-sizing:border-box}
+html,body{min-height:100%;margin:0}
+body{background:radial-gradient(120% 80% at 50% 0%,var(--felt),var(--felt2)) fixed;color:var(--ivory);font:17px/1.4 system-ui,-apple-system,sans-serif;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+main{max-width:440px;margin:0 auto;padding:28px 20px 40px}
+[hidden]{display:none!important}
+h1{font:700 34px/1.1 var(--serif);margin:8px 0 6px}
+p{margin:0}
+.sub{opacity:.75;margin-bottom:28px}
+.tile{background:var(--ivory);color:var(--ink);border-radius:4px;box-shadow:0 5px 0 var(--jade),0 9px 16px rgba(0,0,0,.35)}
+label{display:block;margin:0 0 6px;opacity:.85}
+input{width:100%;font:inherit;font-size:18px;padding:13px 14px;border:2px solid transparent;border-radius:10px;background:var(--ivory);color:var(--ink)}
+input:focus-visible,button:focus-visible{outline:3px solid #f0c75e;outline-offset:2px}
+button{font:inherit;font-weight:600;border:0;border-radius:10px;padding:14px 18px;cursor:pointer;color:var(--ivory);background:var(--red);box-shadow:0 4px 0 #7d211b}
+button:active{transform:translateY(3px);box-shadow:0 1px 0 #7d211b}
+button.alt{background:transparent;box-shadow:none;border:2px solid rgba(244,236,216,.4)}
+button.alt:active{transform:none}
+button.link{background:none;box-shadow:none;padding:10px;font-weight:500;opacity:.8;text-decoration:underline}
+button:disabled{opacity:.4;cursor:not-allowed}
+.stack>*+*{margin-top:16px}
+.row{display:flex;gap:10px}
+.row input{text-align:center;letter-spacing:.3em;text-transform:uppercase;font-family:var(--serif);font-weight:700}
+.or{text-align:center;opacity:.7;margin:22px 0 14px}
+.err{color:#ffb4a8;min-height:1.4em;margin-top:14px}
+.code{display:flex;gap:10px;justify-content:center;margin:6px 0 24px}
+.code span{width:64px;height:84px;display:grid;place-items:center;font:700 44px var(--serif)}
+.seats{list-style:none;padding:0;margin:0 0 22px;display:grid;gap:12px}
+.seat{display:grid;grid-template-columns:54px 1fr;align-items:center;padding:12px 14px}
+.seat.open{opacity:.4;box-shadow:0 3px 0 var(--jade)}
+.wind{font:700 34px var(--serif);color:var(--ink);text-align:center}
+.seat:first-child .wind{color:var(--red)}
+.seat small{display:block;opacity:.65}
+.status{text-align:center;opacity:.85;margin:14px 0}
+.actions{display:grid;gap:12px}
+</style></head>
+<body><main>
+<section id="home" class="stack">
+  <div><h1>Hong Kong Mahjong</h1><p class="sub">Play with friends and family, wherever they are.</p></div>
+  <div><label for="name">Your name</label><input id="name" maxlength="16" autocomplete="given-name" autocapitalize="words"></div>
+  <button id="create" style="width:100%">Create a table</button>
+  <p class="or">or join a friend's table</p>
+  <div class="row"><input id="code" maxlength="4" inputmode="text" autocapitalize="characters" autocomplete="off" placeholder="CODE" aria-label="Table code"><button id="join" class="alt">Join</button></div>
+  <p class="err" id="err" role="alert"></p>
+</section>
+
+<section id="table" hidden>
+  <h1>Your table</h1><p class="sub">Share this code. Four players needed.</p>
+  <div class="code tile-row" id="codeTiles" aria-label="Table code"></div>
+  <ul class="seats" id="seats"></ul>
+  <p class="status" id="status"></p>
+  <div class="actions">
+    <button id="share" class="alt">Share invite</button>
+    <button id="start" hidden>Start game</button>
+  </div>
+  <p style="text-align:center;margin-top:10px"><button id="leave" class="link">Leave table</button></p>
+</section>
+</main>
+
+<script src="https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js"></script>
+<script>
+const $=s=>document.querySelector(s);
+const WINDS=[['東','East'],['南','South'],['西','West'],['北','North']];
+const LETTERS='ABCDEFGHJKMNPQRSTUVWXYZ', PREFIX='hkmj-';
+const store={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
+const cid=store.get('cid')||(()=>{const v=Math.random().toString(36).slice(2,10);store.set('cid',v);return v})();
+let peer,conns=[],hostConn,isHost=false,code='',state={players:[]},wake=null;
+
+$('#name').value=store.get('name')||'';
+const joinParam=new URLSearchParams(location.search).get('join');
+if(joinParam)$('#code').value=joinParam.toUpperCase().slice(0,4);
+$('#code').oninput=e=>e.target.value=e.target.value.toUpperCase().replace(/[^A-Z]/g,'');
+
+function show(id){['home','table'].forEach(s=>$('#'+s).hidden=s!==id)}
+function err(m){$('#err').textContent=m||''}
+function myName(){const n=$('#name').value.trim();if(!n){err('Enter your name first.');$('#name').focus();return null}store.set('name',n);return n}
+
+async function keepAwake(){try{wake=await navigator.wakeLock.request('screen')}catch(e){}}
+document.addEventListener('visibilitychange',()=>{if(!$('#table').hidden&&document.visibilityState==='visible')keepAwake()});
+
+function reset(){try{peer&&peer.destroy()}catch(e){}peer=hostConn=null;conns=[];isHost=false;state={players:[]};try{wake&&wake.release()}catch(e){}}
+function leave(m){reset();show('home');err(m||'')}
+
+function createTable(name){
+  err('');code=Array.from({length:4},()=>LETTERS[Math.random()*LETTERS.length|0]).join('');
+  peer=new Peer(PREFIX+code);
+  peer.on('open',()=>{isHost=true;state={players:[{cid,name}]};show('table');keepAwake();render()});
+  peer.on('connection',c=>{
+    c.on('data',d=>{if(d.t!=='hello')return;
+      const known=state.players.find(p=>p.cid===d.cid);
+      if(!known&&state.players.length>=4){c.send({t:'full'});setTimeout(()=>c.close(),300);return}
+      if(known)known.name=d.name;else state.players.push({cid:d.cid,name:d.name});
+      c.cid=d.cid;conns=conns.filter(x=>x.cid!==d.cid);conns.push(c);broadcast()});
+    c.on('close',()=>{if(!c.cid||!conns.includes(c))return;conns=conns.filter(x=>x!==c);state.players=state.players.filter(p=>p.cid!==c.cid);broadcast()});
+  });
+  peer.on('error',e=>{if(e.type==='unavailable-id'){peer.destroy();createTable(name)}else leave('Could not set up the table. Check your connection and try again.')});
+}
+function broadcast(){conns.forEach(c=>c.open&&c.send({t:'state',code,players:state.players}));render()}
+
+function joinTable(name,c){
+  err('');code=c;peer=new Peer();let opened=false;
+  const timer=setTimeout(()=>{if(!opened)leave("Couldn't reach that table. Check the code and try again.")},12000);
+  peer.on('open',()=>{
+    hostConn=peer.connect(PREFIX+c,{reliable:true});
+    hostConn.on('open',()=>{opened=true;clearTimeout(timer);hostConn.send({t:'hello',cid,name})});
+    hostConn.on('data',d=>{
+      if(d.t==='full')leave('That table is full.');
+      if(d.t==='state'){state=d;show('table');keepAwake();render()}});
+    hostConn.on('close',()=>{if(peer)leave('The host left the table. Ask them for a new code.')});
+  });
+  peer.on('error',e=>{clearTimeout(timer);leave(e.type==='peer-unavailable'?'No table with that code.':'Connection problem. Try again.')});
+}
+
+function el(t,c,x){const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e}
+function render(){
+  const ct=$('#codeTiles');ct.replaceChildren(...[...code].map(ch=>el('span','tile',ch)));
+  const seats=$('#seats');seats.replaceChildren(...WINDS.map(([glyph,en],i)=>{
+    const p=state.players[i],li=el('li','seat tile'+(p?'':' open'));
+    const who=el('span');
+    if(p){const tags=[en,i===0?'Host':null,p.cid===cid?'You':null].filter(Boolean).join(' · ');
+      who.append(el('b',null,p.name),el('small',null,tags))}
+    else who.append(el('b',null,'Open seat'),el('small',null,en));
+    li.append(el('span','wind',glyph),who);return li}));
+  const n=state.players.length;
+  $('#status').textContent=n<4?`Waiting for players (${n} of 4)`:(isHost?'Everyone is here.':'Waiting for the host to start.');
+  const s=$('#start');s.hidden=!isHost;s.disabled=n<4;
+}
+
+$('#create').onclick=()=>{const n=myName();if(n)createTable(n)};
+$('#join').onclick=()=>{const n=myName();if(!n)return;const c=$('#code').value;if(c.length!==4){err('Enter the 4-letter table code.');return}joinTable(n,c)};
+$('#leave').onclick=()=>leave();
+$('#start').onclick=()=>{$('#status').textContent='Dealing arrives in the next build. The lobby is ready.'};
+$('#share').onclick=async()=>{
+  const url=location.origin+location.pathname+'?join='+code,text=`Join my mahjong table. Code: ${code}`;
+  try{if(navigator.share)await navigator.share({title:'Mahjong table',text,url});else{await navigator.clipboard.writeText(text+'\n'+url);$('#status').textContent='Invite copied.'}}catch(e){}
+};
+if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+</script></body></html>
