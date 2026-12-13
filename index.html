@@ -74,7 +74,7 @@ const $=s=>document.querySelector(s);
 const WINDS=[['東','East'],['南','South'],['西','West'],['北','North']];
 const LETTERS='ABCDEFGHJKMNPQRSTUVWXYZ', PREFIX='hkmj-';
 const store={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
-const cid=store.get('cid')||(()=>{const v=Math.random().toString(36).slice(2,10);store.set('cid',v);return v})();
+const cid=(()=>{try{let v=sessionStorage.getItem('cid');if(!v){v=Math.random().toString(36).slice(2,10);sessionStorage.setItem('cid',v)}return v}catch(e){return Math.random().toString(36).slice(2,10)}})();
 let peer,conns=[],hostConn,isHost=false,code='',state={players:[]},wake=null;
 
 $('#name').value=store.get('name')||'';
