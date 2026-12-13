@@ -195,5 +195,13 @@ const Tiles = (() => {
     return e;
   }
 
-  return { el, svg, NAMES };
+  // A self-contained SVG of one face (glyph outlines included), for use as an image or texture.
+  function standalone(k, w, h) {
+    const body = face(k);
+    const ids = new Set([...body.matchAll(/#g(\d+)/g)].map(m => m[1]));
+    const defs = [...ids].map(cp => `<path id="g${cp}" d="${GLYPHS[String.fromCodePoint(+cp)].d}"/>`).join('');
+    return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 44 60" width="${w}" height="${h}"><defs>${defs}</defs>${body}</svg>`;
+  }
+
+  return { el, svg, standalone, NAMES };
 })();

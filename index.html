@@ -45,21 +45,33 @@ button:disabled{opacity:.4;cursor:not-allowed}
 .status{text-align:center;opacity:.85;margin:14px 0}
 .actions{display:grid;gap:12px}
 button{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
-main.wide{max-width:520px;padding:10px 10px 22px}
+main.wide{max-width:560px;padding:10px 10px 22px}
 .gbar{display:flex;align-items:center;gap:10px;font-size:14px;padding:0 4px}
 .gbar #gInfo{flex:1;opacity:.9}
 .gbar #gSeat{font-family:var(--serif);font-weight:700}
 .gbar button{padding:6px 8px;font-size:14px}
-.ponds{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:6px 0 16px;grid-template-areas:"top top" "left right" "me me"}
-.pond.r2{grid-area:top}.pond.r3{grid-area:left}.pond.r1{grid-area:right}.pond.r0{grid-area:me}
-.pond{background:rgba(0,0,0,.22);border-radius:8px;padding:6px 8px 8px;min-height:62px;border:2px solid transparent;min-width:0}
-.pond.turn{border-color:#f0c75e}
-.phead{display:flex;align-items:center;gap:6px;font-size:13px;margin-bottom:5px;min-height:22px}
-.phead b{font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.pw{font:700 17px var(--serif)}
-.pdealer{font:700 12px/1.3 var(--serif);background:var(--red);color:#fff;border-radius:3px;padding:0 3px}
-.pf{display:flex;gap:2px;margin-left:auto}
-.pd{display:flex;flex-wrap:wrap;gap:3px}
+#game{display:grid;gap:6px;grid-template-columns:minmax(0,1fr);grid-template-areas:"bar" "board" "hand" "side"}
+.gbar{grid-area:bar}.board{grid-area:board}.hand{grid-area:hand}.side{grid-area:side}
+.board{position:relative;width:100%;aspect-ratio:1/.7;min-height:0;touch-action:manipulation;cursor:zoom-in}
+.board canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+#plates{position:absolute;inset:0;pointer-events:none}
+.plate{position:absolute;transform:translate(-50%,-50%);display:flex;align-items:center;gap:5px;background:rgba(8,26,20,.82);border:2px solid transparent;border-radius:7px;padding:2px 6px 2px 4px;max-width:44%;white-space:nowrap}
+.plate.turn{border-color:#f0c75e;background:rgba(40,32,8,.88)}
+.plate .pw{font:700 18px/1 var(--serif);color:var(--ivory)}
+.plate.dealer .pw{color:#ff7468}
+.plate .pn{display:flex;flex-direction:column;line-height:1.15;min-width:0}
+.plate b{font:600 12px/1.15 system-ui,sans-serif;overflow:hidden;text-overflow:ellipsis}
+.plate i{font:normal 11px/1.15 system-ui,sans-serif;opacity:.75}
+.nogl{display:none;position:absolute;inset:0;margin:auto;height:max-content;text-align:center;padding:16px}
+.board.nogl .nogl{display:block}
+.modal{position:fixed;inset:0;z-index:30;background:rgba(0,0,0,.72);display:flex;align-items:center;justify-content:center;padding:16px}
+.modal .card{background:var(--felt2);border:1px solid rgba(244,236,216,.25);border-radius:12px;padding:14px;max-width:520px;max-height:86dvh;overflow:auto;width:100%}
+.modal h2{font:700 18px var(--serif);margin:0 0 10px}
+.pl{display:flex;flex-wrap:wrap;gap:8px 6px}
+.pl span{display:flex;flex-direction:column;align-items:center;gap:3px;width:34px}
+.pl span small{font:700 13px var(--serif);opacity:.85}
+.pl .mt{width:34px;border-radius:3px}
+.pl .last{outline:2px solid #f0c75e;outline-offset:1px}
 .mt{display:block;padding:0;border:0;line-height:0;background:var(--face);border-radius:3px;aspect-ratio:44/60;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;box-shadow:inset 0 0 0 1px rgba(255,255,255,.55),inset 0 -2px 2px rgba(120,92,38,.25),0 0 0 1px rgba(40,30,10,.55),0 3px 0 1px #1f5a42,0 5px 6px rgba(0,0,0,.4)}
 .mt svg{display:block;width:100%;height:100%}
 .mt.xs{width:14px;border-radius:2px;box-shadow:inset 0 0 0 .5px rgba(255,255,255,.5),0 0 0 .5px rgba(40,30,10,.6),0 1px 0 .5px #1f5a42}
@@ -69,6 +81,7 @@ main.wide{max-width:520px;padding:10px 10px 22px}
 button.mt{cursor:pointer;color:inherit;font:inherit;background:var(--face);box-shadow:inset 0 0 0 1px rgba(255,255,255,.55),inset 0 -3px 3px rgba(120,92,38,.25),0 0 0 1px rgba(40,30,10,.55),0 4px 0 1px #1f5a42,0 7px 9px rgba(0,0,0,.4);transition:transform .12s}
 button.mt:active{transform:none}
 .hand .mt{width:calc((100% - 24px)/7);max-width:50px}
+.side .gactions{margin-top:0}
 .hand .mt.sel{transform:translateY(-12px)}
 .hand .mt.drawn{outline:3px solid #f0c75e;outline-offset:1px}
 .hand.free .mt{touch-action:none}
@@ -84,6 +97,16 @@ button.mt:active{transform:none}
 .switch input:checked+.track{background:var(--jade)}
 .switch input:checked+.track::after{transform:translateX(16px)}
 .switch input:focus-visible+.track{outline:3px solid #f0c75e;outline-offset:2px}
+@media (orientation:landscape) and (max-height:560px){
+  main.wide{max-width:none;padding:4px 6px}
+  #game{height:calc(100dvh - 8px - env(safe-area-inset-top) - env(safe-area-inset-bottom));grid-template-columns:minmax(0,1fr) 168px;grid-template-rows:auto minmax(0,1fr) auto;grid-template-areas:"bar bar" "board side" "hand side"}
+  .board{aspect-ratio:auto;height:100%}
+  .hand{flex-wrap:nowrap;gap:3px;padding:6px 2px 6px}
+  .hand .mt{width:calc((100% - 39px)/14);max-width:52px}
+  .side{display:flex;flex-direction:column;justify-content:center;gap:8px;overflow:auto}
+  .side .status{margin:0;font-size:14px}
+  .sortrow{flex-direction:column;align-items:flex-start;gap:4px}
+}
 </style></head>
 <body><main>
 <section id="home" class="stack">
@@ -109,21 +132,26 @@ button.mt:active{transform:none}
 
 <section id="game" hidden>
   <div class="gbar"><span id="gInfo"></span><span id="gSeat"></span><button id="gLeave" class="link">Leave</button></div>
-  <div class="ponds" id="ponds"></div>
-  <div class="sortrow"><label class="switch"><input type="checkbox" id="sortOn"><span class="track"></span>Sort my tiles</label><small id="sortHint" hidden>Drag tiles to rearrange</small></div>
+  <div class="board" id="board" aria-label="Table. Tap to see everything discarded."><canvas id="cv"></canvas><div id="plates"></div><p class="nogl">This phone can't draw the 3D table. Try updating iOS or closing other tabs.</p></div>
   <div class="hand" id="hand" aria-label="Your hand"></div>
-  <p class="status" id="gStatus" role="status"></p>
-  <div class="gactions">
-    <button id="discard" disabled>Discard</button>
-    <div id="overBox" class="gactions" hidden><button id="again">Deal again</button><button id="endGame" class="alt">Back to table</button></div>
+  <div class="side">
+    <div class="sortrow"><label class="switch"><input type="checkbox" id="sortOn"><span class="track"></span>Sort my tiles</label><small id="sortHint" hidden>Drag tiles to rearrange</small></div>
+    <p class="status" id="gStatus" role="status"></p>
+    <div class="gactions">
+      <button id="discard" disabled>Discard</button>
+      <div id="overBox" class="gactions" hidden><button id="again">Deal again</button><button id="endGame" class="alt">Back to table</button></div>
+    </div>
   </div>
 </section>
 </main>
+<div class="modal" id="pileModal" hidden><div class="card"><h2 id="pileTitle"></h2><div class="pl" id="pileList"></div></div></div>
 
 <script src="https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js"></script>
+<script src="three.min.js"></script>
 <script src="engine.js"></script>
 <script src="glyphs.js"></script>
 <script src="tiles.js"></script>
+<script src="board.js"></script>
 <script>
 const $=s=>document.querySelector(s);
 const WINDS=[['東','East'],['南','South'],['西','West'],['北','North']];
@@ -215,12 +243,12 @@ $('#discard').onclick=()=>{
 function startGame(){
   if(!isHost||state.players.length<4)return;
   const cids=MJ.shuffle(state.players.map(p=>p.cid));   // random seats: first is East and deals
-  game={G:MJ.deal(0),cids};selected=null;sendGame();
+  game={G:MJ.deal(0),cids,chips:[500,500,500,500]};selected=null;sendGame();
 }
 function sendGame(){
   const names=game.cids.map(id=>(state.players.find(p=>p.cid===id)||{}).name||'?');
   game.cids.forEach((c,seat)=>{
-    const v=MJ.view(game.G,seat);v.players=names;
+    const v=MJ.view(game.G,seat);v.players=names;v.chips=game.chips;
     if(c===cid)showGame(v);
     else{const cn=conns.find(x=>x.cid===c);if(cn&&cn.open)cn.send({t:'game',v})}
   });
@@ -233,7 +261,7 @@ function showGame(v){
   gv=v;if(v.hid!==curHid){curHid=v.hid;handOrder=[]}
   const mine=[...v.hand,v.drawn].filter(Boolean);
   if(v.over||v.turn!==v.me||!mine.some(t=>t.id===selected))selected=null;
-  show('game');keepAwake();renderGame();
+  show('game');keepAwake();Board.fit();renderGame();
 }
 // Sorted: tiles in order with the new draw set apart at the end. Unsorted: your own order.
 function orderedHand(v){
@@ -295,20 +323,7 @@ function renderGame(){
   $('#gInfo').textContent=`${WINDS[v.wind][1]} round · ${v.live} tiles left`;
   $('#gSeat').textContent=`${WINDS[(v.me-v.dealer+4)%4][0]} ${WINDS[(v.me-v.dealer+4)%4][1]}`;
 
-  // discard areas: across on top, left and right beside each other, you at the bottom
-  const ponds=[2,3,1,0].map(rel=>{
-    const s=(v.me+rel)%4,wd=(s-v.dealer+4)%4;
-    const box=el('div','pond r'+rel+(v.turn===s&&!v.over?' turn':''));
-    const head=el('div','phead');
-    head.append(el('span','pw',WINDS[wd][0]));
-    if(s===v.dealer)head.append(el('span','pdealer','莊'));
-    head.append(el('b',null,v.players[s]+(s===v.me?' (you)':'')));
-    const fl=el('span','pf');v.flowers[s].forEach(t=>fl.append(Tiles.el(t,{cls:'xs'})));head.append(fl);
-    const pd=el('div','pd');
-    v.discards[s].forEach(t=>pd.append(Tiles.el(t,{cls:'sm'+(v.last&&v.last.id===t.id?' last':'')})));
-    box.append(head,pd);return box;
-  });
-  $('#ponds').replaceChildren(...ponds);
+  Board.update(v);
 
   // your hand: sorted, with the tile you just drew set apart at the end
   const btn=(t,drawn)=>{
@@ -322,13 +337,24 @@ function renderGame(){
   $('#hand').replaceChildren(...orderedHand(v).map(t=>btn(t,!!v.drawn&&t.id===v.drawn.id)));
 
   const sel=[...v.hand,v.drawn].find(t=>t&&t.id===selected);
-  $('#gStatus').textContent=v.over?'The wall is empty, so this hand is a draw.'
-    :myTurn?(sel?'Tap Discard to throw it.':'Your turn. Tap a tile to pick it.')
-    :`Waiting for ${v.players[v.turn]} to discard.`;
+  const lp=v.last&&v.pile.find(t=>t.id===v.last.id),lastTxt=lp?`${lp.seat===v.me?'You':v.players[lp.seat]} discarded ${Tiles.NAMES[lp.k]}. `:'';
+  $('#gStatus').textContent=v.over?lastTxt+'The wall is empty, so this hand is a draw.'
+    :myTurn?lastTxt+(sel?'Tap Discard to throw it.':'Your turn. Tap a tile to pick it.')
+    :lastTxt+`Waiting for ${v.players[v.turn]} to discard.`;
   const d=$('#discard');d.hidden=!!v.over;d.disabled=!(myTurn&&sel);
   d.textContent=sel?'Discard '+Tiles.NAMES[sel.k]:'Discard';
   $('#overBox').hidden=!(v.over&&isHost);
 }
+// Tap the table to see every discard, bigger, with who threw it
+$('#board').onclick=()=>{
+  const v=gv;if(!v)return;
+  $('#pileTitle').textContent=v.pile.length?`Discards (${v.pile.length})`:'Nothing discarded yet';
+  $('#pileList').replaceChildren(...v.pile.map(t=>{
+    const w=el('span');w.append(Tiles.el(t,{cls:v.last&&v.last.id===t.id?'last':''}),el('small',null,WINDS[(t.seat-v.dealer+4)%4][0]));return w}));
+  $('#pileModal').hidden=false;
+};
+$('#pileModal').onclick=()=>{$('#pileModal').hidden=true};
+Board.init($('#board'),$('#cv'));
 $('#share').onclick=async()=>{
   const url=location.origin+location.pathname+'?join='+code,text=`Join my mahjong table. Code: ${code}`;
   try{if(navigator.share)await navigator.share({title:'Mahjong table',text,url});else{await navigator.clipboard.writeText(text+'\n'+url);$('#status').textContent='Invite copied.'}}catch(e){}

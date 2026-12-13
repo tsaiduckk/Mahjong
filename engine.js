@@ -57,8 +57,18 @@ const MJ = (() => {
 
   function deal(dealer = 0, rnd = Math.random) {
     const all = newWall(rnd);
+    // Dice choose where the wall is broken. Three dice pick whose wall (counting
+    // from the dealer), three more pick how many stacks in. Every tile gets a fixed
+    // place in the ring of 144 so the table can show exactly where it sits.
+    const die = () => 1 + Math.floor(rnd() * 6);
+    const roll1 = [die(), die(), die()], roll2 = [die(), die(), die()];
+    const sum = a => a[0] + a[1] + a[2];
+    const wallSeat = (dealer + sum(roll1) - 1) % 4;
+    const breakPos = (wallSeat * 36 + 2 * sum(roll2)) % 144;
+    all.forEach((t, i) => { t.pos = (breakPos + i) % 144; });
     const G = {
       hid: Math.random().toString(36).slice(2, 8), dealer, wind: 0, turn: dealer, drawn: null, last: null, over: null,
+      dice: [roll1, roll2], breakPos, pile: [],
       dead: all.splice(all.length - DEAD, DEAD), live: all,
       hands: [[], [], [], []], flowers: [[], [], [], []],
       melds: [[], [], [], []], discards: [[], [], [], []],
@@ -78,6 +88,7 @@ const MJ = (() => {
     if (i < 0) return 'That tile is not in your hand.';
     const t = h.splice(i, 1)[0];
     G.discards[seat].push(t);
+    G.pile.push({ id: t.id, k: t.k, seat });
     G.last = { seat, id: t.id };
     G.drawn = null;
     G.turn = (seat + 1) % 4;
@@ -94,7 +105,12 @@ const MJ = (() => {
       if (i >= 0) drawn = mine.splice(i, 1)[0];
     }
     mine.sort((a, b) => a.k - b.k || a.id - b.id);
+    // Which of the 144 ring places still hold a tile: 1 live wall, 2 dead wall, 0 empty.
+    const wall = Array(144).fill('0');
+    G.live.forEach(t => { wall[t.pos] = '1'; });
+    G.dead.forEach(t => { wall[t.pos] = '2'; });
     return {
+      wall: wall.join(''), pile: G.pile, dice: G.dice, breakPos: G.breakPos,
       hid: G.hid, me: seat, turn: G.turn, dealer: G.dealer, wind: G.wind, live: G.live.length,
       hand: mine, drawn, counts: G.hands.map(h => h.length),
       flowers: G.flowers, discards: G.discards, melds: G.melds,
