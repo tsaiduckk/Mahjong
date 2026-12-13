@@ -58,7 +58,7 @@ const MJ = (() => {
   function deal(dealer = 0, rnd = Math.random) {
     const all = newWall(rnd);
     const G = {
-      dealer, wind: 0, turn: dealer, drawn: null, last: null, over: null,
+      hid: Math.random().toString(36).slice(2, 8), dealer, wind: 0, turn: dealer, drawn: null, last: null, over: null,
       dead: all.splice(all.length - DEAD, DEAD), live: all,
       hands: [[], [], [], []], flowers: [[], [], [], []],
       melds: [[], [], [], []], discards: [[], [], [], []],
@@ -95,7 +95,7 @@ const MJ = (() => {
     }
     mine.sort((a, b) => a.k - b.k || a.id - b.id);
     return {
-      me: seat, turn: G.turn, dealer: G.dealer, wind: G.wind, live: G.live.length,
+      hid: G.hid, me: seat, turn: G.turn, dealer: G.dealer, wind: G.wind, live: G.live.length,
       hand: mine, drawn, counts: G.hands.map(h => h.length),
       flowers: G.flowers, discards: G.discards, melds: G.melds,
       last: G.last, over: G.over,

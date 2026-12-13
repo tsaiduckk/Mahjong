@@ -10,7 +10,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon-180.png">
 <style>
-:root{--felt:#14392e;--felt2:#0d261e;--ivory:#f4ecd8;--jade:#2a7d5f;--ink:#1d2a25;--red:#b8332a;--serif:"Songti SC","STSong","Noto Serif CJK SC",Georgia,serif}
+:root{--felt:#14392e;--felt2:#0d261e;--ivory:#f4ecd8;--jade:#2a7d5f;--ink:#1d2a25;--red:#b8332a;--face:linear-gradient(158deg,#fcf7e8 0%,#f2e9cd 52%,#e4d8b4 100%);--serif:"Songti SC","STSong","Noto Serif CJK SC",Georgia,serif}
 *{box-sizing:border-box}
 html,body{min-height:100%;margin:0}
 body{background:radial-gradient(120% 80% at 50% 0%,var(--felt),var(--felt2)) fixed;color:var(--ivory);font:17px/1.4 system-ui,-apple-system,sans-serif;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
@@ -19,7 +19,7 @@ main{max-width:440px;margin:0 auto;padding:28px 20px 40px}
 h1{font:700 34px/1.1 var(--serif);margin:8px 0 6px}
 p{margin:0}
 .sub{opacity:.75;margin-bottom:28px}
-.tile{background:var(--ivory);color:var(--ink);border-radius:4px;box-shadow:0 5px 0 var(--jade),0 9px 16px rgba(0,0,0,.35)}
+.tile{background:var(--face);color:var(--ink);border-radius:3px;box-shadow:inset 0 0 0 1px rgba(255,255,255,.55),inset 0 -3px 3px rgba(120,92,38,.25),0 0 0 1px rgba(40,30,10,.55),0 5px 0 1px #1f5a42,0 9px 14px rgba(0,0,0,.4)}
 label{display:block;margin:0 0 6px;opacity:.85}
 input{width:100%;font:inherit;font-size:18px;padding:13px 14px;border:2px solid transparent;border-radius:10px;background:var(--ivory);color:var(--ink)}
 input:focus-visible,button:focus-visible{outline:3px solid #f0c75e;outline-offset:2px}
@@ -60,18 +60,30 @@ main.wide{max-width:520px;padding:10px 10px 22px}
 .pdealer{font:700 12px/1.3 var(--serif);background:var(--red);color:#fff;border-radius:3px;padding:0 3px}
 .pf{display:flex;gap:2px;margin-left:auto}
 .pd{display:flex;flex-wrap:wrap;gap:3px}
-.mt{display:block;padding:0;border:0;line-height:0;background:var(--ivory);border-radius:4px;aspect-ratio:44/60;box-shadow:0 2px 0 var(--jade),0 3px 4px rgba(0,0,0,.3)}
+.mt{display:block;padding:0;border:0;line-height:0;background:var(--face);border-radius:3px;aspect-ratio:44/60;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;box-shadow:inset 0 0 0 1px rgba(255,255,255,.55),inset 0 -2px 2px rgba(120,92,38,.25),0 0 0 1px rgba(40,30,10,.55),0 3px 0 1px #1f5a42,0 5px 6px rgba(0,0,0,.4)}
 .mt svg{display:block;width:100%;height:100%}
-.mt.xs{width:14px;border-radius:2px;box-shadow:0 1px 0 var(--jade)}
-.mt.sm{width:21px;border-radius:3px}
+.mt.xs{width:14px;border-radius:2px;box-shadow:inset 0 0 0 .5px rgba(255,255,255,.5),0 0 0 .5px rgba(40,30,10,.6),0 1px 0 .5px #1f5a42}
+.mt.sm{width:21px;border-radius:2px;box-shadow:inset 0 0 0 .5px rgba(255,255,255,.5),inset 0 -1px 1px rgba(120,92,38,.25),0 0 0 .5px rgba(40,30,10,.6),0 2px 0 .5px #1f5a42,0 3px 3px rgba(0,0,0,.35)}
 .mt.sm.last{outline:2px solid #f0c75e;outline-offset:1px}
 .hand{display:flex;flex-wrap:wrap;gap:10px 4px;justify-content:center;padding:10px 2px 8px}
-button.mt{cursor:pointer;color:inherit;font:inherit;background:var(--ivory);box-shadow:0 4px 0 var(--jade),0 6px 8px rgba(0,0,0,.35);transition:transform .12s}
-button.mt:active{transform:none;box-shadow:0 4px 0 var(--jade),0 6px 8px rgba(0,0,0,.35)}
+button.mt{cursor:pointer;color:inherit;font:inherit;background:var(--face);box-shadow:inset 0 0 0 1px rgba(255,255,255,.55),inset 0 -3px 3px rgba(120,92,38,.25),0 0 0 1px rgba(40,30,10,.55),0 4px 0 1px #1f5a42,0 7px 9px rgba(0,0,0,.4);transition:transform .12s}
+button.mt:active{transform:none}
 .hand .mt{width:calc((100% - 24px)/7);max-width:50px}
 .hand .mt.sel{transform:translateY(-12px)}
 .hand .mt.drawn{outline:3px solid #f0c75e;outline-offset:1px}
+.hand.free .mt{touch-action:none}
+.hand .mt.lifted{opacity:.25}
+.mt.ghost{z-index:20;box-shadow:0 0 0 1px rgba(40,30,10,.6),0 8px 0 1px #1f5a42,0 16px 18px rgba(0,0,0,.5);outline:0}
 .gactions{display:grid;gap:10px;margin-top:6px}
+.sortrow{display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:14px;padding:0 4px;min-height:30px}
+.sortrow small{opacity:.7}
+.switch{display:flex;align-items:center;gap:8px;cursor:pointer;margin:0;opacity:1}
+.switch input{position:absolute;opacity:0;width:1px;height:1px}
+.switch .track{width:38px;height:22px;border-radius:11px;background:rgba(244,236,216,.25);position:relative;transition:background .15s}
+.switch .track::after{content:"";position:absolute;top:3px;left:3px;width:16px;height:16px;border-radius:50%;background:var(--ivory);transition:transform .15s}
+.switch input:checked+.track{background:var(--jade)}
+.switch input:checked+.track::after{transform:translateX(16px)}
+.switch input:focus-visible+.track{outline:3px solid #f0c75e;outline-offset:2px}
 </style></head>
 <body><main>
 <section id="home" class="stack">
@@ -98,6 +110,7 @@ button.mt:active{transform:none;box-shadow:0 4px 0 var(--jade),0 6px 8px rgba(0,
 <section id="game" hidden>
   <div class="gbar"><span id="gInfo"></span><span id="gSeat"></span><button id="gLeave" class="link">Leave</button></div>
   <div class="ponds" id="ponds"></div>
+  <div class="sortrow"><label class="switch"><input type="checkbox" id="sortOn"><span class="track"></span>Sort my tiles</label><small id="sortHint" hidden>Drag tiles to rearrange</small></div>
   <div class="hand" id="hand" aria-label="Your hand"></div>
   <p class="status" id="gStatus" role="status"></p>
   <div class="gactions">
@@ -109,6 +122,7 @@ button.mt:active{transform:none;box-shadow:0 4px 0 var(--jade),0 6px 8px rgba(0,
 
 <script src="https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js"></script>
 <script src="engine.js"></script>
+<script src="glyphs.js"></script>
 <script src="tiles.js"></script>
 <script>
 const $=s=>document.querySelector(s);
@@ -118,7 +132,8 @@ const store={get(k){try{return localStorage.getItem(k)}catch(e){return null}},se
 const cid=(()=>{try{let v=sessionStorage.getItem('cid');if(!v){v=Math.random().toString(36).slice(2,10);sessionStorage.setItem('cid',v)}return v}catch(e){return Math.random().toString(36).slice(2,10)}})();
 const CFG={config:{iceServers:[{urls:'stun:stun.l.google.com:19302'},{urls:'stun:stun1.l.google.com:19302'},{urls:'stun:global.stun.twilio.com:3478'},{urls:'stun:stun.cloudflare.com:3478'}]}};
 let peer,conns=[],hostConn,isHost=false,code='',state={players:[]},wake=null;
-let game=null,gv=null,selected=null;   // game: host only {G, cids}; gv: the view this player sees
+let game=null,gv=null,selected=null;
+let sortOn=store.get('sort')!=='off',handOrder=[],curHid=null,drag=null,suppressClick=false;   // game: host only {G, cids}; gv: the view this player sees
 
 $('#name').value=store.get('name')||'';
 const joinParam=new URLSearchParams(location.search).get('join');
@@ -215,11 +230,65 @@ function hostDiscard(c,id){
   if(seat>=0&&!MJ.discard(game.G,seat,id))sendGame();
 }
 function showGame(v){
-  gv=v;
+  gv=v;if(v.hid!==curHid){curHid=v.hid;handOrder=[]}
   const mine=[...v.hand,v.drawn].filter(Boolean);
   if(v.over||v.turn!==v.me||!mine.some(t=>t.id===selected))selected=null;
   show('game');keepAwake();renderGame();
 }
+// Sorted: tiles in order with the new draw set apart at the end. Unsorted: your own order.
+function orderedHand(v){
+  const tiles=[...v.hand,...(v.drawn?[v.drawn]:[])];
+  if(sortOn)return tiles;
+  const byId=new Map(tiles.map(t=>[t.id,t]));
+  handOrder=handOrder.filter(id=>byId.has(id));
+  tiles.forEach(t=>{if(!handOrder.includes(t.id))handOrder.push(t.id)});
+  return handOrder.map(id=>byId.get(id));
+}
+$('#sortOn').checked=sortOn;
+$('#sortOn').onchange=e=>{
+  sortOn=e.target.checked;store.set('sort',sortOn?'on':'off');
+  if(!sortOn&&gv)handOrder=[...gv.hand,...(gv.drawn?[gv.drawn]:[])].map(t=>t.id);   // start from what you see now
+  renderGame();
+};
+// Drag to rearrange (only when sorting is off)
+(()=>{
+  const hand=$('#hand');
+  hand.addEventListener('pointerdown',e=>{
+    if(sortOn)return;const b=e.target.closest('button.mt');if(!b)return;
+    drag={b,x:e.clientX,y:e.clientY,on:false,pid:e.pointerId};
+  });
+  hand.addEventListener('pointermove',e=>{
+    if(!drag||e.pointerId!==drag.pid)return;
+    if(!drag.on){
+      if(Math.hypot(e.clientX-drag.x,e.clientY-drag.y)<10)return;
+      drag.on=true;try{hand.setPointerCapture(e.pointerId)}catch(_){}
+      const r=drag.b.getBoundingClientRect();
+      drag.ghost=drag.b.cloneNode(true);drag.ghost.classList.add('ghost');drag.ghost.classList.remove('sel','drawn');
+      Object.assign(drag.ghost.style,{position:'fixed',left:'0',top:'0',width:r.width+'px',pointerEvents:'none'});
+      document.body.append(drag.ghost);drag.b.classList.add('lifted');drag.dx=e.clientX-r.left;drag.dy=e.clientY-r.top;
+    }
+    drag.ghost.style.transform=`translate(${e.clientX-drag.dx}px,${e.clientY-drag.dy}px) scale(1.08)`;
+    let best=null,bd=1e9;
+    for(const o of hand.querySelectorAll('button.mt')){
+      if(o===drag.b)continue;const r=o.getBoundingClientRect();
+      const d=Math.hypot(e.clientX-(r.left+r.width/2),(e.clientY-(r.top+r.height/2))*1.6);
+      if(d<bd){bd=d;best=o}
+    }
+    if(best){const r=best.getBoundingClientRect();hand.insertBefore(drag.b,e.clientX<r.left+r.width/2?best:best.nextSibling)}
+  });
+  const end=e=>{
+    if(!drag||e.pointerId!==drag.pid)return;
+    if(drag.on){
+      suppressClick=true;setTimeout(()=>suppressClick=false,150);
+      drag.ghost.remove();drag.b.classList.remove('lifted');
+      handOrder=[...hand.querySelectorAll('button.mt')].map(x=>+x.dataset.id);
+      try{hand.releasePointerCapture(e.pointerId)}catch(_){}
+    }
+    drag=null;
+  };
+  hand.addEventListener('pointerup',end);hand.addEventListener('pointercancel',end);
+})();
+
 function renderGame(){
   const v=gv;if(!v)return;
   const myTurn=v.turn===v.me&&!v.over;
@@ -244,10 +313,13 @@ function renderGame(){
   // your hand: sorted, with the tile you just drew set apart at the end
   const btn=(t,drawn)=>{
     const b=Tiles.el(t,{tag:'button',cls:(drawn?'drawn ':'')+(selected===t.id?'sel':'')});
-    b.onclick=()=>{if(!myTurn)return;selected=selected===t.id?null:t.id;renderGame()};
+    b.onclick=()=>{if(suppressClick||!myTurn)return;selected=selected===t.id?null:t.id;renderGame()};
     return b;
   };
-  $('#hand').replaceChildren(...v.hand.map(t=>btn(t,false)),...(v.drawn?[btn(v.drawn,true)]:[]));
+  if(drag&&drag.on&&drag.ghost)drag.ghost.remove();drag=null;
+  $('#hand').classList.toggle('free',!sortOn);
+  $('#sortHint').hidden=sortOn;
+  $('#hand').replaceChildren(...orderedHand(v).map(t=>btn(t,!!v.drawn&&t.id===v.drawn.id)));
 
   const sel=[...v.hand,v.drawn].find(t=>t&&t.id===selected);
   $('#gStatus').textContent=v.over?'The wall is empty, so this hand is a draw.'
