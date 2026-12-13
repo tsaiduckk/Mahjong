@@ -44,6 +44,34 @@ button:disabled{opacity:.4;cursor:not-allowed}
 .seat small{display:block;opacity:.65}
 .status{text-align:center;opacity:.85;margin:14px 0}
 .actions{display:grid;gap:12px}
+button{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+main.wide{max-width:520px;padding:10px 10px 22px}
+.gbar{display:flex;align-items:center;gap:10px;font-size:14px;padding:0 4px}
+.gbar #gInfo{flex:1;opacity:.9}
+.gbar #gSeat{font-family:var(--serif);font-weight:700}
+.gbar button{padding:6px 8px;font-size:14px}
+.ponds{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:6px 0 16px;grid-template-areas:"top top" "left right" "me me"}
+.pond.r2{grid-area:top}.pond.r3{grid-area:left}.pond.r1{grid-area:right}.pond.r0{grid-area:me}
+.pond{background:rgba(0,0,0,.22);border-radius:8px;padding:6px 8px 8px;min-height:62px;border:2px solid transparent;min-width:0}
+.pond.turn{border-color:#f0c75e}
+.phead{display:flex;align-items:center;gap:6px;font-size:13px;margin-bottom:5px;min-height:22px}
+.phead b{font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pw{font:700 17px var(--serif)}
+.pdealer{font:700 12px/1.3 var(--serif);background:var(--red);color:#fff;border-radius:3px;padding:0 3px}
+.pf{display:flex;gap:2px;margin-left:auto}
+.pd{display:flex;flex-wrap:wrap;gap:3px}
+.mt{display:block;padding:0;border:0;line-height:0;background:var(--ivory);border-radius:4px;aspect-ratio:44/60;box-shadow:0 2px 0 var(--jade),0 3px 4px rgba(0,0,0,.3)}
+.mt svg{display:block;width:100%;height:100%}
+.mt.xs{width:14px;border-radius:2px;box-shadow:0 1px 0 var(--jade)}
+.mt.sm{width:21px;border-radius:3px}
+.mt.sm.last{outline:2px solid #f0c75e;outline-offset:1px}
+.hand{display:flex;flex-wrap:wrap;gap:10px 4px;justify-content:center;padding:10px 2px 8px}
+button.mt{cursor:pointer;color:inherit;font:inherit;background:var(--ivory);box-shadow:0 4px 0 var(--jade),0 6px 8px rgba(0,0,0,.35);transition:transform .12s}
+button.mt:active{transform:none;box-shadow:0 4px 0 var(--jade),0 6px 8px rgba(0,0,0,.35)}
+.hand .mt{width:calc((100% - 24px)/7);max-width:50px}
+.hand .mt.sel{transform:translateY(-12px)}
+.hand .mt.drawn{outline:3px solid #f0c75e;outline-offset:1px}
+.gactions{display:grid;gap:10px;margin-top:6px}
 </style></head>
 <body><main>
 <section id="home" class="stack">
@@ -66,9 +94,22 @@ button:disabled{opacity:.4;cursor:not-allowed}
   </div>
   <p style="text-align:center;margin-top:10px"><button id="leave" class="link">Leave table</button></p>
 </section>
+
+<section id="game" hidden>
+  <div class="gbar"><span id="gInfo"></span><span id="gSeat"></span><button id="gLeave" class="link">Leave</button></div>
+  <div class="ponds" id="ponds"></div>
+  <div class="hand" id="hand" aria-label="Your hand"></div>
+  <p class="status" id="gStatus" role="status"></p>
+  <div class="gactions">
+    <button id="discard" disabled>Discard</button>
+    <div id="overBox" class="gactions" hidden><button id="again">Deal again</button><button id="endGame" class="alt">Back to table</button></div>
+  </div>
+</section>
 </main>
 
 <script src="https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js"></script>
+<script src="engine.js"></script>
+<script src="tiles.js"></script>
 <script>
 const $=s=>document.querySelector(s);
 const WINDS=[['東','East'],['南','South'],['西','West'],['北','North']];
@@ -77,20 +118,21 @@ const store={get(k){try{return localStorage.getItem(k)}catch(e){return null}},se
 const cid=(()=>{try{let v=sessionStorage.getItem('cid');if(!v){v=Math.random().toString(36).slice(2,10);sessionStorage.setItem('cid',v)}return v}catch(e){return Math.random().toString(36).slice(2,10)}})();
 const CFG={config:{iceServers:[{urls:'stun:stun.l.google.com:19302'},{urls:'stun:stun1.l.google.com:19302'},{urls:'stun:global.stun.twilio.com:3478'},{urls:'stun:stun.cloudflare.com:3478'}]}};
 let peer,conns=[],hostConn,isHost=false,code='',state={players:[]},wake=null;
+let game=null,gv=null,selected=null;   // game: host only {G, cids}; gv: the view this player sees
 
 $('#name').value=store.get('name')||'';
 const joinParam=new URLSearchParams(location.search).get('join');
 if(joinParam)$('#code').value=joinParam.toUpperCase().slice(0,4);
 $('#code').oninput=e=>e.target.value=e.target.value.toUpperCase().replace(/[^A-Z]/g,'');
 
-function show(id){['home','table'].forEach(s=>$('#'+s).hidden=s!==id)}
+function show(id){['home','table','game'].forEach(s=>$('#'+s).hidden=s!==id);$('main').classList.toggle('wide',id==='game')}
 function err(m){$('#err').textContent=m||''}
 function myName(){const n=$('#name').value.trim();if(!n){err('Enter your name first.');$('#name').focus();return null}store.set('name',n);return n}
 
 async function keepAwake(){try{wake=await navigator.wakeLock.request('screen')}catch(e){}}
-document.addEventListener('visibilitychange',()=>{if(!$('#table').hidden&&document.visibilityState==='visible')keepAwake()});
+document.addEventListener('visibilitychange',()=>{if($('#home').hidden&&document.visibilityState==='visible')keepAwake()});
 
-function reset(){try{peer&&peer.destroy()}catch(e){}peer=hostConn=null;conns=[];isHost=false;state={players:[]};try{wake&&wake.release()}catch(e){}}
+function reset(){try{peer&&peer.destroy()}catch(e){}peer=hostConn=null;conns=[];isHost=false;state={players:[]};game=gv=selected=null;try{wake&&wake.release()}catch(e){}}
 function leave(m){reset();show('home');err(m||'')}
 
 function createTable(name){
@@ -98,16 +140,19 @@ function createTable(name){
   peer=new Peer(PREFIX+code,CFG);
   peer.on('open',()=>{isHost=true;state={players:[{cid,name}]};show('table');keepAwake();render()});
   peer.on('connection',c=>{
-    c.on('data',d=>{if(d.t!=='hello')return;
+    c.on('data',d=>{if(d.t==='discard'){hostDiscard(c.cid,d.id);return}if(d.t!=='hello')return;
       const known=state.players.find(p=>p.cid===d.cid);
       if(!known&&state.players.length>=4){c.send({t:'full'});setTimeout(()=>c.close(),300);return}
       if(known)known.name=d.name;else state.players.push({cid:d.cid,name:d.name});
       c.cid=d.cid;conns=conns.filter(x=>x.cid!==d.cid);conns.push(c);broadcast()});
-    c.on('close',()=>{if(!c.cid||!conns.includes(c))return;conns=conns.filter(x=>x!==c);state.players=state.players.filter(p=>p.cid!==c.cid);broadcast()});
+    c.on('close',()=>{if(!c.cid||!conns.includes(c))return;conns=conns.filter(x=>x!==c);
+      const gone=state.players.find(p=>p.cid===c.cid);state.players=state.players.filter(p=>p.cid!==c.cid);
+      if(game){game=gv=selected=null;state.notice=(gone?gone.name:'A player')+' left, so the game ended.';show('table')}
+      broadcast();state.notice=''});
   });
   peer.on('error',e=>{if(e.type==='unavailable-id'){peer.destroy();createTable(name)}else leave('Could not set up the table ('+e.type+'). Check your connection and try again.')});
 }
-function broadcast(){conns.forEach(c=>c.open&&c.send({t:'state',code,players:state.players}));render()}
+function broadcast(){conns.forEach(c=>c.open&&c.send({t:'state',code,players:state.players,notice:state.notice||''}));render()}
 
 function joinTable(name,c){
   err('');code=c;peer=new Peer(undefined,CFG);let opened=false,brokerOk=false;
@@ -117,7 +162,8 @@ function joinTable(name,c){
     hostConn.on('open',()=>{opened=true;clearTimeout(timer);hostConn.send({t:'hello',cid,name})});
     hostConn.on('data',d=>{
       if(d.t==='full')leave('That table is full.');
-      if(d.t==='state'){state=d;show('table');keepAwake();render()}});
+      if(d.t==='state'){state=d;gv=null;selected=null;show('table');keepAwake();render()}
+      if(d.t==='game')showGame(d.v)});
     hostConn.on('close',()=>{if(peer)leave('The host left the table. Ask them for a new code.')});
   });
   peer.on('error',e=>{clearTimeout(timer);leave(e.type==='peer-unavailable'?'No table with that code.':'Connection problem ('+e.type+'). Try again.')});
@@ -134,14 +180,83 @@ function render(){
     else who.append(el('b',null,'Open seat'),el('small',null,en));
     li.append(el('span','wind',glyph),who);return li}));
   const n=state.players.length;
-  $('#status').textContent=n<4?`Waiting for players (${n} of 4)`:(isHost?'Everyone is here.':'Waiting for the host to start.');
+  $('#status').textContent=state.notice||(n<4?`Waiting for players (${n} of 4)`:(isHost?'Everyone is here.':'Waiting for the host to start.'));
   const s=$('#start');s.hidden=!isHost;s.disabled=n<4;
 }
 
 $('#create').onclick=()=>{const n=myName();if(n)createTable(n)};
 $('#join').onclick=()=>{const n=myName();if(!n)return;const c=$('#code').value;if(c.length!==4){err('Enter the 4-letter table code.');return}joinTable(n,c)};
 $('#leave').onclick=()=>leave();
-$('#start').onclick=()=>{$('#status').textContent='Dealing arrives in the next build. The lobby is ready.'};
+$('#start').onclick=startGame;
+$('#gLeave').onclick=()=>{if(confirm('Leave the game? It ends for everyone.'))leave()};
+$('#again').onclick=()=>{if(game){game.G=MJ.deal(game.G.dealer);selected=null;sendGame()}};
+$('#endGame').onclick=()=>{if(!isHost)return;game=gv=selected=null;state.notice='';show('table');broadcast()};
+$('#discard').onclick=()=>{
+  if(selected==null||!gv)return;const id=selected;selected=null;
+  if(isHost)hostDiscard(cid,id);else{hostConn&&hostConn.send({t:'discard',id});renderGame()}
+};
+
+/* ---- the game: the host runs it and sends each player only what they may see ---- */
+function startGame(){
+  if(!isHost||state.players.length<4)return;
+  const cids=MJ.shuffle(state.players.map(p=>p.cid));   // random seats: first is East and deals
+  game={G:MJ.deal(0),cids};selected=null;sendGame();
+}
+function sendGame(){
+  const names=game.cids.map(id=>(state.players.find(p=>p.cid===id)||{}).name||'?');
+  game.cids.forEach((c,seat)=>{
+    const v=MJ.view(game.G,seat);v.players=names;
+    if(c===cid)showGame(v);
+    else{const cn=conns.find(x=>x.cid===c);if(cn&&cn.open)cn.send({t:'game',v})}
+  });
+}
+function hostDiscard(c,id){
+  if(!game)return;const seat=game.cids.indexOf(c);
+  if(seat>=0&&!MJ.discard(game.G,seat,id))sendGame();
+}
+function showGame(v){
+  gv=v;
+  const mine=[...v.hand,v.drawn].filter(Boolean);
+  if(v.over||v.turn!==v.me||!mine.some(t=>t.id===selected))selected=null;
+  show('game');keepAwake();renderGame();
+}
+function renderGame(){
+  const v=gv;if(!v)return;
+  const myTurn=v.turn===v.me&&!v.over;
+  $('#gInfo').textContent=`${WINDS[v.wind][1]} round · ${v.live} tiles left`;
+  $('#gSeat').textContent=`${WINDS[(v.me-v.dealer+4)%4][0]} ${WINDS[(v.me-v.dealer+4)%4][1]}`;
+
+  // discard areas: across on top, left and right beside each other, you at the bottom
+  const ponds=[2,3,1,0].map(rel=>{
+    const s=(v.me+rel)%4,wd=(s-v.dealer+4)%4;
+    const box=el('div','pond r'+rel+(v.turn===s&&!v.over?' turn':''));
+    const head=el('div','phead');
+    head.append(el('span','pw',WINDS[wd][0]));
+    if(s===v.dealer)head.append(el('span','pdealer','莊'));
+    head.append(el('b',null,v.players[s]+(s===v.me?' (you)':'')));
+    const fl=el('span','pf');v.flowers[s].forEach(t=>fl.append(Tiles.el(t,{cls:'xs'})));head.append(fl);
+    const pd=el('div','pd');
+    v.discards[s].forEach(t=>pd.append(Tiles.el(t,{cls:'sm'+(v.last&&v.last.id===t.id?' last':'')})));
+    box.append(head,pd);return box;
+  });
+  $('#ponds').replaceChildren(...ponds);
+
+  // your hand: sorted, with the tile you just drew set apart at the end
+  const btn=(t,drawn)=>{
+    const b=Tiles.el(t,{tag:'button',cls:(drawn?'drawn ':'')+(selected===t.id?'sel':'')});
+    b.onclick=()=>{if(!myTurn)return;selected=selected===t.id?null:t.id;renderGame()};
+    return b;
+  };
+  $('#hand').replaceChildren(...v.hand.map(t=>btn(t,false)),...(v.drawn?[btn(v.drawn,true)]:[]));
+
+  const sel=[...v.hand,v.drawn].find(t=>t&&t.id===selected);
+  $('#gStatus').textContent=v.over?'The wall is empty, so this hand is a draw.'
+    :myTurn?(sel?'Tap Discard to throw it.':'Your turn. Tap a tile to pick it.')
+    :`Waiting for ${v.players[v.turn]} to discard.`;
+  const d=$('#discard');d.hidden=!!v.over;d.disabled=!(myTurn&&sel);
+  d.textContent=sel?'Discard '+Tiles.NAMES[sel.k]:'Discard';
+  $('#overBox').hidden=!(v.over&&isHost);
+}
 $('#share').onclick=async()=>{
   const url=location.origin+location.pathname+'?join='+code,text=`Join my mahjong table. Code: ${code}`;
   try{if(navigator.share)await navigator.share({title:'Mahjong table',text,url});else{await navigator.clipboard.writeText(text+'\n'+url);$('#status').textContent='Invite copied.'}}catch(e){}
