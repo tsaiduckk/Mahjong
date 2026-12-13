@@ -5,15 +5,16 @@ const Board = (() => {
   const A = 1, B = 1.364, C = 0.74;      // tile width, height, thickness
   const H = 9 + B / 2;                    // outer half-size of the wall ring (walls lie in a pinwheel)
   const TH = 14;                          // half-size of the table top
-  const TILT = 40;                        // camera angle from straight down; larger = lower camera
+  const TILT = 32;                        // camera angle from straight down; larger = lower camera
   const GAP = 1;                          // tiles in a row are drawn a touch narrower so the joins show
-  const DS = 0.95;                        // discard tile scale
+  const DS = 1.0;                         // discard tile scale
   const PER_ROW = 6;                      // discards per row, like riichi tables
-  const ROW0 = 3.3;                       // distance from table centre to the first discard row
+  const ROW0 = 3.17;                      // first discard row sits right against the centre plaque (its edge is at 3.15)
   const BACK = ['#f4b64e', '#d98a2b'];    // tile backs, Mahjong Soul amber
   const WIND_CH = '東南西北';
 
   let renderer, scene, camera, wrap, cv, dyn, plaqueTex, plaqueCv, plateBox;
+  let curFrames = null, flats = [], hlK = null, hlMeshes = [];   // table tiles lying face up, and the kind to light up
   let ready = false, last = null, raf = 0, W = 0, HT = 0, failed = false;
   const M = {}, FACE = [], plates = [];
   let geo, loaded = 0;
@@ -41,7 +42,7 @@ const Board = (() => {
   function canvasTex(cv2, aniso = true) {
     const t = new THREE.CanvasTexture(cv2);
     t.colorSpace = THREE.SRGBColorSpace;
-    if (aniso) t.anisotropy = Math.min(8, renderer.capabilities.getMaxAnisotropy());
+    if (aniso) t.anisotropy = Math.min(16, renderer.capabilities.getMaxAnisotropy());
     return t;
   }
 
@@ -72,7 +73,7 @@ const Board = (() => {
     return new Promise(res0 => {
       let done = false;
       const res = c => { if (done) return; done = true; if (!quiet) { loaded++; note('Loading the table… ' + loaded + '/42'); } res0(c); };
-      const W2 = 132, H2 = 180, c = document.createElement('canvas'); c.width = W2; c.height = H2;
+      const W2 = 264, H2 = 360, c = document.createElement('canvas'); c.width = W2; c.height = H2;
       setTimeout(() => res(c), 5000);
       const x = c.getContext('2d');
       const g = x.createLinearGradient(0, 0, W2, H2); g.addColorStop(0, '#fcf7e8'); g.addColorStop(.52, '#f2e9cd'); g.addColorStop(1, '#e4d8b4');
@@ -96,6 +97,9 @@ const Board = (() => {
     M.back = new THREE.MeshLambertMaterial({ color: theme.back, vertexColors: true });
     M.felt = new THREE.MeshLambertMaterial({ map: feltTex(theme.felt) });
     M.gold = new THREE.MeshBasicMaterial({ color: 0xf0c75e, transparent: true, opacity: .95 });
+    M.hl = new THREE.MeshBasicMaterial({ color: 0x45e0ff, transparent: true, opacity: .95 });
+    M.hlRing = new THREE.MeshBasicMaterial({ color: 0x5ae6ff, transparent: true, opacity: .98, depthWrite: false });
+    M.hlTop = new THREE.MeshBasicMaterial({ color: 0x3fd8ff, transparent: true, opacity: .3, depthWrite: false });
     const faces = await Promise.all(Array.from({ length: 42 }, (_, k) => loadFace(k)));
     faces.forEach((c, k) => { FACE[k] = new THREE.MeshLambertMaterial({ map: canvasTex(c), vertexColors: true }); });
   }
@@ -169,7 +173,15 @@ const Board = (() => {
     buildAssets().then(() => {
      try {
       const top = new THREE.Mesh(new THREE.PlaneGeometry(240, 240), M.felt); scene.add(top);
-      const plaque = new THREE.Mesh(new THREE.PlaneGeometry(5.2, 5.2), new THREE.MeshBasicMaterial({ map: plaqueTex, transparent: true })); plaque.position.z = .05; scene.add(plaque);
+      { // a raised slab with softly rounded corners; the printed face is mapped onto its top
+        const W = 6.2, R = .32, sh = new THREE.Shape(), a = W / 2;
+        sh.moveTo(-a + R, -a); sh.lineTo(a - R, -a); sh.absarc(a - R, -a + R, R, -Math.PI / 2, 0); sh.lineTo(a, a - R); sh.absarc(a - R, a - R, R, 0, Math.PI / 2);
+        sh.lineTo(-a + R, a); sh.absarc(-a + R, a - R, R, Math.PI / 2, Math.PI); sh.lineTo(-a, -a + R); sh.absarc(-a + R, -a + R, R, Math.PI, Math.PI * 1.5);
+        const geo = new THREE.ExtrudeGeometry(sh, { depth: .3, bevelEnabled: true, bevelThickness: .05, bevelSize: .05, bevelSegments: 2, curveSegments: 10 });
+        plaqueTex.repeat.set(1 / W, 1 / W); plaqueTex.offset.set(.5, .5);
+        const top = new THREE.MeshBasicMaterial({ map: plaqueTex }), side = new THREE.MeshLambertMaterial({ color: 0x2a3d70 });
+        const plaque = new THREE.Mesh(geo, [top, side]); plaque.position.z = .03; scene.add(plaque);
+      }
       ready = true; note(''); applyTheme();
       if (fit()) layoutPlates();
       if (last) update(last);
@@ -190,7 +202,7 @@ const Board = (() => {
     if (!w || !h) return false;
     W = w; HT = h;
     const [rt, rb] = reserves(), eh = Math.max(80, h - rt - rb);
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+    renderer.setPixelRatio(Math.max(2, Math.min(window.devicePixelRatio || 1, 2.5)));
     renderer.setSize(w, h, false);
     camera.clearViewOffset();
     camera.aspect = w / eh;
@@ -240,8 +252,8 @@ const Board = (() => {
     const S = 512, x = plaqueCv.getContext('2d');
     x.clearRect(0, 0, S, S);
     const g = x.createLinearGradient(0, 0, 0, S); g.addColorStop(0, '#22345f'); g.addColorStop(1, '#131f3d');
-    rr(x, 6, 6, S - 12, S - 12, 70); x.fillStyle = g; x.fill();
-    x.strokeStyle = '#5f7fc4'; x.lineWidth = 6; rr(x, 14, 14, S - 28, S - 28, 62); x.stroke();
+    x.fillStyle = g; x.fillRect(0, 0, S, S);
+    x.strokeStyle = '#5f7fc4'; x.lineWidth = 6; rr(x, 16, 16, S - 32, S - 32, 22); x.stroke();
     x.fillStyle = '#0d1630'; rr(x, 118, 118, S - 236, S - 236, 34); x.fill();
     x.strokeStyle = '#3a5aa0'; x.lineWidth = 3; rr(x, 118, 118, S - 236, S - 236, 34); x.stroke();
     x.textAlign = 'center';
@@ -269,8 +281,9 @@ const Board = (() => {
     if (dyn) scene.remove(dyn);
     dyn = new THREE.Group(); scene.add(dyn);
     const frames = [0, 1, 2, 3].map(r => { const g = new THREE.Group(); g.rotation.z = r * Math.PI / 2; dyn.add(g); return g; });
+    curFrames = frames; flats = []; hlMeshes = [];
 
-    // the four walls: two tiles high, face down, drawn from the break point anticlockwise
+    // the four walls: two tiles high, face down, drawn from the break point clockwise, replacements from the far end
     for (let p = 0; p < 144; p++) {
       if (v.wall[p] === '0') continue;
       const rel = (((p / 36) | 0) - v.me + 4) % 4, q = p % 36, j = q >> 1, upper = !(q & 1);
@@ -289,12 +302,28 @@ const Board = (() => {
       }
     }
 
+    // sets a player has called, laid face up at the right-hand end of their hand row (yours are shown over the hand);
+    // the lane lies beyond the flowers so the two never touch, and the spacing tightens if the hand is crowded
+    for (let r = 1; r < 4; r++) {
+      const s = (v.me + r) % 4, tiles = (v.melds[s] || []).flatMap(mm => mm.tiles), S = .86;
+      const step = Math.min(A * S + .03, Math.max(.4, (14.4 - v.counts[s] - .5) / Math.max(1, tiles.length)));
+      tiles.forEach((t, off) => {
+        const m = t.k == null ? tileMesh(M.ivory) : tileMesh(FACE[t.k]);
+        if (t.k == null) m.rotation.x = Math.PI;
+        m.scale.setScalar(S);
+        m.position.set(7 - step * (off + .5), -13.0, C * S / 2);
+        frames[r].add(m);
+        if (t.k != null) flats.push({ r, x: m.position.x, y: m.position.y, s: S, k: t.k });
+      });
+    }
+
     // flowers and seasons set aside, face up, in front of each player's wall
     for (let r = 0; r < 4; r++) {
       const s = (v.me + r) % 4;
       v.flowers[s].forEach((t, i) => {
-        const m = tileMesh(FACE[t.k]); m.scale.setScalar(.85);
-        m.position.set(-6.2 + 1.1 * i + .5, -(H + 1.05), C * .85 / 2); frames[r].add(m);
+        const m = tileMesh(FACE[t.k]); m.scale.setScalar(1);
+        m.position.set(-6.2 + 1.08 * i + .5, -(r === 0 ? H + 1.1 : H + 1.7), C / 2); frames[r].add(m);
+        flats.push({ r, x: m.position.x, y: m.position.y, s: 1, k: t.k });
       });
     }
 
@@ -306,6 +335,7 @@ const Board = (() => {
         const m = tileMesh(FACE[t.k]); m.scale.setScalar(DS);
         m.position.set((col - (PER_ROW - 1) / 2) * (A * DS + .03), -(ROW0 + B * DS / 2 + row * (B * DS + .04)), C * DS / 2);
         frames[r].add(m);
+        flats.push({ r, x: m.position.x, y: m.position.y, s: DS, k: t.k });
         if (v.last && v.last.id === t.id) {
           const h = new THREE.Mesh(new THREE.PlaneGeometry(A * DS + .36, B * DS + .36), M.gold);
           h.position.set(m.position.x, m.position.y, .02); frames[r].add(h);
@@ -313,8 +343,29 @@ const Board = (() => {
       });
     }
 
+    applyHL();
     drawPlaque(v);
   }
+
+  // a bright frame under every revealed tile (discards, flowers, called sets) of the kind you are pointing at
+  function applyHL() {
+    hlMeshes.forEach(m => { if (m.parent) m.parent.remove(m); });
+    hlMeshes = [];
+    if (hlK == null || !curFrames || !M.hl) return;
+    for (const f of flats) {
+      if (f.k !== hlK) continue;
+      // a thin glowing ring sitting on the tile's own face, kept inside its edges so it never pokes into the tiles beside it
+      const w = A * f.s * .93, hh = B * f.s * .93, t = .085 * f.s, sh = new THREE.Shape(), hole = new THREE.Path();
+      sh.moveTo(-w / 2, -hh / 2); sh.lineTo(w / 2, -hh / 2); sh.lineTo(w / 2, hh / 2); sh.lineTo(-w / 2, hh / 2); sh.closePath();
+      hole.moveTo(-w / 2 + t, -hh / 2 + t); hole.lineTo(-w / 2 + t, hh / 2 - t); hole.lineTo(w / 2 - t, hh / 2 - t); hole.lineTo(w / 2 - t, -hh / 2 + t); hole.closePath();
+      sh.holes.push(hole);
+      const ring = new THREE.Mesh(new THREE.ShapeGeometry(sh), M.hlRing);
+      ring.position.set(f.x, f.y, C * f.s + .02); curFrames[f.r].add(ring); hlMeshes.push(ring);
+      const tint = new THREE.Mesh(new THREE.PlaneGeometry(w, hh), M.hlTop);   // a light wash over the face itself
+      tint.position.set(f.x, f.y, C * f.s + .012); curFrames[f.r].add(tint); hlMeshes.push(tint);
+    }
+  }
+  function setHighlight(k) { k = k == null ? null : k; if (k === hlK) return; hlK = k; applyHL(); render(); }
 
   function updatePlates(v) {
     plates.forEach((p, r) => {
@@ -340,5 +391,6 @@ const Board = (() => {
     raf = requestAnimationFrame(() => { raf = 0; renderer.render(scene, camera); });
   }
 
-  return { init, update, setTheme, refreshFaces, fit: () => { if (fit()) { layoutPlates(); render(); } }, get failed() { return failed; } };
+  const api = { init, update, setTheme, refreshFaces, setHighlight, fit: () => { if (fit()) { layoutPlates(); render(); } }, get failed() { return failed; } };
+  return api;
 })();
