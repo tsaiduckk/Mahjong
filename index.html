@@ -262,6 +262,15 @@ body.ingame{background:radial-gradient(120% 90% at 50% 38%,var(--bg1) 0%,var(--b
 #last10{position:fixed;z-index:43;left:50%;top:22%;transform:translateX(-50%);pointer-events:none;padding:6px 16px;border-radius:16px;background:rgba(40,18,4,.85);border:1px solid #ffb23e;color:#ffd08a;font:800 15px system-ui,sans-serif;animation:l10 2.4s ease-out forwards}
 @keyframes l10{0%{opacity:0;transform:translate(-50%,8px) scale(.8)}12%{opacity:1;transform:translate(-50%,0) scale(1.05)}20%{transform:translate(-50%,0)}80%{opacity:1}100%{opacity:0}}
 #cele .big{font:800 clamp(18px,4.6vmin,28px) system-ui,sans-serif;color:#fff1c2;letter-spacing:.06em;animation:fadeUp .4s .55s both;text-shadow:0 0 12px rgba(255,170,40,.9)}
+/* turn timer */
+.turnt{position:absolute;z-index:7;left:50%;bottom:calc(var(--hh,90px) + 14px);transform:translateX(-50%);display:flex;align-items:center;gap:8px;padding:4px 10px 4px 8px;border-radius:14px;background:rgba(8,14,32,.82);border:1px solid rgba(255,216,120,.5);pointer-events:none}
+.turnt b{font:800 15px/1 system-ui,sans-serif;color:#ffd878;min-width:18px;text-align:center;font-variant-numeric:tabular-nums}
+.turnt span{display:block;width:110px;height:5px;border-radius:3px;background:rgba(255,255,255,.18);overflow:hidden}
+.turnt i{display:block;height:100%;background:#ffd878;border-radius:3px;transition:width .2s linear}
+.turnt.hurry{border-color:#ff7a4a;animation:pulse2 .5s ease-in-out infinite alternate}.turnt.hurry b{color:#ff9a6a}.turnt.hurry i{background:#ff7a4a}
+@keyframes pulse2{to{box-shadow:0 0 12px rgba(255,122,74,.8)}}
+.plate .tt{margin-left:4px;padding:0 6px;border-radius:8px;background:rgba(255,216,120,.2);color:#ffd878;font:800 12px/18px system-ui,sans-serif;font-variant-numeric:tabular-nums}
+.plate .tt.hurry{background:rgba(255,122,74,.3);color:#ff9a6a}
 /* quick reactions */
 #reactTray{position:fixed;z-index:40;display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end;max-width:min(320px,92vw);padding:8px;background:rgba(12,20,44,.95);border:1px solid rgba(160,180,230,.3);border-radius:14px;box-shadow:0 8px 24px rgba(0,0,0,.5)}
 #reactTray button{background:rgba(255,255,255,.08);border:0;border-radius:10px;padding:7px 10px;color:#fff;font:600 14px system-ui,sans-serif;min-width:42px}
@@ -348,8 +357,8 @@ body.ingame{background:radial-gradient(120% 90% at 50% 38%,var(--bg1) 0%,var(--b
   <div class="board" id="board" aria-label="Table">
     <canvas id="cv"></canvas><div id="plates"></div>
     <div class="gbar"><span id="gInfo"></span><span class="gtools"><button id="gReact" class="link" aria-label="Quick reaction">😀</button><button id="gMute" class="link mute" aria-label="Mute sounds"></button><button id="gMenu" class="link">Settings</button><button id="gLeave" class="link">Leave</button></span></div>
-    <div class="menu" id="menu" hidden><h3>Table</h3><div class="sw" id="swTable"></div><h3>Tile backs</h3><div class="sw" id="swBack"></div><h3>Tile faces</h3><div class="seg" id="faceSeg"></div><h3>Hand</h3><div class="sortrow"><label class="switch"><input type="checkbox" id="sortOn"><span class="track"></span>Sort my tiles</label></div><div class="sortrow"><label class="switch"><input type="checkbox" id="idxOn"><span class="track"></span>Corner numbers on tiles</label></div><div class="sortrow"><label class="switch"><input type="checkbox" id="readyOn"><span class="track"></span>Show tiles I am waiting on</label></div><div class="sortrow"><label class="switch"><input type="checkbox" id="dragOn"><span class="track"></span>Drag tiles to rearrange my hand</label></div><h3 class="landOnly">Table angle (landscape)</h3><div class="seg landOnly" id="tiltSeg"></div><h3>Sound</h3><div class="sortrow"><label class="switch"><input type="checkbox" id="sfxOn"><span class="track"></span>Sound effects</label></div><div class="sortrow"><label class="switch"><input type="checkbox" id="hapOn"><span class="track"></span>Vibration</label></div><div class="sortrow"><label class="switch"><input type="checkbox" id="musOn"><span class="track"></span>Background music</label></div><div class="musrow" id="musRow"><span>🔈</span><input type="range" id="musVol" min="0" max="1" step="0.05"><span>🔊</span></div><div class="musnow" id="musNow"></div><small style="opacity:.55">App version 65</small><small id="sortHint" hidden>Sorting is off: new tiles go on the end.</small></div>
-    <div id="reveal" class="reveal" hidden></div><div id="myMelds" class="mymelds"></div><div id="ready" class="ready" hidden></div><div id="acts" class="acts" hidden></div><div id="call" class="call" hidden></div>
+    <div class="menu" id="menu" hidden><h3>Table</h3><div class="sw" id="swTable"></div><h3>Tile backs</h3><div class="sw" id="swBack"></div><h3>Tile faces</h3><div class="seg" id="faceSeg"></div><h3>Hand</h3><div class="sortrow"><label class="switch"><input type="checkbox" id="sortOn"><span class="track"></span>Sort my tiles</label></div><div class="sortrow"><label class="switch"><input type="checkbox" id="idxOn"><span class="track"></span>Corner numbers on tiles</label></div><div class="sortrow"><label class="switch"><input type="checkbox" id="readyOn"><span class="track"></span>Show tiles I am waiting on</label></div><div class="sortrow"><label class="switch"><input type="checkbox" id="dragOn"><span class="track"></span>Drag tiles to rearrange my hand</label></div><h3 class="landOnly">Table angle (landscape)</h3><div class="seg landOnly" id="tiltSeg"></div><h3 class="hostOnly">Rules</h3><button id="gRules" class="alt hostOnly" style="width:100%;padding:10px">Table rules</button><h3>Sound</h3><div class="sortrow"><label class="switch"><input type="checkbox" id="sfxOn"><span class="track"></span>Sound effects</label></div><div class="sortrow"><label class="switch"><input type="checkbox" id="hapOn"><span class="track"></span>Vibration</label></div><div class="sortrow"><label class="switch"><input type="checkbox" id="musOn"><span class="track"></span>Background music</label></div><div class="musrow" id="musRow"><span>🔈</span><input type="range" id="musVol" min="0" max="1" step="0.05"><span>🔊</span></div><div class="musnow" id="musNow"></div><small style="opacity:.55">App version 66</small><small id="sortHint" hidden>Sorting is off: new tiles go on the end.</small></div>
+    <div id="reveal" class="reveal" hidden></div><div id="myMelds" class="mymelds"></div><div id="ready" class="ready" hidden></div><div id="acts" class="acts" hidden></div><div id="turnT" class="turnt" hidden><b></b><span><i></i></span></div><div id="call" class="call" hidden></div>
     <div class="side">
       <p class="status" id="gStatus" role="status"></p>
       <div class="gactions">
@@ -363,13 +372,13 @@ body.ingame{background:radial-gradient(120% 90% at 50% 38%,var(--bg1) 0%,var(--b
 </main>
 
 <script src="https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js"></script>
-<script src="three.min.js?v=65"></script>
-<script src="scoring.js?v=65"></script>
-<script src="engine.js?v=65"></script>
-<script src="glyphs.js?v=65"></script>
-<script src="tiles.js?v=65"></script>
-<script src="tiles_bold.js?v=65"></script>
-<script src="board.js?v=65"></script>
+<script src="three.min.js?v=66"></script>
+<script src="scoring.js?v=66"></script>
+<script src="engine.js?v=66"></script>
+<script src="glyphs.js?v=66"></script>
+<script src="tiles.js?v=66"></script>
+<script src="tiles_bold.js?v=66"></script>
+<script src="board.js?v=66"></script>
 <script>
 const $=s=>document.querySelector(s);
 const WINDS=[['東','East'],['南','South'],['西','West'],['北','North']];
@@ -546,7 +555,7 @@ function loadRules(){let r=null;try{r=JSON.parse(store.get(RULE_KEY)||'null')}ca
 function saveRules(r){store.set(RULE_KEY,JSON.stringify(r))}
 function rulesLine(r){if(!r)return '';r=Score.normRules(r);
   const st=Score.STYLES[r.style].name,tb=r.table==='full'?'all doubles':r.table==='half'?'half doubles':'custom table';
-  return `${st} · ${tb} · ${r.minOn?r.min+' faan to win':'no minimum'} · ${r.capOn?'capped at '+r.cap:'no cap'} · ${r.callTimer?r.callTimer+' s to call':'no call timer'} · ${{east:'East round only',half:'East + South',full:'all four winds'}[r.length]}${r.kongPay?' · kongs pay':''}`}
+  return `${st} · ${tb} · ${r.minOn?r.min+' faan to win':'no minimum'} · ${r.capOn?'capped at '+r.cap:'no cap'} · ${r.callTimer?r.callTimer+' s timer':'no timer'} · ${{east:'East round only',half:'East + South',full:'all four winds'}[r.length]}${r.kongPay?' · kongs pay':''}`}
 function openRules(){
   const box=$('#rulesBox'),ro=!isHost;let R=Score.normRules(state.rules);box.className='rulesbox'+(ro?' ro':'');
   const inGame=!!game;
@@ -579,7 +588,7 @@ function openRules(){
     if(R.minOn)k.push(row(seg([1,3,5,8,13,50].map(n=>[n,String(n)]),R.min,v=>{R.min=v;commit()}),note('A hand below this can not win.')));
     k.push(row(sw('Flowers and seasons',R.flowers,v=>{R.flowers=v;commit()}),note('Off removes all 8 from the wall.')));
     k.push(el('h3',null,'Calls'));
-    k.push(row(el('label',null,'Call timer'),seg([[0,'Off'],[5,'5 s'],[10,'10 s'],[15,'15 s'],[20,'20 s'],[30,'30 s']],R.callTimer,v=>{R.callTimer=v;commit()}),note(R.callTimer?'If nobody answers a Pung, Chi, Kong or Sik Wu prompt in time, it passes for them.':'Call prompts wait as long as it takes.')));
+    k.push(row(el('label',null,'Timer (calls and turns)'),seg([[0,'Off'],[5,'5 s'],[10,'10 s'],[15,'15 s'],[20,'20 s'],[30,'30 s']],R.callTimer,v=>{R.callTimer=v;commit()}),note(R.callTimer?'Used for calls and turns. An unanswered Pung, Chi, Kong or Sik Wu prompt passes; on your turn, the tile you just drew is discarded for you.':'Calls and turns wait as long as it takes.')));
     k.push(row(el('label',null,'Two or more Sik Wu on one discard'),seg([['all','Everyone wins'],['first','First to tap wins']],R.multiWin,v=>{R.multiWin=v;commit()}),note(R.multiWin==='all'?'Every player who calls Sik Wu wins, and the discarder pays each of them.':'Only the first player to tap Sik Wu wins. Speed counts.')));
     k.push(row(sw('False win penalty (詐糊)',R.falseWin,v=>{R.falseWin=v;commit()}),note(R.falseWin?'A player whose complete hand is short of the minimum may still call Sik Wu. The hand ends and they pay every other player.':'A hand below the minimum simply cannot be called.')));
     if(R.falseWin){const box=el('div','slide'),rg=el('input'),out=el('b',null,'');rg.type='range';rg.min=8;rg.max=512;rg.step=8;rg.value=R.falsePay;
@@ -792,7 +801,7 @@ function botTick(){
     if(v.acts&&v.acts.kongs.length&&Math.random()<.7){MJ.declareKong(game.G,seat,v.acts.kongs[0]);sendGame();return}
     hostDiscard(c,botPick(game.G,seat))},ms);
 }
-let claimRef=null,claimT=0;
+let claimRef=null,claimT=0,turnKey=null,turnT=0,turnEnds=0;
 function sendGame(){
   const G=game.G,names=game.cids.map(id=>(state.players.find(p=>p.cid===id)||{}).name||'?');
   const avatars=game.cids.map(id=>(state.players.find(p=>p.cid===id)||{}).avatar||'');
@@ -802,6 +811,14 @@ function sendGame(){
   if(C&&T>0){if(claimRef!==C){claimRef=C;C.ends=Date.now()+T*1000;clearTimeout(claimT);
       claimT=setTimeout(()=>{if(!game||game.G.claim!==C)return;Object.keys(C.opts).map(Number).forEach(st=>{if(!C.resp[st]&&game.G.claim===C)MJ.respond(game.G,st,{act:'pass'})});sendGame()},T*1000+250)}}
   else if(!C){claimRef=null;clearTimeout(claimT)}
+  // turn timer (same length as the call timer): a player who has not discarded in time throws the tile they just drew
+  const ts=G.turn,tv=!G.over&&!C&&T>0?MJ.view(G,ts):null,tOn=!!(tv&&tv.canDiscard&&!isBot(game.cids[ts]));
+  if(tOn){const key=[G.hid,ts,G.live.length,G.melds[ts].length,G.drawn].join('|');
+    if(key!==turnKey){turnKey=key;turnEnds=Date.now()+T*1000;clearTimeout(turnT);
+      turnT=setTimeout(()=>{if(!game||turnKey!==key)return;const g=game.G;if(g.over||g.claim||g.turn!==ts)return;
+        const h=g.hands[ts],id=g.drawn!=null&&h.some(t=>t.id===g.drawn)?g.drawn:botPick(g,ts);
+        game.note={n:((game.note&&game.note.n)||0)+1,m:`Time's up: a tile was discarded for ${names[ts]}`};hostDiscard(game.cids[ts],id)},T*1000+300)}}
+  else{turnKey=null;clearTimeout(turnT)}
   if(G.over&&game.logged!==G.hid){game.logged=G.hid;   // remember each hand for the final standings
     const sc=G.over.score;
     const one=(w,sc)=>{const top=sc&&sc.items&&sc.items.slice().sort((a,b)=>b.faan-a.faan)[0];(game.log=game.log||[]).push({type:G.over.type,winner:w,faan:sc?sc.faan:0,hand:top?top.en:''})};
@@ -809,6 +826,7 @@ function sendGame(){
   game.cids.forEach((c,seat)=>{
     const v=MJ.view(G,seat);v.players=names;v.avatars=avatars;v.away=away;v.fullRules=G.rules;v.note=game.note||null;v.react=game.react||null;
     if(C&&C.ends&&T>0){v.claimLeft=Math.max(0,C.ends-Date.now());v.claimDur=T*1000}
+    if(tOn){v.turnLeft=Math.max(0,turnEnds-Date.now());v.turnDur=T*1000}
     if(c===cid)showGame(v);
     else{const cn=conns.find(x=>x.cid===c);if(cn&&cn.open)cn.send({t:'game',v})}
   });
@@ -828,6 +846,7 @@ function hostDiscard(c,id){
 }
 let dealAnim=false,lastDrawn=null,meldN=0;
 function showGame(v){
+  v.turnAt=v.turnLeft!=null?Date.now()+v.turnLeft:0;
   const prev=gv;gv=v;if(v.note&&(!prev||!prev.note||prev.note.n!==v.note.n)&&!isHost)toast(v.note.m);if(v.fullRules&&!isHost)state.rules=v.fullRules;try{sfxView(prev,v)}catch(_){}try{celebrate(prev,v);showReact(v);kongToast(v);hapView(prev,v)}catch(_){}try{fxView(prev,v)}catch(e){console.warn(e)}if(v.hid!==curHid){try{diceRoll(v)}catch(_){}curHid=v.hid;handOrder=[];seenEvt=0;dealAnim=true}
   const mine=[...v.hand,v.drawn].filter(Boolean);
   if(!mine.some(t=>t.id===selected))selected=null;   // a tile picked out of turn stays picked
@@ -1283,6 +1302,16 @@ function payAnim(v){
   requestAnimationFrame(tick);
 }
 Board.onFx=(type,d)=>{if(type==='bloom'&&d)bloomAt(d.x,d.y)};
+// ---- Turn timer: a shrinking bar over your hand on your turn, and a small countdown on the active player's card.
+function tickTurn(){
+  const v=gv,box=$('#turnT');
+  document.querySelectorAll('#plates .plate .tt').forEach(x=>x.remove());
+  if(!v||!v.turnAt||v.over||v.claim||!document.body.classList.contains('ingame')){box.hidden=true;return}
+  const left=Math.max(0,v.turnAt-Date.now()),sec=Math.ceil(left/1000),k=left/v.turnDur;
+  if(v.canDiscard){box.hidden=false;box.querySelector('b').textContent=sec;box.querySelector('i').style.width=(k*100)+'%';box.classList.toggle('hurry',sec<=3)}
+  else{box.hidden=true;const p=plateOf(v,v.turn);if(p){const t=el('span','tt'+(sec<=3?' hurry':''),String(sec));p.append(t)}}
+}
+setInterval(tickTurn,200);
 // ---- Dealer's dice roll at the start of each hand: three dice tumble in from the dealer's side and settle.
 const PIPS={1:[5],2:[1,9],3:[1,5,9],4:[1,3,7,9],5:[1,3,5,7,9],6:[1,3,4,6,7,9]};
 function dieFace(d,n){d.replaceChildren(...[1,2,3,4,5,6,7,8,9].map(i=>{const p=el('i');if(PIPS[n].includes(i))p.className='on';if(n===1)p.classList.add('red');if(n===4&&PIPS[n].includes(i))p.classList.add('red');return p}))}
@@ -1388,7 +1417,8 @@ function buildSwatches(){
 const TILTS=[['Top-down',30],['Balanced',38],['Low',48]];let tiltSel=+store.get('tiltL')||38;
 function drawTilt(){const d=$('#tiltSeg');d.replaceChildren(...TILTS.map(([n,v])=>{const b=el('button',null,n);b.setAttribute('aria-pressed',String(v===tiltSel));b.onclick=()=>{tiltSel=v;store.set('tiltL',String(v));Board.setTilt(v);drawTilt()};return b}))}
 drawTilt();Board.setTilt(tiltSel);
-$('#gMenu').onclick=e=>{e.stopPropagation();$('#menu').hidden=!$('#menu').hidden};
+$('#gMenu').onclick=e=>{e.stopPropagation();document.querySelectorAll('#menu .hostOnly').forEach(x=>x.hidden=!isHost);$('#menu').hidden=!$('#menu').hidden};
+$('#gRules').onclick=()=>{$('#menu').hidden=true;openRules()};   // only the host sees this in a game
 $('#menu').onclick=e=>e.stopPropagation();
 document.addEventListener('click',e=>{if(!$('#menu').hidden&&!e.target.closest('#menu'))$('#menu').hidden=true});
 drawAvatars();showRejoin();
