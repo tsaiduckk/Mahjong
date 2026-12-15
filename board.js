@@ -109,7 +109,9 @@ const Board = (() => {
     M.gold = new THREE.MeshBasicMaterial({ color: 0xf0c75e, transparent: true, opacity: .95 });
     M.hl = new THREE.MeshBasicMaterial({ color: 0x45e0ff, transparent: true, opacity: .95 });
     M.hlRing = new THREE.MeshBasicMaterial({ color: 0x5ae6ff, transparent: true, opacity: .98, depthWrite: false });
-    M.hlTop = new THREE.MeshBasicMaterial({ color: 0x3fd8ff, transparent: true, opacity: .3, depthWrite: false });
+    M.hlTop = new THREE.MeshBasicMaterial({ color: 0x3fd8ff, transparent: true, opacity: .16, depthWrite: false });   // a very light wash over the face
+    M.goldWrap = new THREE.MeshBasicMaterial({ color: 0xffd36a });
+    M.goldGlow = new THREE.MeshBasicMaterial({ color: 0xf0c75e, transparent: true, opacity: .16, depthWrite: false });
     const faces = await Promise.all(Array.from({ length: 42 }, (_, k) => loadFace(k)));
     // faces are not shaded by the lights, so the ink keeps full contrast like printed tiles (the sides and backs still are)
     faces.forEach((c, k) => { FACE[k] = new THREE.MeshBasicMaterial({ map: canvasTex(c), vertexColors: true }); });
@@ -342,6 +344,26 @@ const Board = (() => {
     plaqueTex.needsUpdate = true;
   }
 
+  // ---------- outlines ----------
+  function rrPath(p, w, h, r) {   // a rounded rectangle centred on 0,0
+    const x = -w / 2, y = -h / 2;
+    p.moveTo(x + r, y); p.lineTo(x + w - r, y); p.quadraticCurveTo(x + w, y, x + w, y + r); p.lineTo(x + w, y + h - r); p.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
+    p.lineTo(x + r, y + h); p.quadraticCurveTo(x, y + h, x, y + h - r); p.lineTo(x, y + r); p.quadraticCurveTo(x, y, x + r, y); return p;
+  }
+  const roundRect = (w, h, r) => new THREE.ShapeGeometry(rrPath(new THREE.Shape(), w, h, r), 6);
+  // a band that hugs a tile's sides from the felt up to just above its face: tile size w x h, band thickness t, height d
+  const bandCache = {};
+  function wrapBand(w, h, t, d, mat) {
+    const key = [w, h, t, d].map(n => n.toFixed(3)).join();
+    let g = bandCache[key];
+    if (!g) {
+      const r = .13 * w, gap = .012, sh = rrPath(new THREE.Shape(), w + 2 * (t + gap), h + 2 * (t + gap), r + t);
+      sh.holes.push(rrPath(new THREE.Path(), w + 2 * gap, h + 2 * gap, r));
+      g = bandCache[key] = new THREE.ExtrudeGeometry(sh, { depth: d, bevelEnabled: false, curveSegments: 6 });
+    }
+    return new THREE.Mesh(g, mat);
+  }
+
   // ---------- effects ----------
   // an automatic table: the four walls rise out of the felt, wait while the dice roll, then sink as the tiles are dealt
   function riseWall() {
@@ -457,8 +479,12 @@ const Board = (() => {
         frames[r].add(m);
         flats.push({ r, x: m.position.x, y: m.position.y, s: DS, k: t.k });
         if (v.last && v.last.id === t.id) {
-          const h = new THREE.Mesh(new THREE.PlaneGeometry(A * DS + .36, B * DS + .36), M.gold);
-          h.position.set(m.position.x, m.position.y, .02); frames[r].add(h);
+          // the newest discard: a gold band wrapped round the tile's edges, with a faint glow on the felt around it
+          const h = new THREE.Group(), w = A * DS, hh = B * DS;
+          h.add(wrapBand(w, hh, .085 * DS, C * DS + .02, M.goldWrap));
+          const glow = new THREE.Mesh(roundRect(w + .5, hh + .5, .3), M.goldGlow); glow.position.z = .008; h.add(glow);
+          h.position.set(m.position.x, m.position.y, 0); frames[r].add(h);
+          flats[flats.length - 1].last = true;
           lastPos = { r, x: m.position.x, y: m.position.y };
           if (seen.last !== t.id) {   // the newest discard glides out from the player's hand and drops onto its spot
             const y0 = r === 0 ? -(TH + .5) : -(TH - 1.3 + sideOut(r));
@@ -481,15 +507,11 @@ const Board = (() => {
     hlMeshes = [];
     if (hlK == null || !curFrames || !M.hl) return;
     for (const f of flats) {
-      if (f.k !== hlK) continue;
-      // a thin glowing ring sitting on the tile's own face, kept inside its edges so it never pokes into the tiles beside it
-      const w = A * f.s * .93, hh = B * f.s * .93, t = .085 * f.s, sh = new THREE.Shape(), hole = new THREE.Path();
-      sh.moveTo(-w / 2, -hh / 2); sh.lineTo(w / 2, -hh / 2); sh.lineTo(w / 2, hh / 2); sh.lineTo(-w / 2, hh / 2); sh.closePath();
-      hole.moveTo(-w / 2 + t, -hh / 2 + t); hole.lineTo(-w / 2 + t, hh / 2 - t); hole.lineTo(w / 2 - t, hh / 2 - t); hole.lineTo(w / 2 - t, -hh / 2 + t); hole.closePath();
-      sh.holes.push(hole);
-      const ring = new THREE.Mesh(new THREE.ShapeGeometry(sh), M.hlRing);
-      ring.position.set(f.x, f.y, C * f.s + .02); curFrames[f.r].add(ring); hlMeshes.push(ring);
-      const tint = new THREE.Mesh(new THREE.PlaneGeometry(w, hh), M.hlTop);   // a light wash over the face itself
+      if (f.k !== hlK || f.last) continue;   // the gold band on the newest discard wins over the blue
+      // a thin cyan band wrapped round the tile's edges, like the gold one but slimmer
+      const band = wrapBand(A * f.s, B * f.s, .055 * f.s, C * f.s + .015, M.hlRing);
+      band.position.set(f.x, f.y, 0); curFrames[f.r].add(band); hlMeshes.push(band);
+      const tint = new THREE.Mesh(roundRect(A * f.s * .94, B * f.s * .94, .1 * f.s), M.hlTop);   // and a very light wash over the face
       tint.position.set(f.x, f.y, C * f.s + .012); curFrames[f.r].add(tint); hlMeshes.push(tint);
     }
   }
