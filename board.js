@@ -9,9 +9,10 @@ const Board = (() => {
   const TILT = 32;                        // camera angle from straight down; larger = lower camera
   const GAP = 1;                          // tiles in a row are drawn a touch narrower so the joins show
   const DS = 1.15;                        // discard tile scale
-  const ROW_X0 = -3.1;                    // each row starts at the plaque's left corner and runs past its right one, so the four players' rows pinwheel and never meet (like Mahjong Soul)
+  const PLQ = 6 * (A * DS + .03);         // the centre plaque is exactly one row of six discards wide
+  const ROW0 = PLQ / 2 + .04;             // first discard row sits right against the plaque
+  const ROW_X0 = -PLQ / 2;                    // rows line up with the plaque edges; the four rows never meet at the corners
   const PER_ROW = 6;                      // discards per row, like riichi tables
-  const ROW0 = 3.17;                      // first discard row sits right against the centre plaque (its edge is at 3.15)
   const BACK = ['#f4b64e', '#d98a2b'];    // tile backs, Mahjong Soul amber
   const WIND_CH = '東南西北';
   const SHOW_WALL = false;
@@ -201,7 +202,7 @@ const Board = (() => {
         }
       }
       { // a raised slab with softly rounded corners; the printed face is mapped onto its top
-        const W = 6.2, R = .32, sh = new THREE.Shape(), a = W / 2;
+        const W = PLQ, R = .32, sh = new THREE.Shape(), a = W / 2;
         sh.moveTo(-a + R, -a); sh.lineTo(a - R, -a); sh.absarc(a - R, -a + R, R, -Math.PI / 2, 0); sh.lineTo(a, a - R); sh.absarc(a - R, a - R, R, 0, Math.PI / 2);
         sh.lineTo(-a + R, a); sh.absarc(-a + R, a - R, R, Math.PI / 2, Math.PI); sh.lineTo(-a, -a + R); sh.absarc(-a + R, -a + R, R, Math.PI, Math.PI * 1.5);
         const geo = new THREE.ExtrudeGeometry(sh, { depth: .3, bevelEnabled: true, bevelThickness: .05, bevelSize: .05, bevelSegments: 2, curveSegments: 10 });
