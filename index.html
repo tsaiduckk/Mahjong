@@ -285,7 +285,7 @@ body.ingame{background:radial-gradient(120% 90% at 50% 38%,var(--bg1) 0%,var(--b
   <div class="board" id="board" aria-label="Table">
     <canvas id="cv"></canvas><div id="plates"></div>
     <div class="gbar"><span id="gInfo"></span><span class="gtools"><button id="gMenu" class="link">Settings</button><button id="gLeave" class="link">Leave</button></span></div>
-    <div class="menu" id="menu" hidden><h3>Table</h3><div class="sw" id="swTable"></div><h3>Tile backs</h3><div class="sw" id="swBack"></div><h3>Tile faces</h3><div class="seg" id="faceSeg"></div><h3>Hand</h3><div class="sortrow"><label class="switch"><input type="checkbox" id="sortOn"><span class="track"></span>Sort my tiles</label></div><div class="sortrow"><label class="switch"><input type="checkbox" id="idxOn"><span class="track"></span>Corner numbers on tiles</label></div><div class="sortrow"><label class="switch"><input type="checkbox" id="readyOn"><span class="track"></span>Show tiles I am waiting on</label></div><h3 class="landOnly">Table angle (landscape)</h3><div class="seg landOnly" id="tiltSeg"></div><h3>Rules</h3><button id="gRules" class="alt" style="width:100%;padding:10px">Table rules</button><h3>Sound</h3><div class="sortrow"><label class="switch"><input type="checkbox" id="sfxOn"><span class="track"></span>Sound effects</label></div><small style="opacity:.55">App version 56</small><small id="sortHint" hidden>Sorting is off: drag tiles to rearrange them.</small></div>
+    <div class="menu" id="menu" hidden><h3>Table</h3><div class="sw" id="swTable"></div><h3>Tile backs</h3><div class="sw" id="swBack"></div><h3>Tile faces</h3><div class="seg" id="faceSeg"></div><h3>Hand</h3><div class="sortrow"><label class="switch"><input type="checkbox" id="sortOn"><span class="track"></span>Sort my tiles</label></div><div class="sortrow"><label class="switch"><input type="checkbox" id="idxOn"><span class="track"></span>Corner numbers on tiles</label></div><div class="sortrow"><label class="switch"><input type="checkbox" id="readyOn"><span class="track"></span>Show tiles I am waiting on</label></div><h3 class="landOnly">Table angle (landscape)</h3><div class="seg landOnly" id="tiltSeg"></div><h3>Rules</h3><button id="gRules" class="alt" style="width:100%;padding:10px">Table rules</button><h3>Sound</h3><div class="sortrow"><label class="switch"><input type="checkbox" id="sfxOn"><span class="track"></span>Sound effects</label></div><small style="opacity:.55">App version 57</small><small id="sortHint" hidden>Sorting is off: drag tiles to rearrange them.</small></div>
     <div id="reveal" class="reveal" hidden></div><div id="myMelds" class="mymelds"></div><div id="ready" class="ready" hidden></div><div id="acts" class="acts" hidden></div><div id="call" class="call" hidden></div>
     <div class="side">
       <p class="status" id="gStatus" role="status"></p>
@@ -300,13 +300,13 @@ body.ingame{background:radial-gradient(120% 90% at 50% 38%,var(--bg1) 0%,var(--b
 </main>
 
 <script src="https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js"></script>
-<script src="three.min.js?v=56"></script>
-<script src="scoring.js?v=56"></script>
-<script src="engine.js?v=56"></script>
-<script src="glyphs.js?v=56"></script>
-<script src="tiles.js?v=56"></script>
-<script src="tiles_bold.js?v=56"></script>
-<script src="board.js?v=56"></script>
+<script src="three.min.js?v=57"></script>
+<script src="scoring.js?v=57"></script>
+<script src="engine.js?v=57"></script>
+<script src="glyphs.js?v=57"></script>
+<script src="tiles.js?v=57"></script>
+<script src="tiles_bold.js?v=57"></script>
+<script src="board.js?v=57"></script>
 <script>
 const $=s=>document.querySelector(s);
 const WINDS=[['東','East'],['南','South'],['西','West'],['北','North']];
@@ -765,7 +765,11 @@ function renderGame(){
 const Sfx=(()=>{
   let ctx=null,master=null,buf=null,on=store.get('sfx')!=='off';
   const ensure=()=>{if(ctx)return ctx;const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return null;
-    try{ctx=new AC();master=ctx.createGain();master.gain.value=.6;master.connect(ctx.destination)}catch(_){ctx=null}return ctx};
+    try{ctx=new AC();master=ctx.createGain();master.gain.value=.6;master.connect(ctx.destination);loadClick()}catch(_){ctx=null}return ctx};
+  // the recorded short click (Kenney, CC0) for selecting and discarding tiles
+  let clickBuf=null;
+  function loadClick(){fetch('sounds/click.mp3').then(r=>r.arrayBuffer()).then(b=>new Promise((ok,no)=>ctx.decodeAudioData(b,ok,no))).then(d=>{clickBuf=d}).catch(()=>{})}
+  function sample(buf,v,rate){const s=ctx.createBufferSource(),g=ctx.createGain();s.buffer=buf;s.playbackRate.value=rate;g.gain.value=v;s.connect(g).connect(master);s.start()}
   const unlock=()=>{const c=ensure();if(c&&c.state!=='running')c.resume().catch(()=>{})};
   ['pointerdown','touchend','keydown'].forEach(e=>addEventListener(e,unlock,{passive:true}));
   const ok=()=>on&&ensure()&&ctx.state==='running';
@@ -783,9 +787,9 @@ const Sfx=(()=>{
     get on(){return on},
     set(v){on=v;store.set('sfx',v?'on':'off');if(v){unlock();setTimeout(()=>{if(ok())clack()},60)}},
     unlock,
-    clack(){if(ok())clack()},                                           // a tile put down
+    clack(){if(!ok())return;if(clickBuf)sample(clickBuf,1.3,rnd(.9,.97));else clack()},   // a tile put down: the click, a touch lower and louder
     tick(){if(ok())hit(.03,{f:3600,q:.8,v:.16})},                       // a tile drawn
-    select(){if(ok())hit(.02,{f:4300,q:2,v:.07})},                     // pointing at a tile
+    select(){if(!ok())return;if(clickBuf)sample(clickBuf,.6,rnd(1,1.06));else hit(.02,{f:4300,q:2,v:.07})},   // pointing at or raising a tile
     turn(){if(ok())tone(660,.14,{v:.13})},                              // your turn to discard
     alert(){if(!ok())return;tone(880,.2,{type:'triangle',v:.26});tone(1319,.32,{type:'triangle',v:.26,at:.13})},   // you may call
     call(act){if(!ok())return;

@@ -1,5 +1,5 @@
-const C='hkmj-v56';
-self.addEventListener('install',e=>{e.waitUntil(caches.open(C).then(c=>c.addAll(['./','manifest.webmanifest','scoring.js','engine.js','glyphs.js','tiles.js','tiles_bold.js','board.js','three.min.js'])));self.skipWaiting()});
+const C='hkmj-v57';
+self.addEventListener('install',e=>{e.waitUntil(caches.open(C).then(c=>c.addAll(['./','manifest.webmanifest','scoring.js','engine.js','glyphs.js','tiles.js','tiles_bold.js','board.js','three.min.js','sounds/click.mp3'])));self.skipWaiting()});
 self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==C).map(k=>caches.delete(k)))).then(()=>clients.claim())));
 self.addEventListener('fetch',e=>{
   if(e.request.method!=='GET'||new URL(e.request.url).origin!==location.origin)return;
