@@ -8,7 +8,8 @@ const Board = (() => {
   let tiltWide = 38;                   // landscape screens: a lower camera, so the table spreads across the width like Mahjong Soul
   const TILT = 32;                        // camera angle from straight down; larger = lower camera
   const GAP = 1;                          // tiles in a row are drawn a touch narrower so the joins show
-  const DS = 1.0;                         // discard tile scale
+  const DS = 1.15;                        // discard tile scale
+  const ROW_X0 = -3.1;                    // each row starts at the plaque's left corner and runs past its right one, so the four players' rows pinwheel and never meet (like Mahjong Soul)
   const PER_ROW = 6;                      // discards per row, like riichi tables
   const ROW0 = 3.17;                      // first discard row sits right against the centre plaque (its edge is at 3.15)
   const BACK = ['#f4b64e', '#d98a2b'];    // tile backs, Mahjong Soul amber
@@ -388,7 +389,7 @@ const Board = (() => {
       v.discards[s].forEach((t, i) => {
         const row = (i / PER_ROW) | 0, col = i % PER_ROW;
         const m = tileMesh(FACE[t.k]); m.scale.setScalar(DS);
-        m.position.set((col - (PER_ROW - 1) / 2) * (A * DS + .03), -(ROW0 + B * DS / 2 + row * (B * DS + .04)), C * DS / 2);
+        m.position.set(ROW_X0 + (col + .5) * (A * DS + .03), -(ROW0 + B * DS / 2 + row * (B * DS + .04)), C * DS / 2);
         frames[r].add(m);
         flats.push({ r, x: m.position.x, y: m.position.y, s: DS, k: t.k });
         if (v.last && v.last.id === t.id) {
