@@ -153,6 +153,7 @@ const MJ = (() => {
   // Returns an error string, or null when the discard was accepted.
   function discard(G, seat, id) {
     if (G.over) return 'The hand is over.';
+    if (G.awaitRoll) return 'The dealer has not rolled yet.';
     if (G.claim) return 'Wait for the others to call.';
     if (seat !== G.turn) return 'Not your turn.';
     if (G.hands[seat].length % 3 !== 2) return 'You cannot discard now.';
@@ -178,7 +179,6 @@ const MJ = (() => {
     const o = C.opts[seat];
     if (!o) return 'You cannot call this tile.';
     if (C.resp[seat]) return 'You already answered.';
-    (C.order = C.order || []).push(seat);   // the order answers arrived in
     const act = r && r.act;
     if (act === 'pass') C.resp[seat] = { act: 'pass' };
     else if (act === 'win' && o.win) C.resp[seat] = { act };
@@ -190,6 +190,7 @@ const MJ = (() => {
       if (!pair) return 'That chi is not possible.';
       C.resp[seat] = { act, pair };
     } else return 'You cannot do that.';
+    (C.order = C.order || []).push(seat);   // the order valid answers arrived in
     settle(G);
     return null;
   }

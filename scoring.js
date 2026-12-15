@@ -97,10 +97,14 @@ const Score = (() => {
     if (!['all', 'first'].includes(o.multiWin)) o.multiWin = 'all';               // two or more Sik Wu on one discard
     o.kongAmt = Math.max(0, Math.min(10000, Math.round(+o.kongAmt || 0)));        // points per kong payment
     if (!['easy', 'normal', 'hard'].includes(o.botLevel)) o.botLevel = 'normal';
-    o.falseWin = !!o.falseWin; o.falsePay = Math.max(0, Math.min(100000, Math.round(+o.falsePay || 0)));   // false win: caller pays this to each player   // seconds to answer a call; 0 = no limit
+    o.falseWin = !!o.falseWin; o.falsePay = Math.max(0, Math.min(100000, Math.round(+o.falsePay || 0)));   // false win: caller pays this to each player
+    o.discMult = +o.discMult > 0 ? +o.discMult : DEFAULTS.discMult; o.selfMult = +o.selfMult > 0 ? +o.selfMult : DEFAULTS.selfMult;
+    if (!['discarder', 'all'].includes(o.discardPay)) o.discardPay = DEFAULTS.discardPay;
+    if (!['hard', 'soft'].includes(o.selfCap)) o.selfCap = DEFAULTS.selfCap;
+    for (const k of ['capOn', 'minOn', 'limitHands', 'flowers', 'kongPay', 'dealerRotatesOnDraw']) o[k] = !!o[k];
     if (!STYLES[o.style]) o.style = 'new6';
     if (!TABLES[o.table] && o.table !== 'custom') o.table = 'full';
-    o.custom = o.custom || {};
+    o.custom = Object.assign({}, o.custom || {});   // a copy, so editing one table's hands never touches the defaults
     return o;
   }
 

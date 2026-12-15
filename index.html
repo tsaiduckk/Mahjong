@@ -156,7 +156,7 @@ body.ingame{background:radial-gradient(120% 90% at 50% 38%,var(--bg1) 0%,var(--b
 .acts button.fake{background:linear-gradient(#6b3a1f,#4a2412);border-color:#c98a4a}.acts button.fake.armed{background:linear-gradient(#b33a2a,#7a1f16);animation:pulse .6s ease-in-out infinite alternate}
 .musrow{display:flex;align-items:center;gap:8px;margin:4px 0 2px;font-size:14px}.musrow input{flex:1;accent-color:#f0c75e}
 .musnow{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:12.5px;opacity:.8;margin:0 0 8px}.musnow button{background:none;border:1px solid rgba(255,255,255,.3);color:inherit;border-radius:8px;padding:3px 10px;font:600 12px system-ui}
-.hand .mt{position:relative}.hand .mt .seen{position:absolute;bottom:calc(100% + 4px);left:50%;transform:translateX(-50%);white-space:nowrap;pointer-events:none;padding:2px 7px;border-radius:9px;background:rgba(8,14,32,.9);border:1px solid rgba(69,224,255,.6);color:#bfefff;font:700 11px/1.2 system-ui,sans-serif;z-index:3}
+.hand .mt{position:relative}
 .hand .mt.drawn{outline:3px solid #f0c75e;outline-offset:1px}
 .hand.free .mt{touch-action:none}
 .hand .mt.lifted{opacity:.25}
@@ -274,14 +274,8 @@ body.ingame{background:radial-gradient(120% 90% at 50% 38%,var(--bg1) 0%,var(--b
 @keyframes rollGlow{50%{box-shadow:0 8px 22px rgba(0,0,0,.5),0 0 22px 6px rgba(255,207,90,.55)}}
 .rollwait{padding:8px 16px;border-radius:14px;background:rgba(8,14,32,.85);border:1px solid rgba(255,216,120,.45);color:#ffe2a0;font:700 14px system-ui,sans-serif;white-space:nowrap}
 /* turn timer */
-.turnt{position:absolute;z-index:7;left:50%;bottom:calc(var(--hh,90px) + 14px);transform:translateX(-50%);display:flex;align-items:center;gap:8px;padding:4px 10px 4px 8px;border-radius:14px;background:rgba(8,14,32,.82);border:1px solid rgba(255,216,120,.5);pointer-events:none}
-.turnt b{font:800 15px/1 system-ui,sans-serif;color:#ffd878;min-width:18px;text-align:center;font-variant-numeric:tabular-nums}
-.turnt span{display:block;width:110px;height:5px;border-radius:3px;background:rgba(255,255,255,.18);overflow:hidden}
-.turnt i{display:block;height:100%;background:#ffd878;border-radius:3px;transition:width .2s linear}
-.turnt.hurry{border-color:#ff7a4a;animation:pulse2 .5s ease-in-out infinite alternate}.turnt.hurry b{color:#ff9a6a}.turnt.hurry i{background:#ff7a4a}
-@keyframes pulse2{to{box-shadow:0 0 12px rgba(255,122,74,.8)}}
 .plate .tt{position:absolute;right:-7px;top:-9px;min-width:14px;text-align:center;padding:0 5px;border-radius:9px;background:#2a2410;border:1px solid rgba(255,216,120,.7);color:#ffd878;font:800 12px/18px system-ui,sans-serif;font-variant-numeric:tabular-nums}
-.plate{position:absolute}.plate .tbar{position:absolute;left:6px;right:6px;bottom:-1px;height:3px;border-radius:2px;background:rgba(255,255,255,.15);overflow:hidden}.plate .tbar i{display:block;height:100%;background:#ffd878}.plate .tbar.hurry i{background:#ff7a4a}
+.plate .tbar{position:absolute;left:6px;right:6px;bottom:-1px;height:3px;border-radius:2px;background:rgba(255,255,255,.15);overflow:hidden}.plate .tbar i{display:block;height:100%;background:#ffd878}.plate .tbar.hurry i{background:#ff7a4a}
 .plate .tt.hurry{background:#3a1a10;border-color:#ff7a4a;color:#ff9a6a}
 /* ---- home screen ---- */
 body:not(.ingame){min-height:100vh;min-height:100dvh}
@@ -404,7 +398,7 @@ body.ingame #homeBg{display:none}
   <div class="board" id="board" aria-label="Table">
     <canvas id="cv"></canvas><div id="plates"></div>
     <div class="gbar"><span id="gInfo"></span><span class="gtools"><button id="gReact" class="link" aria-label="Quick reaction">😀</button><button id="gMute" class="link mute" aria-label="Mute sounds"></button><button id="gMenu" class="link">Settings</button><button id="gLeave" class="link">Leave</button></span></div>
-    <div class="menu" id="menu" hidden><h3>Table</h3><div class="sw" id="swTable"></div><h3>Tile backs</h3><div class="sw" id="swBack"></div><h3>Tile faces</h3><div class="seg" id="faceSeg"></div><h3>Hand</h3><div class="sortrow"><label class="switch"><input type="checkbox" id="sortOn"><span class="track"></span>Sort my tiles</label></div><div class="sortrow"><label class="switch"><input type="checkbox" id="idxOn"><span class="track"></span>Corner numbers on tiles</label></div><div class="sortrow"><label class="switch"><input type="checkbox" id="readyOn"><span class="track"></span>Show tiles I am waiting on</label></div><div class="sortrow"><label class="switch"><input type="checkbox" id="dragOn"><span class="track"></span>Drag tiles to rearrange my hand</label></div><h3 class="landOnly">Table angle (landscape)</h3><div class="seg landOnly" id="tiltSeg"></div><h3 class="hostOnly">Rules</h3><button id="gRules" class="alt hostOnly" style="width:100%;padding:10px">Table rules</button><h3>Sound</h3><div class="sortrow"><label class="switch"><input type="checkbox" id="sfxOn"><span class="track"></span>Sound effects</label></div><div class="sortrow"><label class="switch"><input type="checkbox" id="hapOn"><span class="track"></span>Vibration</label></div><div class="sortrow"><label class="switch"><input type="checkbox" id="musOn"><span class="track"></span>Background music</label></div><div class="musrow" id="musRow"><span>🔈</span><input type="range" id="musVol" min="0" max="1" step="0.05"><span>🔊</span></div><div class="musnow" id="musNow"></div><small style="opacity:.55">App version 72</small><small id="sortHint" hidden>Sorting is off: new tiles go on the end.</small></div>
+    <div class="menu" id="menu" hidden><h3>Table</h3><div class="sw" id="swTable"></div><h3>Tile backs</h3><div class="sw" id="swBack"></div><h3>Tile faces</h3><div class="seg" id="faceSeg"></div><h3>Hand</h3><div class="sortrow"><label class="switch"><input type="checkbox" id="sortOn"><span class="track"></span>Sort my tiles</label></div><div class="sortrow"><label class="switch"><input type="checkbox" id="idxOn"><span class="track"></span>Corner numbers on tiles</label></div><div class="sortrow"><label class="switch"><input type="checkbox" id="readyOn"><span class="track"></span>Show tiles I am waiting on</label></div><div class="sortrow"><label class="switch"><input type="checkbox" id="dragOn"><span class="track"></span>Drag tiles to rearrange my hand</label></div><h3 class="landOnly">Table angle (landscape)</h3><div class="seg landOnly" id="tiltSeg"></div><h3 class="hostOnly">Rules</h3><button id="gRules" class="alt hostOnly" style="width:100%;padding:10px">Table rules</button><h3>Sound</h3><div class="sortrow"><label class="switch"><input type="checkbox" id="sfxOn"><span class="track"></span>Sound effects</label></div><div class="sortrow"><label class="switch"><input type="checkbox" id="hapOn"><span class="track"></span>Vibration</label></div><div class="sortrow"><label class="switch"><input type="checkbox" id="musOn"><span class="track"></span>Background music</label></div><div class="musrow" id="musRow"><span>🔈</span><input type="range" id="musVol" min="0" max="1" step="0.05"><span>🔊</span></div><div class="musnow" id="musNow"></div><small style="opacity:.55">App version 73</small><small id="sortHint" hidden>Sorting is off: new tiles go on the end.</small></div>
     <div id="reveal" class="reveal" hidden></div><div id="myMelds" class="mymelds"></div><div id="ready" class="ready" hidden></div><div id="acts" class="acts" hidden></div><div id="rollBox" class="rollbox" hidden></div><div id="seenTag" class="seentag" hidden></div><div id="call" class="call" hidden></div>
     <div class="side">
       <p class="status" id="gStatus" role="status"></p>
@@ -419,13 +413,13 @@ body.ingame #homeBg{display:none}
 </main>
 
 <script src="https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js"></script>
-<script src="three.min.js?v=72"></script>
-<script src="scoring.js?v=72"></script>
-<script src="engine.js?v=72"></script>
-<script src="glyphs.js?v=72"></script>
-<script src="tiles.js?v=72"></script>
-<script src="tiles_bold.js?v=72"></script>
-<script src="board.js?v=72"></script>
+<script src="three.min.js?v=73"></script>
+<script src="scoring.js?v=73"></script>
+<script src="engine.js?v=73"></script>
+<script src="glyphs.js?v=73"></script>
+<script src="tiles.js?v=73"></script>
+<script src="tiles_bold.js?v=73"></script>
+<script src="board.js?v=73"></script>
 <script>
 const $=s=>document.querySelector(s);
 const WINDS=[['東','East'],['南','South'],['西','West'],['北','North']];
@@ -450,7 +444,6 @@ const relayReady=(async()=>{
   return false;
 })();
 let peer,conns=[],hostConn,isHost=false,code='',state={players:[]},wake=null;
-let hostRules=null;
 let game=null,gv=null,selected=null,practice=false,botT=0;
 const BOTS=['Bot Ann','Bot Ben','Bot Cat'];
 let sortOn=store.get('sort')!=='off',handOrder=[],curHid=null,drag=null,suppressClick=false;   // game: host only {G, cids}; gv: the view this player sees
@@ -484,10 +477,11 @@ function show(id){['home','table','game'].forEach(s=>$('#'+s).hidden=s!==id);$('
 function err(m){$('#err').textContent=m||''}
 function myName(){const n=$('#name').value.trim();if(!n){err('Enter your name first.');$('#name').focus();return null}store.set('name',n);return n}
 
-async function keepAwake(){try{wake=await navigator.wakeLock.request('screen')}catch(e){}}
-document.addEventListener('visibilitychange',()=>{if($('#home').hidden&&document.visibilityState==='visible')keepAwake()});
+async function keepAwake(){if(wake&&!wake.released)return;try{wake=await navigator.wakeLock.request('screen')}catch(e){}}
+document.addEventListener('visibilitychange',()=>{if($('#home').hidden&&document.visibilityState==='visible')keepAwake();if(document.hidden&&isHost){clearTimeout(saveT);saveNow()}});
+addEventListener('pagehide',()=>{if(isHost){clearTimeout(saveT);saveNow()}});
 
-function reset(){try{peer&&peer.destroy()}catch(e){}peer=hostConn=null;conns=[];isHost=false;practice=false;clearTimeout(botT);state={players:[]};game=gv=selected=null;try{wake&&wake.release()}catch(e){}}
+function reset(){try{peer&&peer.destroy()}catch(e){}peer=hostConn=null;conns=[];isHost=false;practice=false;clearTimeout(botT);clearTimeout(claimT);clearTimeout(turnT);clearTimeout(saveT);state={players:[]};game=gv=selected=null;curHid=null;claimRef=turnKey=null;seenEvt=0;seenReact=null;seenKong=null;handOrder=[];earlyPick=null;try{wake&&wake.release()}catch(e){}}
 function leave(m){clearTimeout(reT);netBar('');reset();show('home');err(m||'');store.set('lastTable','');showRejoin()}
 
 function createTable(name,restore,tries=0){
@@ -535,7 +529,9 @@ function dropConn(c){
   if(game&&gone){gone.away=true;note(gone.name+' lost connection. Their turns play automatically until they rejoin.');sendGame();return}   // keep their seat
   state.players=state.players.filter(p=>p.cid!==c.cid);broadcast();
 }
-function saveHost(){if(!isHost)return;try{store.set('hostSave',JSON.stringify({code,cid,practice,state:{players:state.players,rules:state.rules,final:state.final},game,t:Date.now()}))}catch(e){}}
+let saveT=0;
+function saveHost(){if(!isHost)return;clearTimeout(saveT);saveT=setTimeout(saveNow,400)}
+function saveNow(){if(!isHost)return;try{store.set('hostSave',JSON.stringify({code,cid,practice,state:{players:state.players,rules:state.rules,final:state.final},game,t:Date.now()}))}catch(e){}}
 function broadcast(){conns.forEach(c=>c.open&&c.send({t:'state',code,players:state.players,notice:state.notice||'',rules:state.rules,final:state.final||null}));render();saveHost()}
 
 let reT=0,tries=0,everOpen=false;
@@ -768,7 +764,13 @@ function startGame(){
 const isBot=c=>{const p=state.players.find(x=>x.cid===c);return !!(p&&(p.bot||p.away))};   // away players are played for until they rejoin
 // Keeps tiles that pair up or sit next to each other in a suit; throws the loneliest one.
 // ---- Bot skill. Shanten = how many tiles a hand is from ready (-1 = complete). Hard bots use it.
+const shCache=new Map();   // the same hand comes up again and again while a bot weighs its options
 function shanten(c,m){
+  const key=m+':'+c.join('');const hit=shCache.get(key);if(hit!==undefined)return hit;
+  if(shCache.size>50000)shCache.clear();
+  const v=shanten0(c,m);shCache.set(key,v);return v;
+}
+function shanten0(c,m){
   const need=4-m;let best=2*need;
   (function rec(i,sets,parts,pair){
     while(i<34&&!c[i])i++;
@@ -794,9 +796,12 @@ function botPickHard(G,seat){
   const h=G.hands[seat].filter(t=>t.k<34),c=Array(34).fill(0);h.forEach(t=>c[t.k]++);
   const m=G.melds[seat].length,vis=seen(G,seat),late=G.live.length<24;
   const threat=[0,1,2,3].some(s=>s!==seat&&G.melds[s].length>=3);
+  // first find the discards that keep the hand closest to ready; only those are worth counting useful draws for
+  const shs=[];let minSh=99;
+  for(let k=0;k<34;k++){if(!c[k])continue;c[k]--;const sh=shanten(c,m);c[k]++;shs[k]=sh;if(sh<minSh)minSh=sh}
   let best=null;
-  for(let k=0;k<34;k++){if(!c[k])continue;c[k]--;
-    const sh=shanten(c,m),uk=ukeire(c,m,sh,vis);
+  for(let k=0;k<34;k++){if(!c[k])continue;const sh=shs[k];if(sh>minSh+((late||threat)?1:0))continue;c[k]--;
+    const uk=ukeire(c,m,sh,vis);
     let score=-sh*1000+uk*10;
     if(valueHonor(G,seat,k)&&c[k]>=1)score-=40;            // keep a pair of dragons or own winds: they score faan
     if((late&&sh>=2)||threat)score+=vis[k]*25+(G.discards.some(d=>d.some(t=>t.k===k))?40:0);   // play safe late or against a big hand
@@ -914,10 +919,10 @@ function hostDiscard(c,id){
 }
 let dealAnim=false,lastDrawn=null,meldN=0;
 function showGame(v){
-  v.turnAt=v.turnLeft!=null?Date.now()+v.turnLeft:0;
+  v.turnAt=v.turnLeft!=null?Date.now()+v.turnLeft:0;v.claimAt=v.claimLeft!=null?Date.now()+v.claimLeft:0;
   const prev=gv;gv=v;if(v.note&&(!prev||!prev.note||prev.note.n!==v.note.n)&&!isHost)toast(v.note.m);if(v.fullRules&&!isHost)state.rules=v.fullRules;try{sfxView(prev,v)}catch(_){}try{celebrate(prev,v);showReact(v);kongToast(v);hapView(prev,v)}catch(_){}try{fxView(prev,v)}catch(e){console.warn(e)}const rolled=prev&&prev.hid===v.hid&&prev.awaitRoll&&!v.awaitRoll;
   if(v.hid!==curHid){curHid=v.hid;handOrder=[];seenEvt=0;if(!v.awaitRoll){try{diceRoll(v)}catch(_){}dealAnim=true}}
-  if(rolled){try{diceRoll(v,true)}catch(_){}dealAnim=true}
+  if(rolled){try{diceRoll(v)}catch(_){}dealAnim=true}
   const mine=[...v.hand,v.drawn].filter(Boolean);
   if(!mine.some(t=>t.id===selected))selected=null;   // a tile picked out of turn stays picked
   if(v.canDiscard&&!(prev&&prev.canDiscard))earlyPick=selected;   // your turn began: the first tap on it will not throw it away
@@ -1019,8 +1024,9 @@ function renderGame(){
   $('#overBox').hidden=!(v.over&&isHost);
   $('#game').classList.toggle('over',!!v.over);   // the result screen takes over: hand and buttons tidy away
   $('.side').hidden=!v.over;   // the hint box only shows when a hand has ended
+  Board.fit();
 }
-// ---- sound effects: everything is synthesised here, so there are no audio files to download ----
+// ---- sound effects: recorded clips (sounds/) with synthesised stand-ins until they have loaded ----
 const Sfx=(()=>{
   let ctx=null,master=null,buf=null,on=store.get('sfx')!=='off';
   const ensure=()=>{if(ctx)return ctx;const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return null;
@@ -1063,13 +1069,14 @@ const Sfx=(()=>{
     flower(){if(!ok())return;if(play('flower',.8))return;[1568,2093,2637].forEach((f,i)=>tone(f,.3,{v:.15,at:i*.08}))},
     win(){if(!ok())return;[523,659,784,1047,1319].forEach((f,i)=>tone(f,.28,{type:'triangle',v:.28,at:i*.11}));tone(2093,.8,{v:.12,at:.55});hit(.5,{f:6000,q:.6,v:.08,at:.5,type:'highpass'})},
     lose(){if(ok())tone(220,.7,{v:.22,to:147})},
-    reveal(){if(ok())play('reveal',.9)},                                  // every hand turned face up                        // the wall ran out
+    reveal(){if(ok())play('reveal',.9)},                                  // every hand turned face up
     deal(){if(!ok())return;for(let i=0;i<10;i++)hit(.04,{f:rnd(1500,2600),q:1.2,v:.22,at:i*.055+rnd(0,.02)})},
   };
 })();
 function sfxView(p,v){
   if(!Sfx.on)return;
-  if(!p||p.hid!==v.hid){Sfx.deal();return}
+  if(!p||p.hid!==v.hid){if(!v.awaitRoll)Sfx.deal();return}
+  if(p.awaitRoll&&!v.awaitRoll){setTimeout(Sfx.deal,1300);return}   // the dice are rolled: the tiles go out
   const sum=(a,f)=>a.reduce((n,x)=>n+f(x),0),e=v.evt&&p.evt&&v.evt.n>p.evt.n?v.evt:null;
   if(v.over&&!p.over){Sfx.reveal();v.over.type==='win'?setTimeout(Sfx.win,350):setTimeout(Sfx.lose,350);return}   // hands go face up, then the result
   if(e&&ACT_TXT[e.act])Sfx.call(e.act);
@@ -1086,7 +1093,7 @@ const Haptic=(()=>{
   let on=store.get('haptic')!=='off',lab=null;
   function tapIOS(){
     if(!lab){lab=document.createElement('label');const i=document.createElement('input');i.type='checkbox';i.setAttribute('switch','');lab.append(i);
-      lab.style.cssText='position:fixed;left:-200px;top:0;width:1px;height:1px;opacity:0;pointer-events:none';lab.setAttribute('aria-hidden','true');document.body.append(lab)}
+      lab.style.cssText='position:fixed;left:-200px;top:0;width:1px;height:1px;opacity:0;pointer-events:none';lab.setAttribute('aria-hidden','true');lab.addEventListener('click',e=>e.stopPropagation());document.body.append(lab)}
     lab.click();
   }
   // strength: 1 = a light tick, 2 = a double tap (you can call), 3 = a celebration
@@ -1199,15 +1206,16 @@ function renderActs(v){
     if(o.pung)mk('','碰','Pung',()=>r({act:'pung'}),[k,k,k]);
     (o.chi||[]).forEach(p=>mk('','上','Chi',()=>r({act:'chi',pair:p}),[...p,k].sort((x,y)=>x-y)));
     mk('pass','過','Pass',()=>r({act:'pass'}));
-    if(v.claimLeft>0&&v.claimDur){const t=el('div','timer'),i=el('i');t.append(i);a.append(t);a.style.position='absolute';
-      i.style.width=(v.claimLeft/v.claimDur*100)+'%';requestAnimationFrame(()=>requestAnimationFrame(()=>{i.style.transition='width '+v.claimLeft+'ms linear';i.style.width='0%'}))}
+    const left=v.claimAt?Math.max(0,v.claimAt-Date.now()):0;
+    if(left>0&&v.claimDur){const t=el('div','timer'),i=el('i');t.append(i);a.append(t);
+      i.style.width=(left/v.claimDur*100)+'%';requestAnimationFrame(()=>requestAnimationFrame(()=>{i.style.transition='width '+left+'ms linear';i.style.width='0%'}))}
   }else if(!v.over&&v.canDiscard&&v.acts){
     if(v.acts.win)mk('win','自摸','Sik Wu · self-draw',()=>act({a:'win'}));
     if(!v.acts.win&&v.acts.short!=null&&v.fullRules&&v.fullRules.falseWin)fakeBtn(v,()=>act({a:'fake'}));
     [...new Set(v.acts.kongs)].forEach(k=>mk('','槓','Kong',()=>act({a:'kong',k}),[k,k,k,k]));
   }
   if(!v.over&&v.canDiscard&&v.acts&&v.acts.short!=null&&!v.acts.win){const n=el('div','short',`Complete hand, but only ${v.acts.short} faan. This table needs ${v.rules&&v.rules.min||3}.`+(v.fullRules&&v.fullRules.falseWin?` Calling it anyway is a false win: you pay ${v.fullRules.falsePay} to each player.`:''));n.style.cssText='color:#ffd878;font:600 13px system-ui;text-align:center;background:rgba(8,16,38,.85);padding:6px 10px;border-radius:8px';a.append(n)}
-  const had=!a.hidden;a.hidden=!a.children.length;if(a.hidden)lastKey='';else{const key=[...a.children].map(b=>b.textContent).join('|');if(key!==lastKey){lastKey=key;Haptic.buzz(2)}}
+  a.hidden=!a.children.length;if(a.hidden)lastKey='';else{const key=[...a.children].map(b=>b.textContent).join('|');if(key!==lastKey){lastKey=key;Haptic.buzz(2)}}
 }
 let lastKey='';
 // 詐糊: calling Sik Wu on a hand below the minimum. The first tap arms it, the second calls it.
@@ -1374,14 +1382,16 @@ function payAnim(v){
 Board.onFx=(type,d)=>{if(type==='bloom'&&d)bloomAt(d.x,d.y)};
 // ---- Turn timer: a shrinking bar over your hand on your turn, and a small countdown on the active player's card.
 function tickTurn(){
-  const v=gv;
-  document.querySelectorAll('#plates .plate .tt,#plates .plate .tbar').forEach(x=>x.remove());
-  if(!v||!v.turnAt||v.over||v.claim||!document.body.classList.contains('ingame'))return;
-  const left=Math.max(0,v.turnAt-Date.now()),sec=Math.ceil(left/1000),k=left/v.turnDur;
+  const v=gv,on=!!(v&&v.turnAt&&!v.over&&!v.claim&&document.body.classList.contains('ingame')),p=on?plateOf(v,v.turn):null;
+  document.querySelectorAll('#plates .plate').forEach(x=>{if(x!==p)x.querySelectorAll('.tt,.tbar').forEach(y=>y.remove())});
+  if(!p)return;
+  const left=Math.max(0,v.turnAt-Date.now()),sec=Math.ceil(left/1000),k=left/v.turnDur,hurry=sec<=3;
   // the countdown sits on the active player's name card; on yours there is also a bar along the bottom edge
-  const p=plateOf(v,v.turn);if(!p)return;
-  p.append(el('span','tt'+(sec<=3?' hurry':''),String(sec)));
-  if(v.turn===v.me){const b=el('span','tbar'+(sec<=3?' hurry':'')),i=el('i');i.style.width=(k*100)+'%';b.append(i);p.append(b)}
+  let t=p.querySelector('.tt');if(!t){t=el('span','tt');p.append(t)}
+  if(t.textContent!==String(sec))t.textContent=sec;t.classList.toggle('hurry',hurry);
+  let b=p.querySelector('.tbar');
+  if(v.turn===v.me){if(!b){b=el('span','tbar');b.append(el('i'));p.append(b)}b.classList.toggle('hurry',hurry);b.firstChild.style.width=(k*100)+'%'}
+  else if(b)b.remove();
 }
 setInterval(tickTurn,200);
 // ---- Waiting for the dealer: they get a big button to roll; everyone else sees who we are waiting for.
@@ -1513,6 +1523,6 @@ if('serviceWorker'in navigator){
   // check for a new version on every open and when the app comes back to the front; reload once it is installed
   navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(r=>{r.update();document.addEventListener('visibilitychange',()=>{if(!document.hidden)r.update()})}).catch(()=>{});
   let had=!!navigator.serviceWorker.controller;
-  navigator.serviceWorker.addEventListener('controllerchange',()=>{if(had&&!game)location.reload();had=true});
+  navigator.serviceWorker.addEventListener('controllerchange',()=>{if(had&&!$('#home').hidden&&!peer)location.reload();had=true});
 }
 </script></body></html>

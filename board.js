@@ -23,7 +23,7 @@ const Board = (() => {
   let curFrames = null, flats = [], hlK = null, hlMeshes = [];   // table tiles lying face up, and the kind to light up
   let ready = false, last = null, raf = 0, W = 0, HT = 0, failed = false;
   const M = {}, FACE = [], plates = [];
-  let geo, loaded = 0;
+  let geo, loaded = 0, fitKey = '', plateKey = '';
   function note(msg) { if (failed) return; const p = wrap.querySelector('.nogl'); if (p) p.textContent = msg; wrap.classList.toggle('nogl', !!msg); }
   function fail(msg) { failed = true; wrap.classList.add('nogl'); const p = wrap.querySelector('.nogl'); if (p) p.textContent = msg; console.error(msg); }
 
@@ -234,6 +234,11 @@ const Board = (() => {
     if (!w || !h) return false;
     W = w; HT = h;
     const [rt, rb] = reserves(), eh = Math.max(80, h - rt - rb);
+    const zoom0 = window.visualViewport ? window.visualViewport.scale || 1 : 1, hand0 = document.getElementById('hand');
+    const wide0 = !!hand0 && getComputedStyle(hand0).position === 'absolute';
+    const key = [w, h, rt, rb, zoom0, window.devicePixelRatio, wide0, tiltWide].join();
+    if (key === fitKey) return 2;   // same size and layout: the camera, canvas and cards are already right
+    fitKey = key;
     // full screen resolution, and more while the page is pinch-zoomed so zoomed-in table tiles stay sharp
     // (capped so the drawing never passes about 7 million pixels, which phones handle comfortably)
     const zoom = window.visualViewport ? Math.max(1, Math.min(3, window.visualViewport.scale || 1)) : 1;
@@ -242,7 +247,7 @@ const Board = (() => {
     renderer.setSize(w, h, false);
     camera.clearViewOffset();
     const hand = document.getElementById('hand'), wide = !!hand && getComputedStyle(hand).position === 'absolute';
-    if (wide !== wideMode) { wideMode = wide; if (last && ready) rebuild(last); }
+    if (wide !== wideMode) { wideMode = wide; if (last && ready) { rebuild(last); built = true; } }
     camera.fov = wide ? 24 : 36;               // landscape: a longer lens, so the far side is not shrunk by perspective
     camera.aspect = w / eh;
     const tilt = (wide ? tiltWide : TILT) * Math.PI / 180, dir = new THREE.Vector3(0, -Math.sin(tilt), Math.cos(tilt));
@@ -309,7 +314,7 @@ const Board = (() => {
   // ---------- the centre plaque: round, tiles left, and every seat's wind and chips ----------
   let plaquePulse = 0, pulseT = 0;
   function pulseLoop(on) {   // the tiles-left number breathes while ten or fewer remain
-    if (on && !pulseT) pulseT = setInterval(() => { if (!last) return; plaquePulse = .5 + .5 * Math.sin(performance.now() / 260); drawPlaque(last); render(); }, 90);
+    if (on && !pulseT) pulseT = setInterval(() => { if (!last || document.hidden || !wrap.offsetWidth) return; plaquePulse = .5 + .5 * Math.sin(performance.now() / 260); drawPlaque(last); render(); }, 90);
     else if (!on && pulseT) { clearInterval(pulseT); pulseT = 0; plaquePulse = 0; }
   }
   function drawPlaque(v) {
@@ -350,7 +355,8 @@ const Board = (() => {
     p.moveTo(x + r, y); p.lineTo(x + w - r, y); p.quadraticCurveTo(x + w, y, x + w, y + r); p.lineTo(x + w, y + h - r); p.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
     p.lineTo(x + r, y + h); p.quadraticCurveTo(x, y + h, x, y + h - r); p.lineTo(x, y + r); p.quadraticCurveTo(x, y, x + r, y); return p;
   }
-  const roundRect = (w, h, r) => new THREE.ShapeGeometry(rrPath(new THREE.Shape(), w, h, r), 6);
+  const rrCache = {};
+  const roundRect = (w, h, r) => { const k = [w, h, r].map(n => n.toFixed(3)).join(); return rrCache[k] || (rrCache[k] = new THREE.ShapeGeometry(rrPath(new THREE.Shape(), w, h, r), 6)); };
   // a band that hugs a tile's sides from the felt up to just above its face: tile size w x h, band thickness t, height d
   const bandCache = {};
   function wrapBand(w, h, t, d, mat) {
@@ -393,13 +399,13 @@ const Board = (() => {
   function flash(r, x, y, w, h, dur) {
     const mat = M.gold.clone(); mat.opacity = 0; mat.depthWrite = false;
     const p = new THREE.Mesh(new THREE.PlaneGeometry(w, h), mat); p.position.set(x, y, .03); fxFrame(r).add(p);
-    fx(900, t => { mat.opacity = t < .3 ? t / .3 * .9 : .9 * (1 - (t - .3) / .7); p.scale.setScalar(1 + .12 * Math.sin(Math.PI * Math.min(1, t * 2))); }, { delay: dur * .6, done: () => p.parent && p.parent.remove(p) });
+    fx(900, t => { mat.opacity = t < .3 ? t / .3 * .9 : .9 * (1 - (t - .3) / .7); p.scale.setScalar(1 + .12 * Math.sin(Math.PI * Math.min(1, t * 2))); }, { delay: dur * .6, done: () => { if (p.parent) p.parent.remove(p); p.geometry.dispose(); mat.dispose(); } });
   }
   // a ring that spreads from the spot a claimed discard left
   function ripple(pos) {
     const mat = new THREE.MeshBasicMaterial({ color: 0xffe08a, transparent: true, opacity: .9, depthWrite: false });
     const ring = new THREE.Mesh(new THREE.RingGeometry(.55, .75, 40), mat); ring.position.set(pos.x, pos.y, .05); fxFrame(pos.r).add(ring);
-    fx(650, t => { ring.scale.setScalar(1 + t * 2.6); mat.opacity = .9 * (1 - t); }, { done: () => ring.parent && ring.parent.remove(ring) });
+    fx(650, t => { ring.scale.setScalar(1 + t * 2.6); mat.opacity = .9 * (1 - t); }, { done: () => { if (ring.parent) ring.parent.remove(ring); ring.geometry.dispose(); mat.dispose(); } });
   }
 
   // ---------- build everything for one view of the game ----------
@@ -478,7 +484,7 @@ const Board = (() => {
         flats.push({ r, x: m.position.x, y: m.position.y, s: 1, k: t.k });
         if (!newHand && i >= seen.flowers[s]) {   // a flower is set aside, and blooms
           tween(m, V3(m.position.x, m.position.y - 2, m.position.z + 2), 320, { pop: .5 });
-          const px = m.position.x, py = m.position.y; setTimeout(() => emit('bloom', toScreen(r, -6.2 + 1.08 * i + .5, -(r === 0 ? H + 1.1 : H + 1.7 + sideOut(r)), C)), 260);
+          setTimeout(() => emit('bloom', toScreen(r, -6.2 + 1.08 * i + .5, -(r === 0 ? H + 1.1 : H + 1.7 + sideOut(r)), C)), 260);
         }
       });
     }
@@ -551,12 +557,16 @@ const Board = (() => {
     if (w > 0) plates.forEach(p => { p.style.minWidth = w + 'px'; });   // a minimum, so a name can never be cut short
   }
   function update(v) {
+    const same = v === last && ready && built;
     last = v;
     if (failed) return;
-    updatePlates(v); evenPlates();
-    if (!ready) return;
-    try { rebuild(v); render(); } catch (e) { fail('Table error: ' + (e && e.message || e)); }
+    updatePlates(v);
+    const pk = plates.map(p => p.textContent).join('|');
+    if (pk !== plateKey) { plateKey = pk; evenPlates(); fitKey = ''; }   // names changed: re-measure the cards, then let fit() place them again
+    if (!ready || same) return;   // a re-render of the same view (picking a tile, a setting) leaves the table and its animations alone
+    try { rebuild(v); built = true; render(); } catch (e) { fail('Table error: ' + (e && e.message || e)); }
   }
+  let built = false;
 
   // ---------- motion: tiles glide to where they land ----------
   const tweens = []; let animRaf = 0;
@@ -612,6 +622,6 @@ const Board = (() => {
     raf = requestAnimationFrame(() => { raf = 0; renderer.render(scene, camera); });
   }
 
-  const api = { onFx: null, toScreen: (r, x, y, z) => toScreen(r, x, y, z), init, update, setTilt(d) { tiltWide = d; if (fit()) { layoutPlates(); render(); } }, setTheme, refreshFaces, setHighlight, fit: () => { if (fit()) { layoutPlates(); render(); } }, get failed() { return failed; } };
+  const api = { onFx: null, toScreen: (r, x, y, z) => toScreen(r, x, y, z), init, update, setTilt(d) { tiltWide = d; if (fit()) { layoutPlates(); render(); } }, setTheme, refreshFaces, setHighlight, fit: () => { if (fit() === true) { layoutPlates(); render(); } }, get failed() { return failed; } };
   return api;
 })();
