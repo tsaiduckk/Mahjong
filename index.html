@@ -275,6 +275,37 @@ body.ingame{background:radial-gradient(120% 90% at 50% 38%,var(--bg1) 0%,var(--b
 .plate .tt{position:absolute;right:-7px;top:-9px;min-width:14px;text-align:center;padding:0 5px;border-radius:9px;background:#2a2410;border:1px solid rgba(255,216,120,.7);color:#ffd878;font:800 12px/18px system-ui,sans-serif;font-variant-numeric:tabular-nums}
 .plate{position:absolute}.plate .tbar{position:absolute;left:6px;right:6px;bottom:-1px;height:3px;border-radius:2px;background:rgba(255,255,255,.15);overflow:hidden}.plate .tbar i{display:block;height:100%;background:#ffd878}.plate .tbar.hurry i{background:#ff7a4a}
 .plate .tt.hurry{background:#3a1a10;border-color:#ff7a4a;color:#ff9a6a}
+/* ---- home screen ---- */
+body:not(.ingame){min-height:100vh;min-height:100dvh}
+html:has(body:not(.ingame)){background:var(--felt2)}
+main.homev{min-height:100vh;min-height:100dvh;display:flex;flex-direction:column;justify-content:center;box-sizing:border-box}
+#homeBg{position:fixed;inset:0;pointer-events:none;z-index:0;overflow:hidden;
+  background:radial-gradient(110% 90% at 50% 40%,transparent 55%,rgba(0,0,0,.38) 100%),url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 .05 0'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E")}
+#homeBg i{position:absolute;width:56px;height:76px;border:2px solid rgba(255,255,255,.05);border-radius:9px;background:rgba(255,255,255,.015)}
+body.ingame #homeBg{display:none}
+#home{position:relative;z-index:1}
+#home .hero{text-align:center}
+#home .hero .sub{margin-bottom:18px}
+.fan{position:relative;height:92px;margin:0 auto 12px;width:240px}
+.fan .mt{position:absolute;left:50%;bottom:4px;width:48px;margin-left:-24px;transform-origin:50% 100%;box-shadow:0 6px 14px rgba(0,0,0,.45),0 2px 0 1px var(--edge);border-radius:6px}
+.homecard .err:empty{display:none}
+.homecard{background:rgba(10,32,24,.72);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);border:1px solid rgba(240,199,94,.28);border-radius:18px;padding:18px;box-shadow:0 18px 40px rgba(0,0,0,.35),inset 0 1px 0 rgba(255,255,255,.05)}
+.homecard .me{display:flex;justify-content:center}
+.preview{display:flex;align-items:center;gap:7px;padding:5px 14px 5px 10px;border-radius:10px;background:rgba(9,18,42,.55);border:1px solid rgba(255,178,62,.75);box-shadow:0 0 10px rgba(255,178,62,.3);min-width:150px}
+.preview .pa{font-size:24px;line-height:1}.preview .pa.hop{display:inline-block;animation:hop .55s cubic-bezier(.3,1.6,.5,1)}
+.preview .pw{font:700 21px/1 var(--serif);color:#ff7468}
+.preview b{font:600 15px system-ui,sans-serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:180px}
+.preview b.ph{opacity:.45;font-weight:500}
+.avs{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:5px}
+.avs button{width:100%;height:auto;aspect-ratio:1;font-size:clamp(17px,5.4vw,23px);padding:0}
+.rejoin{display:flex;align-items:center;gap:12px;width:100%;margin:0 0 14px;text-align:left;padding:12px 16px;border-radius:14px;background:linear-gradient(135deg,rgba(240,199,94,.24),rgba(240,199,94,.1));border:1px solid rgba(240,199,94,.7);box-shadow:0 0 18px rgba(240,199,94,.18)}
+.rejoin:active{transform:translateY(1px);box-shadow:none}
+.rejoin .ri{font-size:22px}.rejoin span{display:flex;flex-direction:column;line-height:1.25}.rejoin small{font-weight:500;opacity:.75;font-size:13px}
+.rejoin .go{margin-left:auto;font-size:20px;opacity:.85}
+.codebox{position:relative;flex:1;display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.codebox span{height:52px;border-radius:10px;background:var(--ivory);color:#1b2a1f;display:flex;align-items:center;justify-content:center;font:700 26px var(--serif);box-shadow:inset 0 -3px 0 rgba(0,0,0,.12)}
+.codebox span.cur{box-shadow:inset 0 -3px 0 rgba(0,0,0,.12),0 0 0 3px #f0c75e}
+.codebox input{position:absolute;inset:0;width:100%;height:100%;opacity:0;font-size:16px;z-index:2;caret-color:transparent;padding:0;border:0}
 /* quick reactions */
 #reactTray{position:fixed;z-index:40;display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end;max-width:min(320px,92vw);padding:8px;background:rgba(12,20,44,.95);border:1px solid rgba(160,180,230,.3);border-radius:14px;box-shadow:0 8px 24px rgba(0,0,0,.5)}
 #reactTray button{background:rgba(255,255,255,.08);border:0;border-radius:10px;padding:7px 10px;color:#fff;font:600 14px system-ui,sans-serif;min-width:42px}
@@ -324,17 +355,21 @@ body.ingame{background:radial-gradient(120% 90% at 50% 38%,var(--bg1) 0%,var(--b
 .sw button{width:32px;height:32px;padding:0;border-radius:50%;border:2px solid rgba(255,255,255,.25);box-shadow:none;min-height:0}
 .sw button[aria-pressed=true]{border-color:#fff;box-shadow:0 0 0 2px rgba(255,255,255,.35)}
 </style></head>
-<body><main>
-<section id="home" class="stack">
-  <div><h1>Hong Kong Mahjong</h1><p class="sub">Play with friends and family, wherever they are.</p></div>
-  <div><label for="name">Your name</label><input id="name" maxlength="16" autocomplete="given-name" autocapitalize="words"></div>
-  <div><label>Your animal</label><div class="avs" id="avs"></div></div>
-  <button id="rejoin" hidden style="width:100%"></button>
-  <button id="create" style="width:100%">Create a table</button>
-  <button id="practice" class="alt" style="width:100%">Practice alone with 3 bots</button>
-  <p class="or">or join a friend's table</p>
-  <div class="row"><input id="code" maxlength="4" inputmode="text" autocapitalize="characters" autocomplete="off" placeholder="CODE" aria-label="Table code"><button id="join" class="alt">Join</button></div>
-  <p class="err" id="err" role="alert"></p>
+<body><main class="homev">
+<div id="homeBg" aria-hidden="true"></div>
+<section id="home">
+  <div class="hero"><div class="fan" id="fan" aria-hidden="true"></div><h1>Hong Kong Mahjong</h1><p class="sub">Play with friends and family, wherever they are.</p></div>
+  <button id="rejoin" class="rejoin" hidden></button>
+  <div class="homecard stack">
+    <div class="me"><div class="preview" id="preview" aria-hidden="true"><span class="pa"></span><span class="pw">東</span><b></b></div></div>
+    <div><label for="name">Your name</label><input id="name" maxlength="16" autocomplete="given-name" autocapitalize="words" placeholder="Enter your name"></div>
+    <div><label>Your animal</label><div class="avs" id="avs"></div></div>
+    <button id="create" style="width:100%">Create a table</button>
+    <button id="practice" class="alt" style="width:100%"><span aria-hidden="true">🤖</span> Practice alone with 3 bots</button>
+    <p class="or">or join a friend's table</p>
+    <div class="row"><div class="codebox" id="codeBox"><input id="code" maxlength="4" inputmode="text" autocapitalize="characters" autocomplete="off" spellcheck="false" aria-label="Table code"><span></span><span></span><span></span><span></span></div><button id="join" class="alt">Join</button></div>
+    <p class="err" id="err" role="alert"></p>
+  </div>
 </section>
 
 <section id="table" hidden>
@@ -361,7 +396,7 @@ body.ingame{background:radial-gradient(120% 90% at 50% 38%,var(--bg1) 0%,var(--b
   <div class="board" id="board" aria-label="Table">
     <canvas id="cv"></canvas><div id="plates"></div>
     <div class="gbar"><span id="gInfo"></span><span class="gtools"><button id="gReact" class="link" aria-label="Quick reaction">😀</button><button id="gMute" class="link mute" aria-label="Mute sounds"></button><button id="gMenu" class="link">Settings</button><button id="gLeave" class="link">Leave</button></span></div>
-    <div class="menu" id="menu" hidden><h3>Table</h3><div class="sw" id="swTable"></div><h3>Tile backs</h3><div class="sw" id="swBack"></div><h3>Tile faces</h3><div class="seg" id="faceSeg"></div><h3>Hand</h3><div class="sortrow"><label class="switch"><input type="checkbox" id="sortOn"><span class="track"></span>Sort my tiles</label></div><div class="sortrow"><label class="switch"><input type="checkbox" id="idxOn"><span class="track"></span>Corner numbers on tiles</label></div><div class="sortrow"><label class="switch"><input type="checkbox" id="readyOn"><span class="track"></span>Show tiles I am waiting on</label></div><div class="sortrow"><label class="switch"><input type="checkbox" id="dragOn"><span class="track"></span>Drag tiles to rearrange my hand</label></div><h3 class="landOnly">Table angle (landscape)</h3><div class="seg landOnly" id="tiltSeg"></div><h3 class="hostOnly">Rules</h3><button id="gRules" class="alt hostOnly" style="width:100%;padding:10px">Table rules</button><h3>Sound</h3><div class="sortrow"><label class="switch"><input type="checkbox" id="sfxOn"><span class="track"></span>Sound effects</label></div><div class="sortrow"><label class="switch"><input type="checkbox" id="hapOn"><span class="track"></span>Vibration</label></div><div class="sortrow"><label class="switch"><input type="checkbox" id="musOn"><span class="track"></span>Background music</label></div><div class="musrow" id="musRow"><span>🔈</span><input type="range" id="musVol" min="0" max="1" step="0.05"><span>🔊</span></div><div class="musnow" id="musNow"></div><small style="opacity:.55">App version 69</small><small id="sortHint" hidden>Sorting is off: new tiles go on the end.</small></div>
+    <div class="menu" id="menu" hidden><h3>Table</h3><div class="sw" id="swTable"></div><h3>Tile backs</h3><div class="sw" id="swBack"></div><h3>Tile faces</h3><div class="seg" id="faceSeg"></div><h3>Hand</h3><div class="sortrow"><label class="switch"><input type="checkbox" id="sortOn"><span class="track"></span>Sort my tiles</label></div><div class="sortrow"><label class="switch"><input type="checkbox" id="idxOn"><span class="track"></span>Corner numbers on tiles</label></div><div class="sortrow"><label class="switch"><input type="checkbox" id="readyOn"><span class="track"></span>Show tiles I am waiting on</label></div><div class="sortrow"><label class="switch"><input type="checkbox" id="dragOn"><span class="track"></span>Drag tiles to rearrange my hand</label></div><h3 class="landOnly">Table angle (landscape)</h3><div class="seg landOnly" id="tiltSeg"></div><h3 class="hostOnly">Rules</h3><button id="gRules" class="alt hostOnly" style="width:100%;padding:10px">Table rules</button><h3>Sound</h3><div class="sortrow"><label class="switch"><input type="checkbox" id="sfxOn"><span class="track"></span>Sound effects</label></div><div class="sortrow"><label class="switch"><input type="checkbox" id="hapOn"><span class="track"></span>Vibration</label></div><div class="sortrow"><label class="switch"><input type="checkbox" id="musOn"><span class="track"></span>Background music</label></div><div class="musrow" id="musRow"><span>🔈</span><input type="range" id="musVol" min="0" max="1" step="0.05"><span>🔊</span></div><div class="musnow" id="musNow"></div><small style="opacity:.55">App version 70</small><small id="sortHint" hidden>Sorting is off: new tiles go on the end.</small></div>
     <div id="reveal" class="reveal" hidden></div><div id="myMelds" class="mymelds"></div><div id="ready" class="ready" hidden></div><div id="acts" class="acts" hidden></div><div id="seenTag" class="seentag" hidden></div><div id="call" class="call" hidden></div>
     <div class="side">
       <p class="status" id="gStatus" role="status"></p>
@@ -376,13 +411,13 @@ body.ingame{background:radial-gradient(120% 90% at 50% 38%,var(--bg1) 0%,var(--b
 </main>
 
 <script src="https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js"></script>
-<script src="three.min.js?v=69"></script>
-<script src="scoring.js?v=69"></script>
-<script src="engine.js?v=69"></script>
-<script src="glyphs.js?v=69"></script>
-<script src="tiles.js?v=69"></script>
-<script src="tiles_bold.js?v=69"></script>
-<script src="board.js?v=69"></script>
+<script src="three.min.js?v=70"></script>
+<script src="scoring.js?v=70"></script>
+<script src="engine.js?v=70"></script>
+<script src="glyphs.js?v=70"></script>
+<script src="tiles.js?v=70"></script>
+<script src="tiles_bold.js?v=70"></script>
+<script src="board.js?v=70"></script>
 <script>
 const $=s=>document.querySelector(s);
 const WINDS=[['東','East'],['南','South'],['西','West'],['北','North']];
@@ -415,16 +450,29 @@ let sortOn=store.get('sort')!=='off',handOrder=[],curHid=null,drag=null,suppress
 $('#name').value=store.get('name')||'';
 const ANIMALS=['🐼','🐱','🐶','🦊','🐰','🐻','🐨','🐯','🐸','🐷','🐵','🐧','🐹','🦁','🐮','🐤'];
 let myAvatar=ANIMALS.includes(store.get('avatar'))?store.get('avatar'):ANIMALS[Math.random()*ANIMALS.length|0];store.set('avatar',myAvatar);
-function drawAvatars(){$('#avs').replaceChildren(...ANIMALS.map(a=>{const b=el('button',null,a);b.type='button';b.setAttribute('aria-pressed',String(a===myAvatar));b.setAttribute('aria-label','Animal '+a);b.onclick=()=>{myAvatar=a;store.set('avatar',a);drawAvatars()};return b}))}
+function drawAvatars(){$('#avs').replaceChildren(...ANIMALS.map(a=>{const b=el('button',null,a);b.type='button';b.setAttribute('aria-pressed',String(a===myAvatar));b.setAttribute('aria-label','Animal '+a);b.onclick=()=>{myAvatar=a;store.set('avatar',a);drawAvatars();drawPreview(true)};return b}))}
+// your name card as it will look at the table, updated as you type and pick
+function drawPreview(hop){
+  const p=$('#preview');if(!p)return;const a=p.querySelector('.pa'),n=$('#name').value.trim();
+  a.textContent=myAvatar||'';const b=p.querySelector('b');b.textContent=n||'Your name';b.classList.toggle('ph',!n);
+  if(hop){a.classList.remove('hop');void a.offsetWidth;a.classList.add('hop')}
+}
+// a still fan of tiles over the title, and a few faint tile shapes in the background
+(()=>{const f=$('#fan');if(!f)return;const ks=[27,18,31,32,13],ang=[-24,-12,0,12,24];
+  ks.forEach((k,i)=>{const t=Tiles.el({id:-1,k});t.style.transform=`translateX(${(i-2)*36}px) translateY(${Math.abs(i-2)*7}px) rotate(${ang[i]*.7}deg)`;t.style.zIndex=i===2?5:5-Math.abs(i-2);f.append(t)});
+  const bg=$('#homeBg'),spots=[[6,12,-18],[84,8,14],[90,58,-10],[4,70,22],[72,88,-26],[20,92,8],[48,4,30],[94,34,-4]];
+  spots.forEach(([x,y,r])=>{const i=el('i');i.style.cssText=`left:${x}%;top:${y}%;transform:translate(-50%,-50%) rotate(${r}deg)`;bg.append(i)})})();
 const botAvatar=()=>{const used=state.players.map(p=>p.avatar);const free=ANIMALS.filter(a=>!used.includes(a));return free[Math.random()*free.length|0]||'🐼'};
 // a toast for things like "Ann lost connection"; the red bar for our own connection trouble
 let toastT=0;function toast(m){const t=$('#toast');t.textContent=m;t.hidden=false;t.style.opacity=1;clearTimeout(toastT);toastT=setTimeout(()=>{t.style.opacity=0;setTimeout(()=>t.hidden=true,400)},3200)}
 function netBar(m){const n=$('#net');n.textContent=m||'';n.hidden=!m}
 const joinParam=new URLSearchParams(location.search).get('join');
 if(joinParam)$('#code').value=joinParam.toUpperCase().slice(0,4);
-$('#code').oninput=e=>e.target.value=e.target.value.toUpperCase().replace(/[^A-Z]/g,'');
+function drawCode(){const v=$('#code').value,f=document.activeElement===$('#code');[...$('#codeBox').querySelectorAll('span')].forEach((s,i)=>{s.textContent=v[i]||'';s.classList.toggle('cur',f&&i===Math.min(v.length,3))})}
+$('#code').oninput=e=>{e.target.value=e.target.value.toUpperCase().replace(/[^A-Z]/g,'').slice(0,4);drawCode()};
+$('#code').onfocus=$('#code').onblur=drawCode;$('#code').onkeydown=e=>{if(e.key==='Enter')$('#join').click()};drawCode();
 
-function show(id){['home','table','game'].forEach(s=>$('#'+s).hidden=s!==id);$('main').classList.toggle('wide',id==='game');document.body.classList.toggle('ingame',id==='game')}
+function show(id){['home','table','game'].forEach(s=>$('#'+s).hidden=s!==id);$('main').classList.toggle('wide',id==='game');$('main').classList.toggle('homev',id==='home');$('#homeBg').hidden=id!=='home';document.body.classList.toggle('ingame',id==='game')}
 function err(m){$('#err').textContent=m||''}
 function myName(){const n=$('#name').value.trim();if(!n){err('Enter your name first.');$('#name').focus();return null}store.set('name',n);return n}
 
@@ -523,7 +571,10 @@ function showRejoin(){
   const b=$('#rejoin');if(!L||Date.now()-L.t>12*3600e3){b.hidden=true;return}
   let H=null;try{H=JSON.parse(store.get('hostSave')||'null')}catch(e){}
   if(L.host&&!(H&&H.code===L.code)){b.hidden=true;return}
-  b.hidden=false;b.textContent=(L.host?(H.practice?'Resume your practice game':'Reopen your table '+L.code):'Rejoin table '+L.code);
+  b.hidden=false;const t=L.host?(H.practice?'Resume your practice game':'Reopen your table '+L.code):'Rejoin table '+L.code;
+  const ago=Math.round((Date.now()-L.t)/60000),when=ago<1?'just now':ago<60?ago+' min ago':Math.round(ago/60)+' h ago';
+  const sp=el('span');sp.append(el('b',null,t),el('small',null,'Pick up where you left off · '+when));
+  b.replaceChildren(el('span','ri','↩'),sp,el('span','go','›'));
   b.onclick=()=>{const n=myName();if(!n)return;
     if(L.host){reset();practice=!!H.practice;if(practice){isHost=true;code=H.code;cid=H.cid;state=H.state;game=H.game;keepAwake();if(game){show('game');sendGame()}else{show('table');render()}}else createTable(n,H)}
     else{reset();cid=L.cid;joinTable(n,L.code,true)}};
@@ -1428,7 +1479,7 @@ $('#gMenu').onclick=e=>{e.stopPropagation();document.querySelectorAll('#menu .ho
 $('#gRules').onclick=()=>{$('#menu').hidden=true;openRules()};   // only the host sees this in a game
 $('#menu').onclick=e=>e.stopPropagation();
 document.addEventListener('click',e=>{if(!$('#menu').hidden&&!e.target.closest('#menu'))$('#menu').hidden=true});
-drawAvatars();showRejoin();
+drawAvatars();showRejoin();drawPreview();$('#name').addEventListener('input',()=>drawPreview());
 Board.init($('#board'),$('#cv'));buildSwatches();applyLook();drawFaceSeg();
 $('#share').onclick=async()=>{
   const url=location.origin+location.pathname+'?join='+code,text=`Join my mahjong table. Code: ${code}`;
