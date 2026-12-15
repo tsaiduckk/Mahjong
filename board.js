@@ -271,6 +271,7 @@ const Board = (() => {
   // across top-right, the player on your left top-left.
   function layoutPlates() {
     if (failed) return;
+    evenPlates();
     const side = wrap.querySelector('.side'), [rt, rb] = reserves();
     const hand = document.getElementById('hand'), overlay = !!hand && getComputedStyle(hand).position === 'absolute';
     if (overlay) {
@@ -289,7 +290,7 @@ const Board = (() => {
       });
       return;
     }
-    const sideRight = side && side.offsetWidth <= wrap.clientWidth * 0.7;
+    const sideRight = side && side.offsetWidth > 0 && side.offsetWidth <= wrap.clientWidth * 0.7;   // a hidden panel has no width and must not push a card up
     plates.forEach((p, r) => {
       const pw = p.offsetWidth, ph = p.offsetHeight, m = 8;
       const x = (r === 0 || r === 3) ? m : W - pw - m;
@@ -434,10 +435,16 @@ const Board = (() => {
     });
   }
 
+  // all four cards as wide as the longest name, so they match
+  function evenPlates() {
+    plates.forEach(p => { p.style.minWidth = ''; p.style.left = '0px'; });   // measured at the left edge, where nothing squeezes them
+    const w = Math.max(...plates.map(p => p.offsetWidth));
+    if (w > 0) plates.forEach(p => { p.style.minWidth = w + 'px'; });   // a minimum, so a name can never be cut short
+  }
   function update(v) {
     last = v;
     if (failed) return;
-    updatePlates(v);
+    updatePlates(v); evenPlates();
     if (!ready) return;
     try { rebuild(v); render(); } catch (e) { fail('Table error: ' + (e && e.message || e)); }
   }
