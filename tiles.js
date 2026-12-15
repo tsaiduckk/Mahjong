@@ -256,7 +256,10 @@ const Tiles = (() => {
     return ART[i]() + (i < 4 ? g(LABEL[i], 12.5, 14, 14.5, INK) + g(num, 32.5, 12.5, 11, RED) : g(num, 10, 12.8, 11, INK) + g(LABEL[i], 32.5, 14, 14.5, RED));
   }
 
-  const svg = k => `<svg viewBox="0 0 44 60" aria-hidden="true" focusable="false">${face(k)}</svg>`;
+  // every copy of the bird gets its own clip id: with one shared id, browsers clip every bird with the first copy on the page,
+  // and if that copy is hidden (say on the home screen) the tail is not clipped at all
+  let clipN = 0;
+  const svg = k => `<svg viewBox="0 0 44 60" aria-hidden="true" focusable="false">${k === 18 ? face(k).replace(/fanclip/g, 'fanclip' + (++clipN)) : face(k)}</svg>`;
 
   // A tile as a DOM element. Pass tag 'button' for tiles that can be tapped.
   function el(tile, { tag = 'div', cls = '' } = {}) {
