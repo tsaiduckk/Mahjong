@@ -77,6 +77,7 @@ body.ingame{background:radial-gradient(120% 90% at 50% 38%,var(--bg1) 0%,var(--b
 .board canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
 #plates{position:absolute;inset:0;pointer-events:none}
 .plate{position:absolute;display:flex;align-items:center;gap:9px;background:rgba(9,18,42,.82);border:2px solid rgba(110,140,210,.45);border-radius:8px;padding:6px 14px 6px 10px;max-width:48%;white-space:nowrap}
+.plate{width:164px;box-sizing:border-box}.plate i{display:none}   /* every name card the same size; chips are on the centre plaque */
 .plate.turn{border-color:#ffb23e;box-shadow:0 0 12px rgba(255,178,62,.55)}
 .plate .pw{font:700 28px/1 var(--serif);color:#dbe5ff}
 .plate.dealer .pw{color:#ff7468}
@@ -176,7 +177,7 @@ body.ingame{background:radial-gradient(120% 90% at 50% 38%,var(--bg1) 0%,var(--b
   .mymelds .fl .mt{width:min(24px,5.4vh)}
   .hand{padding-right:var(--mw,8px)}
   .plate{padding:4px 10px 4px 8px}
-  .plate .pw{font-size:22px}.plate b{font-size:14px}.plate i{font-size:12px}
+  .plate{width:136px}.plate .pw{font-size:22px}.plate b{font-size:14px}
 }
 .gtools{display:flex;gap:6px;align-items:center}
 .menu{position:absolute;z-index:6;top:40px;right:10px;width:min(260px,calc(100% - 20px));padding:12px 14px;background:rgba(8,16,38,.94);border:1px solid rgba(140,165,225,.3);border-radius:12px;display:grid;gap:8px}
@@ -225,7 +226,7 @@ body.ingame{background:radial-gradient(120% 90% at 50% 38%,var(--bg1) 0%,var(--b
   <div class="board" id="board" aria-label="Table">
     <canvas id="cv"></canvas><div id="plates"></div>
     <div class="gbar"><span id="gInfo"></span><span class="gtools"><button id="gMenu" class="link">Settings</button><button id="gLeave" class="link">Leave</button></span></div>
-    <div class="menu" id="menu" hidden><h3>Table</h3><div class="sw" id="swTable"></div><h3>Tile backs</h3><div class="sw" id="swBack"></div><h3>Tile faces</h3><div class="seg" id="faceSeg"></div><h3>Hand</h3><div class="sortrow"><label class="switch"><input type="checkbox" id="sortOn"><span class="track"></span>Sort my tiles</label></div><div class="sortrow"><label class="switch"><input type="checkbox" id="idxOn"><span class="track"></span>Corner numbers on tiles</label></div><h3 class="landOnly">Table angle (landscape)</h3><div class="seg landOnly" id="tiltSeg"></div><h3>Rules</h3><button id="gRules" class="alt" style="width:100%;padding:10px">Table rules</button><h3>Sound</h3><div class="sortrow"><label class="switch"><input type="checkbox" id="sfxOn"><span class="track"></span>Sound effects</label></div><small style="opacity:.55">App version 48</small><small id="sortHint" hidden>Sorting is off: drag tiles to rearrange them.</small></div>
+    <div class="menu" id="menu" hidden><h3>Table</h3><div class="sw" id="swTable"></div><h3>Tile backs</h3><div class="sw" id="swBack"></div><h3>Tile faces</h3><div class="seg" id="faceSeg"></div><h3>Hand</h3><div class="sortrow"><label class="switch"><input type="checkbox" id="sortOn"><span class="track"></span>Sort my tiles</label></div><div class="sortrow"><label class="switch"><input type="checkbox" id="idxOn"><span class="track"></span>Corner numbers on tiles</label></div><h3 class="landOnly">Table angle (landscape)</h3><div class="seg landOnly" id="tiltSeg"></div><h3>Rules</h3><button id="gRules" class="alt" style="width:100%;padding:10px">Table rules</button><h3>Sound</h3><div class="sortrow"><label class="switch"><input type="checkbox" id="sfxOn"><span class="track"></span>Sound effects</label></div><small style="opacity:.55">App version 49</small><small id="sortHint" hidden>Sorting is off: drag tiles to rearrange them.</small></div>
     <div id="reveal" class="reveal" hidden></div><div id="myMelds" class="mymelds"></div><div id="acts" class="acts" hidden></div><div id="call" class="call" hidden></div>
     <div class="side">
       <p class="status" id="gStatus" role="status"></p>
@@ -240,13 +241,13 @@ body.ingame{background:radial-gradient(120% 90% at 50% 38%,var(--bg1) 0%,var(--b
 </main>
 
 <script src="https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js"></script>
-<script src="three.min.js?v=48"></script>
-<script src="scoring.js?v=48"></script>
-<script src="engine.js?v=48"></script>
-<script src="glyphs.js?v=48"></script>
-<script src="tiles.js?v=48"></script>
-<script src="tiles_bold.js?v=48"></script>
-<script src="board.js?v=48"></script>
+<script src="three.min.js?v=49"></script>
+<script src="scoring.js?v=49"></script>
+<script src="engine.js?v=49"></script>
+<script src="glyphs.js?v=49"></script>
+<script src="tiles.js?v=49"></script>
+<script src="tiles_bold.js?v=49"></script>
+<script src="board.js?v=49"></script>
 <script>
 const $=s=>document.querySelector(s);
 const WINDS=[['東','East'],['南','South'],['西','West'],['北','North']];
