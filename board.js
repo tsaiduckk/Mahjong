@@ -305,6 +305,11 @@ const Board = (() => {
   }
 
   // ---------- the centre plaque: round, tiles left, and every seat's wind and chips ----------
+  let plaquePulse = 0, pulseT = 0;
+  function pulseLoop(on) {   // the tiles-left number breathes while ten or fewer remain
+    if (on && !pulseT) pulseT = setInterval(() => { if (!last) return; plaquePulse = .5 + .5 * Math.sin(performance.now() / 260); drawPlaque(last); render(); }, 90);
+    else if (!on && pulseT) { clearInterval(pulseT); pulseT = 0; plaquePulse = 0; }
+  }
   function drawPlaque(v) {
     const S = 512, x = plaqueCv.getContext('2d');
     x.clearRect(0, 0, S, S);
@@ -317,7 +322,11 @@ const Board = (() => {
     x.fillStyle = '#f0c75e'; x.font = '700 44px system-ui, -apple-system, sans-serif';
     x.fillText(['East', 'South', 'West', 'North'][v.wind] + ' round', S / 2, 208);
     x.fillStyle = '#8fa6d8'; x.font = '600 30px system-ui, -apple-system, sans-serif'; x.fillText('tiles left', S / 2, 274);
-    x.fillStyle = '#ffffff'; x.font = '700 96px system-ui, -apple-system, sans-serif'; x.fillText(String(v.live), S / 2, 358);
+    const low10 = v.live <= 10 && !v.over;
+    if (low10) { x.save(); x.shadowColor = 'rgba(255,150,40,' + (.35 + .65 * plaquePulse) + ')'; x.shadowBlur = 10 + 26 * plaquePulse; }
+    x.fillStyle = low10 ? (v.live <= 4 ? '#ff7a4a' : '#ffb23e') : '#ffffff'; x.font = '700 96px system-ui, -apple-system, sans-serif'; x.fillText(String(v.live), S / 2, 358);
+    if (low10) x.restore();
+    pulseLoop(low10);
     for (let r = 0; r < 4; r++) {
       const s = (v.me + r) % 4, wd = (s - v.dealer + 4) % 4, on = v.turn === s && !v.over;
       x.save(); x.translate(S / 2, S / 2); x.rotate(-r * Math.PI / 2); x.translate(-S / 2, -S / 2);
@@ -333,6 +342,38 @@ const Board = (() => {
     plaqueTex.needsUpdate = true;
   }
 
+  // ---------- effects ----------
+  // an automatic table: the four walls rise out of the felt, wait while the dice roll, then sink as the tiles are dealt
+  function riseWall() {
+    const g = new THREE.Group(); fxFrame(0).parent.add(g);
+    for (let r = 0; r < 4; r++) {
+      const f = new THREE.Group(); f.rotation.z = r * Math.PI / 2; g.add(f);
+      for (let j = 0; j < 18; j++) for (const upper of [true, false]) {
+        const m = tileMesh(M.ivory); m.rotation.x = Math.PI; m.scale.x = GAP;
+        m.position.set(-H + A * (j + .5), -H + B / 2, upper ? C * 1.5 : C * .5); f.add(m);
+      }
+    }
+    const low = -C * 2.4; g.position.z = low;
+    const ease = t => 1 - Math.pow(1 - t, 3);
+    fx(window.WALL_MS || 1700, t => {   // WALL_MS: tests can slow it down
+      const up = Math.min(1, t / .26), down = Math.max(0, (t - .62) / .38);   // up in about 0.45 s, hold, down over the last 0.65 s
+      g.position.z = low * (1 - ease(up)) + low * ease(down) * .999;
+      g.visible = g.position.z > low + .02;
+    }, { done: () => { if (g.parent) g.parent.remove(g); } });
+  }
+  // a gold glow under a freshly called set
+  function flash(r, x, y, w, h, dur) {
+    const mat = M.gold.clone(); mat.opacity = 0; mat.depthWrite = false;
+    const p = new THREE.Mesh(new THREE.PlaneGeometry(w, h), mat); p.position.set(x, y, .03); fxFrame(r).add(p);
+    fx(900, t => { mat.opacity = t < .3 ? t / .3 * .9 : .9 * (1 - (t - .3) / .7); p.scale.setScalar(1 + .12 * Math.sin(Math.PI * Math.min(1, t * 2))); }, { delay: dur * .6, done: () => p.parent && p.parent.remove(p) });
+  }
+  // a ring that spreads from the spot a claimed discard left
+  function ripple(pos) {
+    const mat = new THREE.MeshBasicMaterial({ color: 0xffe08a, transparent: true, opacity: .9, depthWrite: false });
+    const ring = new THREE.Mesh(new THREE.RingGeometry(.55, .75, 40), mat); ring.position.set(pos.x, pos.y, .05); fxFrame(pos.r).add(ring);
+    fx(650, t => { ring.scale.setScalar(1 + t * 2.6); mat.opacity = .9 * (1 - t); }, { done: () => ring.parent && ring.parent.remove(ring) });
+  }
+
   // ---------- build everything for one view of the game ----------
   function rebuild(v) {
     if (dyn) scene.remove(dyn);
@@ -340,7 +381,7 @@ const Board = (() => {
     const newHand = seen.hid !== v.hid;
     dyn = new THREE.Group(); scene.add(dyn);
     const frames = [0, 1, 2, 3].map(r => { const g = new THREE.Group(); g.rotation.z = r * Math.PI / 2; dyn.add(g); return g; });
-    curFrames = frames; flats = []; hlMeshes = [];
+    curFrames = frames; flats = []; hlMeshes = []; let lastPos = null;
 
     // the four walls: two tiles high, face down, drawn from the break point clockwise, replacements from the far end
     for (let p = 0; p < 144 && SHOW_WALL; p++) {
@@ -351,6 +392,10 @@ const Board = (() => {
       frames[rel].add(m);
     }
 
+    const fresh0 = newHand && v.discards.every(d => !d.length) && !v.over;   // a brand-new deal, not a rejoin mid-hand
+    if (fresh0) riseWall();
+    const D0 = fresh0 ? 700 : 0;   // the deal waits for the wall to come up
+
     // other players' hands: tiles standing, backs toward the centre; a gap before a fresh draw
     for (let r = 1; r < 4; r++) {
       const s = (v.me + r) % 4, n = v.counts[s], drew = n % 3 === 2 && v.turn === s && !v.over;
@@ -358,7 +403,7 @@ const Board = (() => {
         const m = tileMesh(M.ivory); m.rotation.x = Math.PI / 2; m.scale.x = GAP;
         m.position.set(-7 + A * (i + .5) + (drew && i === n - 1 ? .5 : 0), -(TH - 1.3 + sideOut(r)), B / 2);
         frames[r].add(m);
-        if (newHand) tween(m, V3(m.position.x, m.position.y + 2.5, m.position.z + 2), 320, { delay: i * 35 + r * 60 });   // dealt in
+        if (newHand) tween(m, V3(m.position.x * .3, -H + B / 2, C * 1.5), 340, { delay: D0 + i * 35 + r * 60, arc: 1 });   // dealt in from the wall
       }
     }
 
@@ -368,6 +413,7 @@ const Board = (() => {
       const s = (v.me + r) % 4, tiles = (v.melds[s] || []).flatMap(mm => mm.tiles), S = .86;
       const ms = v.melds[s] || [], fresh = !newHand && ms.length > seen.melds[s] ? ms.slice(seen.melds[s]).reduce((n, mm) => n + mm.tiles.length, 0) : 0;
       const step = Math.min(A * S + .03, Math.max(.4, (14.4 - v.counts[s] - .5) / Math.max(1, tiles.length)));
+      if (fresh) flash(r, 7 - step * (tiles.length - fresh / 2), -(13.0 + sideOut(r)), step * fresh + .3, B * S + .3, 420);
       tiles.forEach((t, off) => {
         const m = t.k == null ? tileMesh(M.ivory) : tileMesh(FACE[t.k]);
         if (t.k == null) m.rotation.x = Math.PI;
@@ -375,9 +421,16 @@ const Board = (() => {
         m.position.set(7 - step * (off + .5), -(13.0 + sideOut(r)), C * S / 2);
         frames[r].add(m);
         if (t.k != null) flats.push({ r, x: m.position.x, y: m.position.y, s: S, k: t.k });
-        if (off >= tiles.length - fresh) tween(m, V3(m.position.x, m.position.y + 2, m.position.z + 1.6), 300, { delay: (off - (tiles.length - fresh)) * 50, pop: .5 });   // a called set is laid down
+        if (off >= tiles.length - fresh) {
+          const claimed = seen.lastPos && ms.some(mm => mm.claimed === t.id && mm.from != null);
+          if (claimed) { const [fx2, fy2] = across(seen.lastPos.x, seen.lastPos.y, seen.lastPos.r, r); tween(m, V3(fx2, fy2, 1.2), 420, { arc: 2.2 }); }   // the called tile flies over from the discards
+          else tween(m, V3(m.position.x, m.position.y + 2, m.position.z + 1.6), 300, { delay: 200 + (off - (tiles.length - fresh)) * 50, pop: .5 });
+        }
       });
     }
+
+    const anyCall = !newHand && [0, 1, 2, 3].some(s => (v.melds[s] || []).length > seen.melds[s] && (v.melds[s] || []).slice(seen.melds[s]).some(mm => mm.claimed != null && mm.from != null));
+    if (anyCall && seen.lastPos) ripple(seen.lastPos);
 
     // flowers and seasons set aside, face up, in front of each player's wall
     for (let r = 0; r < 4; r++) {
@@ -387,7 +440,10 @@ const Board = (() => {
         const m = tileMesh(FACE[t.k]); m.scale.setScalar(1);
         m.position.set(-6.2 + 1.08 * i + .5, -(r === 0 ? H + 1.1 : H + 1.7 + sideOut(r)), C / 2); frames[r].add(m);
         flats.push({ r, x: m.position.x, y: m.position.y, s: 1, k: t.k });
-        if (!newHand && i >= seen.flowers[s]) tween(m, V3(m.position.x, m.position.y - 2, m.position.z + 2), 320, { pop: .5 });   // a flower is set aside
+        if (!newHand && i >= seen.flowers[s]) {   // a flower is set aside, and blooms
+          tween(m, V3(m.position.x, m.position.y - 2, m.position.z + 2), 320, { pop: .5 });
+          const px = m.position.x, py = m.position.y; setTimeout(() => emit('bloom', toScreen(r, -6.2 + 1.08 * i + .5, -(r === 0 ? H + 1.1 : H + 1.7 + sideOut(r)), C)), 260);
+        }
       });
     }
 
@@ -403,16 +459,17 @@ const Board = (() => {
         if (v.last && v.last.id === t.id) {
           const h = new THREE.Mesh(new THREE.PlaneGeometry(A * DS + .36, B * DS + .36), M.gold);
           h.position.set(m.position.x, m.position.y, .02); frames[r].add(h);
+          lastPos = { r, x: m.position.x, y: m.position.y };
           if (seen.last !== t.id) {   // the newest discard glides out from the player's hand and drops onto its spot
             const y0 = r === 0 ? -(TH + .5) : -(TH - 1.3 + sideOut(r));
-            tween(m, V3(m.position.x * .3, y0, m.position.z + 1.2), 300, { arc: 1.4 });
-            h.visible = false; setTimeout(() => { h.visible = true; render(); }, 300);
+            tween(m, V3(m.position.x * .3, y0, m.position.z + 1.2), 380, { arc: 1.6, bounce: true });
+            h.visible = false; setTimeout(() => { h.visible = true; render(); }, 380);
           }
         }
       });
     }
 
-    seen.hid = v.hid; seen.last = v.last && v.last.id;
+    seen.hid = v.hid; seen.last = v.last && v.last.id; seen.lastPos = lastPos || seen.lastPos;
     for (let s = 0; s < 4; s++) { seen.melds[s] = (v.melds[s] || []).length; seen.flowers[s] = (v.flowers[s] || []).length; }
     applyHL();
     drawPlaque(v);
@@ -467,12 +524,28 @@ const Board = (() => {
 
   // ---------- motion: tiles glide to where they land ----------
   const tweens = []; let animRaf = 0;
+  // effects that outlive a rebuild (wall rising, ripples, flashes): each runs fn(t) for t from 0 to 1
+  const fxs = []; let fxRoot = null, fxFrames = null;
+  function fxFrame(r) {
+    if (!fxRoot) { fxRoot = new THREE.Group(); scene.add(fxRoot); fxFrames = [0, 1, 2, 3].map(q => { const g = new THREE.Group(); g.rotation.z = q * Math.PI / 2; fxRoot.add(g); return g; }); }
+    return fxFrames[r];
+  }
+  function fx(dur, fn, { delay = 0, done } = {}) { fxs.push({ t0: performance.now() + delay, dur, fn, done }); if (!animRaf) animRaf = requestAnimationFrame(step); }
+  // a point in frame a, as seen from frame b (each frame is the table turned a quarter for each seat)
+  function across(x, y, a, b2) { const t = (a - b2) * Math.PI / 2, c = Math.cos(t), s = Math.sin(t); return [x * c - y * s, x * s + y * c]; }
+  // where a point of a frame lands on screen, for effects drawn over the table
+  function toScreen(r, x, y, z) {
+    const v = V3(...across(x, y, r, 0), z); v.project(camera);
+    const rc = cv.getBoundingClientRect();
+    return { x: rc.left + (v.x + 1) / 2 * rc.width, y: rc.top + (1 - v.y) / 2 * rc.height };
+  }
+  const emit = (type, d) => { try { api.onFx && api.onFx(type, d); } catch (e) { } };
   const seen = { hid: null, last: null, melds: [0, 0, 0, 0], flowers: [0, 0, 0, 0] };
   // move a mesh from `from` to where it was placed; arc lifts it on the way; pop grows it from small
-  function tween(mesh, from, dur, { delay = 0, arc = 0, pop = 0 } = {}) {
+  function tween(mesh, from, dur, { delay = 0, arc = 0, pop = 0, bounce = false } = {}) {
     const to = mesh.position.clone(), s1 = mesh.scale.clone();
     mesh.position.copy(from); if (pop) mesh.scale.copy(s1).multiplyScalar(pop);
-    tweens.push({ mesh, from: from.clone(), to, s1, pop, arc, dur, t0: performance.now() + delay });
+    tweens.push({ mesh, from: from.clone(), to, s1, pop, arc, dur, bounce, t0: performance.now() + delay });
     if (!animRaf) animRaf = requestAnimationFrame(step);
   }
   function step(now) {
@@ -481,10 +554,17 @@ const Board = (() => {
       const w = tweens[i]; let t = (now - w.t0) / w.dur;
       if (t < 0) { live = true; continue; }
       if (t >= 1) t = 1; else live = true;
-      const e = 1 - Math.pow(1 - t, 3);
+      const e = w.bounce ? 1 + 2.2 * Math.pow(t - 1, 3) + 1.2 * Math.pow(t - 1, 2) : 1 - Math.pow(1 - t, 3);   // bounce: overshoots a touch, then settles
       w.mesh.position.lerpVectors(w.from, w.to, e); w.mesh.position.z += w.arc * Math.sin(Math.PI * t);
       if (w.pop) w.mesh.scale.copy(w.s1).multiplyScalar(w.pop + (1 - w.pop) * e);
       if (t >= 1) tweens.splice(i, 1);
+    }
+    for (let i = fxs.length - 1; i >= 0; i--) {
+      const f = fxs[i]; let t = (now - f.t0) / f.dur;
+      if (t < 0) { live = true; continue; }
+      if (t >= 1) t = 1; else live = true;
+      f.fn(t);
+      if (t >= 1) { fxs.splice(i, 1); if (f.done) f.done(); }
     }
     if (!failed && ready) renderer.render(scene, camera);
     animRaf = live ? requestAnimationFrame(step) : 0;
@@ -496,6 +576,6 @@ const Board = (() => {
     raf = requestAnimationFrame(() => { raf = 0; renderer.render(scene, camera); });
   }
 
-  const api = { init, update, setTilt(d) { tiltWide = d; if (fit()) { layoutPlates(); render(); } }, setTheme, refreshFaces, setHighlight, fit: () => { if (fit()) { layoutPlates(); render(); } }, get failed() { return failed; } };
+  const api = { onFx: null, toScreen: (r, x, y, z) => toScreen(r, x, y, z), init, update, setTilt(d) { tiltWide = d; if (fit()) { layoutPlates(); render(); } }, setTheme, refreshFaces, setHighlight, fit: () => { if (fit()) { layoutPlates(); render(); } }, get failed() { return failed; } };
   return api;
 })();
