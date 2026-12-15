@@ -175,6 +175,9 @@ const Board = (() => {
       plateBox.appendChild(p); plates.push(p);
     }
     new ResizeObserver(() => { if (fit()) { layoutPlates(); render(); } }).observe(wrap);
+    if (window.visualViewport) {   // pinch-zoom: redraw at the new sharpness once the fingers stop
+      let zt = 0; window.visualViewport.addEventListener('resize', () => { clearTimeout(zt); zt = setTimeout(() => { if (fit()) { layoutPlates(); render(); } }, 150); });
+    }
     cv.addEventListener('webglcontextlost', e => e.preventDefault());
     cv.addEventListener('webglcontextrestored', () => render());
 
@@ -227,7 +230,11 @@ const Board = (() => {
     if (!w || !h) return false;
     W = w; HT = h;
     const [rt, rb] = reserves(), eh = Math.max(80, h - rt - rb);
-    renderer.setPixelRatio(Math.max(2, Math.min(window.devicePixelRatio || 1, 3)));   // full iPhone resolution: drawing at less and stretching it blurs every tile
+    // full screen resolution, and more while the page is pinch-zoomed so zoomed-in table tiles stay sharp
+    // (capped so the drawing never passes about 7 million pixels, which phones handle comfortably)
+    const zoom = window.visualViewport ? Math.max(1, Math.min(3, window.visualViewport.scale || 1)) : 1;
+    const base = Math.max(2, Math.min(window.devicePixelRatio || 1, 3));
+    renderer.setPixelRatio(Math.min(base * zoom, Math.max(base, Math.sqrt(7e6 / (w * h)))));
     renderer.setSize(w, h, false);
     camera.clearViewOffset();
     const hand = document.getElementById('hand'), wide = !!hand && getComputedStyle(hand).position === 'absolute';
