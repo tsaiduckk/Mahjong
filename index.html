@@ -144,8 +144,9 @@ body.ingame{background:radial-gradient(120% 90% at 50% 38%,var(--bg1) 0%,var(--b
 .side .status{margin:0;text-align:center;font-size:15px;text-shadow:0 1px 3px rgba(0,0,0,.6)}
 .side .gactions{margin:0}
 .side .sortrow{justify-content:center;gap:14px}
-.hand{display:flex;flex-wrap:wrap;gap:8px 3px;justify-content:center;padding:8px 6px 12px;background:linear-gradient(rgba(6,14,34,.1),rgba(6,14,34,.78))}
-.hand .mt{width:calc((100% - 6px - 18px)/7);max-width:52px}
+.hand{display:flex;flex-wrap:nowrap;gap:2px;justify-content:center;padding:8px 6px 12px;background:linear-gradient(rgba(6,14,34,.1),rgba(6,14,34,.78))}
+.hand .mt{flex:none;width:calc((100% - 12px - 13*2px - 8px)/14);max-width:52px}
+.hand .mt.drawn{margin-left:8px}
 .hand button.mt{border-radius:5px;box-shadow:inset 0 0 0 1px rgba(255,255,255,.55),inset 0 -2px 2px rgba(120,92,38,.22),0 0 0 1px rgba(40,30,10,.55),0 2px 0 1px var(--edge),0 5px 7px rgba(0,0,0,.4)}
 .hand .mt.sel{transform:translateY(-12px)}
 .hand .mt.drawn{outline:3px solid #f0c75e;outline-offset:1px}
@@ -239,12 +240,12 @@ body.ingame{background:radial-gradient(120% 90% at 50% 38%,var(--bg1) 0%,var(--b
 </main>
 
 <script src="https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js"></script>
-<script src="three.min.js?v=41"></script>
-<script src="scoring.js?v=41"></script>
-<script src="engine.js?v=41"></script>
-<script src="glyphs.js?v=41"></script>
-<script src="tiles.js?v=41"></script>
-<script src="board.js?v=41"></script>
+<script src="three.min.js?v=42"></script>
+<script src="scoring.js?v=42"></script>
+<script src="engine.js?v=42"></script>
+<script src="glyphs.js?v=42"></script>
+<script src="tiles.js?v=42"></script>
+<script src="board.js?v=42"></script>
 <script>
 const $=s=>document.querySelector(s);
 const WINDS=[['東','East'],['南','South'],['西','West'],['北','North']];
