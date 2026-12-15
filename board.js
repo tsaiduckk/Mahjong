@@ -77,7 +77,7 @@ const Board = (() => {
     return new Promise(res0 => {
       let done = false;
       const res = c => { if (done) return; done = true; if (!quiet) { loaded++; note('Loading the table… ' + loaded + '/42'); } res0(c); };
-      const W2 = 264, H2 = 360, c = document.createElement('canvas'); c.width = W2; c.height = H2;
+      const W2 = 396, H2 = 540, c = document.createElement('canvas'); c.width = W2; c.height = H2;
       setTimeout(() => res(c), 5000);
       const x = c.getContext('2d');
       const g = x.createLinearGradient(0, 0, W2, H2); g.addColorStop(0, '#fcf7e8'); g.addColorStop(.52, '#f2e9cd'); g.addColorStop(1, '#e4d8b4');
@@ -105,7 +105,8 @@ const Board = (() => {
     M.hlRing = new THREE.MeshBasicMaterial({ color: 0x5ae6ff, transparent: true, opacity: .98, depthWrite: false });
     M.hlTop = new THREE.MeshBasicMaterial({ color: 0x3fd8ff, transparent: true, opacity: .3, depthWrite: false });
     const faces = await Promise.all(Array.from({ length: 42 }, (_, k) => loadFace(k)));
-    faces.forEach((c, k) => { FACE[k] = new THREE.MeshLambertMaterial({ map: canvasTex(c), vertexColors: true }); });
+    // faces are not shaded by the lights, so the ink keeps full contrast like printed tiles (the sides and backs still are)
+    faces.forEach((c, k) => { FACE[k] = new THREE.MeshBasicMaterial({ map: canvasTex(c), vertexColors: true }); });
   }
 
   // One shared tile shape: an ivory slab (face up, +z) on a coloured base, corners softly rounded.
@@ -222,7 +223,7 @@ const Board = (() => {
     if (!w || !h) return false;
     W = w; HT = h;
     const [rt, rb] = reserves(), eh = Math.max(80, h - rt - rb);
-    renderer.setPixelRatio(Math.max(2, Math.min(window.devicePixelRatio || 1, 2.5)));
+    renderer.setPixelRatio(Math.max(2, Math.min(window.devicePixelRatio || 1, 3)));   // full iPhone resolution: drawing at less and stretching it blurs every tile
     renderer.setSize(w, h, false);
     camera.clearViewOffset();
     const hand = document.getElementById('hand'), wide = !!hand && getComputedStyle(hand).position === 'absolute';
