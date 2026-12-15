@@ -173,7 +173,7 @@ const Board = (() => {
 
     for (let r = 0; r < 4; r++) {
       const p = document.createElement('div'); p.className = 'plate';
-      p.innerHTML = '<span class="pw"></span><span class="pn"><b></b><i></i></span>';
+      p.innerHTML = '<span class="pa"></span><span class="pw"></span><span class="pn"><b></b><i></i></span>';
       plateBox.appendChild(p); plates.push(p);
     }
     new ResizeObserver(() => { if (fit()) { layoutPlates(); render(); } }).observe(wrap);
@@ -336,6 +336,8 @@ const Board = (() => {
   // ---------- build everything for one view of the game ----------
   function rebuild(v) {
     if (dyn) scene.remove(dyn);
+    tweens.length = 0;
+    const newHand = seen.hid !== v.hid;
     dyn = new THREE.Group(); scene.add(dyn);
     const frames = [0, 1, 2, 3].map(r => { const g = new THREE.Group(); g.rotation.z = r * Math.PI / 2; dyn.add(g); return g; });
     curFrames = frames; flats = []; hlMeshes = [];
@@ -356,6 +358,7 @@ const Board = (() => {
         const m = tileMesh(M.ivory); m.rotation.x = Math.PI / 2; m.scale.x = GAP;
         m.position.set(-7 + A * (i + .5) + (drew && i === n - 1 ? .5 : 0), -(TH - 1.3 + sideOut(r)), B / 2);
         frames[r].add(m);
+        if (newHand) tween(m, V3(m.position.x, m.position.y + 2.5, m.position.z + 2), 320, { delay: i * 35 + r * 60 });   // dealt in
       }
     }
 
@@ -363,6 +366,7 @@ const Board = (() => {
     // the lane lies beyond the flowers so the two never touch, and the spacing tightens if the hand is crowded
     for (let r = 1; r < 4; r++) {
       const s = (v.me + r) % 4, tiles = (v.melds[s] || []).flatMap(mm => mm.tiles), S = .86;
+      const ms = v.melds[s] || [], fresh = !newHand && ms.length > seen.melds[s] ? ms.slice(seen.melds[s]).reduce((n, mm) => n + mm.tiles.length, 0) : 0;
       const step = Math.min(A * S + .03, Math.max(.4, (14.4 - v.counts[s] - .5) / Math.max(1, tiles.length)));
       tiles.forEach((t, off) => {
         const m = t.k == null ? tileMesh(M.ivory) : tileMesh(FACE[t.k]);
@@ -371,6 +375,7 @@ const Board = (() => {
         m.position.set(7 - step * (off + .5), -(13.0 + sideOut(r)), C * S / 2);
         frames[r].add(m);
         if (t.k != null) flats.push({ r, x: m.position.x, y: m.position.y, s: S, k: t.k });
+        if (off >= tiles.length - fresh) tween(m, V3(m.position.x, m.position.y + 2, m.position.z + 1.6), 300, { delay: (off - (tiles.length - fresh)) * 50, pop: .5 });   // a called set is laid down
       });
     }
 
@@ -382,6 +387,7 @@ const Board = (() => {
         const m = tileMesh(FACE[t.k]); m.scale.setScalar(1);
         m.position.set(-6.2 + 1.08 * i + .5, -(r === 0 ? H + 1.1 : H + 1.7 + sideOut(r)), C / 2); frames[r].add(m);
         flats.push({ r, x: m.position.x, y: m.position.y, s: 1, k: t.k });
+        if (!newHand && i >= seen.flowers[s]) tween(m, V3(m.position.x, m.position.y - 2, m.position.z + 2), 320, { pop: .5 });   // a flower is set aside
       });
     }
 
@@ -397,10 +403,17 @@ const Board = (() => {
         if (v.last && v.last.id === t.id) {
           const h = new THREE.Mesh(new THREE.PlaneGeometry(A * DS + .36, B * DS + .36), M.gold);
           h.position.set(m.position.x, m.position.y, .02); frames[r].add(h);
+          if (seen.last !== t.id) {   // the newest discard glides out from the player's hand and drops onto its spot
+            const y0 = r === 0 ? -(TH + .5) : -(TH - 1.3 + sideOut(r));
+            tween(m, V3(m.position.x * .3, y0, m.position.z + 1.2), 300, { arc: 1.4 });
+            h.visible = false; setTimeout(() => { h.visible = true; render(); }, 300);
+          }
         }
       });
     }
 
+    seen.hid = v.hid; seen.last = v.last && v.last.id;
+    for (let s = 0; s < 4; s++) { seen.melds[s] = (v.melds[s] || []).length; seen.flowers[s] = (v.flowers[s] || []).length; }
     applyHL();
     drawPlaque(v);
   }
@@ -431,6 +444,8 @@ const Board = (() => {
       p.classList.toggle('turn', v.turn === s && !v.over);
       p.classList.toggle('dealer', s === v.dealer);
       p.querySelector('.pw').textContent = WIND_CH[wd];
+      p.querySelector('.pa').textContent = (v.avatars && v.avatars[s]) || '';
+      p.classList.toggle('away', !!(v.away && v.away[s]));
       p.querySelector('b').textContent = v.players[s] + (r === 0 ? ' (you)' : '');
       p.querySelector('i').textContent = (v.chips ? v.chips[s] : 500) + ' chips';
     });
@@ -450,8 +465,34 @@ const Board = (() => {
     try { rebuild(v); render(); } catch (e) { fail('Table error: ' + (e && e.message || e)); }
   }
 
+  // ---------- motion: tiles glide to where they land ----------
+  const tweens = []; let animRaf = 0;
+  const seen = { hid: null, last: null, melds: [0, 0, 0, 0], flowers: [0, 0, 0, 0] };
+  // move a mesh from `from` to where it was placed; arc lifts it on the way; pop grows it from small
+  function tween(mesh, from, dur, { delay = 0, arc = 0, pop = 0 } = {}) {
+    const to = mesh.position.clone(), s1 = mesh.scale.clone();
+    mesh.position.copy(from); if (pop) mesh.scale.copy(s1).multiplyScalar(pop);
+    tweens.push({ mesh, from: from.clone(), to, s1, pop, arc, dur, t0: performance.now() + delay });
+    if (!animRaf) animRaf = requestAnimationFrame(step);
+  }
+  function step(now) {
+    let live = false;
+    for (let i = tweens.length - 1; i >= 0; i--) {
+      const w = tweens[i]; let t = (now - w.t0) / w.dur;
+      if (t < 0) { live = true; continue; }
+      if (t >= 1) t = 1; else live = true;
+      const e = 1 - Math.pow(1 - t, 3);
+      w.mesh.position.lerpVectors(w.from, w.to, e); w.mesh.position.z += w.arc * Math.sin(Math.PI * t);
+      if (w.pop) w.mesh.scale.copy(w.s1).multiplyScalar(w.pop + (1 - w.pop) * e);
+      if (t >= 1) tweens.splice(i, 1);
+    }
+    if (!failed && ready) renderer.render(scene, camera);
+    animRaf = live ? requestAnimationFrame(step) : 0;
+  }
+  const V3 = (x, y, z) => new THREE.Vector3(x, y, z);
+
   function render() {
-    if (failed || !ready || raf) return;
+    if (failed || !ready || raf || animRaf) return;
     raf = requestAnimationFrame(() => { raf = 0; renderer.render(scene, camera); });
   }
 

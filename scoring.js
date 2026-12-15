@@ -83,13 +83,14 @@ const Score = (() => {
     capOn: true, cap: 10, limitHands: true, minOn: true, min: 3, flowers: true,
     start: [500, 500, 500, 500], kongPay: false, dealerRotatesOnDraw: true,
     discardPay: 'discarder', discMult: 2, selfMult: 1, selfCap: 'hard',
-    custom: {},
+    custom: {}, callTimer: 10,
   };
   function normRules(r) {
     const o = Object.assign({}, DEFAULTS, r || {});
     o.start = (o.start || DEFAULTS.start).slice(0, 4).map(n => Number.isFinite(+n) ? +n : 500); while (o.start.length < 4) o.start.push(500);
     o.customTable = (o.customTable && o.customTable.length === 14 ? o.customTable : TABLES.half).map(n => Math.max(0, +n || 0));
     o.cap = Math.max(1, Math.min(50, +o.cap || 10)); o.min = Math.max(0, Math.min(50, +o.min || 0));
+    o.callTimer = Math.max(0, Math.min(60, +o.callTimer || 0));   // seconds to answer a call; 0 = no limit
     if (!STYLES[o.style]) o.style = 'new6';
     if (!TABLES[o.table] && o.table !== 'custom') o.table = 'full';
     o.custom = o.custom || {};
