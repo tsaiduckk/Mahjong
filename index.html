@@ -160,6 +160,24 @@ body.ingame{background:radial-gradient(120% 90% at 50% 38%,var(--bg1) 0%,var(--b
 }
 .landOnly{display:none}
 @media (min-aspect-ratio:1/1){.seg.landOnly{display:flex}h3.landOnly{display:block}}
+
+/* hand result: the summary sits alone in the middle, buttons in one row underneath it */
+#game.over .hand,#game.over .mymelds,#game.over .acts,#game.over #plates{display:none}
+#game.over .reveal{background:rgba(8,16,38,.97);max-height:calc(100% - 44px - 74px);z-index:7}
+#game.over .side{left:50%;right:auto;transform:translateX(-50%);bottom:12px;width:auto;background:none;padding:0;z-index:7}
+#game.over .side .status{display:none}
+#game.over #overBox{display:flex;gap:10px;flex-wrap:nowrap}
+#game.over #overBox[hidden]{display:none}
+#game.over #overBox button{white-space:nowrap;padding:11px 18px}
+@media (min-aspect-ratio:1/1){
+  #game.over .reveal{top:10px;width:min(760px,calc(100% - 24px));max-height:calc(100% - 10px - 64px);gap:5px;padding:8px 12px}
+  #game.over .reveal .rw{font-size:15px}
+  #game.over .reveal .rs{font-size:12px;gap:1px}
+  #game.over .reveal .rr b{font-size:12px;min-width:64px}
+  #game.over .reveal .rt .mt{width:18px}
+  #game.over .side{bottom:8px}
+  #game.over #overBox button{padding:8px 16px;font-size:15px}
+}
 .reveal.draw{top:42%;transform:translate(-50%,-50%);text-align:center}
 @media (min-aspect-ratio:1/1){
   /* landscape, Mahjong Soul style: the table fills the screen and your hand floats over its lower edge */
@@ -227,7 +245,7 @@ body.ingame{background:radial-gradient(120% 90% at 50% 38%,var(--bg1) 0%,var(--b
   <div class="board" id="board" aria-label="Table">
     <canvas id="cv"></canvas><div id="plates"></div>
     <div class="gbar"><span id="gInfo"></span><span class="gtools"><button id="gMenu" class="link">Settings</button><button id="gLeave" class="link">Leave</button></span></div>
-    <div class="menu" id="menu" hidden><h3>Table</h3><div class="sw" id="swTable"></div><h3>Tile backs</h3><div class="sw" id="swBack"></div><h3>Tile faces</h3><div class="seg" id="faceSeg"></div><h3>Hand</h3><div class="sortrow"><label class="switch"><input type="checkbox" id="sortOn"><span class="track"></span>Sort my tiles</label></div><div class="sortrow"><label class="switch"><input type="checkbox" id="idxOn"><span class="track"></span>Corner numbers on tiles</label></div><h3 class="landOnly">Table angle (landscape)</h3><div class="seg landOnly" id="tiltSeg"></div><h3>Rules</h3><button id="gRules" class="alt" style="width:100%;padding:10px">Table rules</button><h3>Sound</h3><div class="sortrow"><label class="switch"><input type="checkbox" id="sfxOn"><span class="track"></span>Sound effects</label></div><small style="opacity:.55">App version 51</small><small id="sortHint" hidden>Sorting is off: drag tiles to rearrange them.</small></div>
+    <div class="menu" id="menu" hidden><h3>Table</h3><div class="sw" id="swTable"></div><h3>Tile backs</h3><div class="sw" id="swBack"></div><h3>Tile faces</h3><div class="seg" id="faceSeg"></div><h3>Hand</h3><div class="sortrow"><label class="switch"><input type="checkbox" id="sortOn"><span class="track"></span>Sort my tiles</label></div><div class="sortrow"><label class="switch"><input type="checkbox" id="idxOn"><span class="track"></span>Corner numbers on tiles</label></div><h3 class="landOnly">Table angle (landscape)</h3><div class="seg landOnly" id="tiltSeg"></div><h3>Rules</h3><button id="gRules" class="alt" style="width:100%;padding:10px">Table rules</button><h3>Sound</h3><div class="sortrow"><label class="switch"><input type="checkbox" id="sfxOn"><span class="track"></span>Sound effects</label></div><small style="opacity:.55">App version 52</small><small id="sortHint" hidden>Sorting is off: drag tiles to rearrange them.</small></div>
     <div id="reveal" class="reveal" hidden></div><div id="myMelds" class="mymelds"></div><div id="acts" class="acts" hidden></div><div id="call" class="call" hidden></div>
     <div class="side">
       <p class="status" id="gStatus" role="status"></p>
@@ -242,13 +260,13 @@ body.ingame{background:radial-gradient(120% 90% at 50% 38%,var(--bg1) 0%,var(--b
 </main>
 
 <script src="https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js"></script>
-<script src="three.min.js?v=51"></script>
-<script src="scoring.js?v=51"></script>
-<script src="engine.js?v=51"></script>
-<script src="glyphs.js?v=51"></script>
-<script src="tiles.js?v=51"></script>
-<script src="tiles_bold.js?v=51"></script>
-<script src="board.js?v=51"></script>
+<script src="three.min.js?v=52"></script>
+<script src="scoring.js?v=52"></script>
+<script src="engine.js?v=52"></script>
+<script src="glyphs.js?v=52"></script>
+<script src="tiles.js?v=52"></script>
+<script src="tiles_bold.js?v=52"></script>
+<script src="board.js?v=52"></script>
 <script>
 const $=s=>document.querySelector(s);
 const WINDS=[['東','East'],['南','South'],['西','West'],['北','North']];
@@ -588,6 +606,7 @@ function renderGame(){
     :lastTxt+`Waiting for ${v.players[v.turn]} to discard.`;
   renderActs(v);renderMyMelds(v);renderReveal(v);showCall(v);syncHL();
   $('#overBox').hidden=!(v.over&&isHost);
+  $('#game').classList.toggle('over',!!v.over);   // the result screen takes over: hand and buttons tidy away
   $('.side').hidden=!v.over;   // the hint box only shows when a hand has ended
 }
 // ---- sound effects: everything is synthesised here, so there are no audio files to download ----
