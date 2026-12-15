@@ -262,6 +262,9 @@ body.ingame{background:radial-gradient(120% 90% at 50% 38%,var(--bg1) 0%,var(--b
 #last10{position:fixed;z-index:43;left:50%;top:22%;transform:translateX(-50%);pointer-events:none;padding:6px 16px;border-radius:16px;background:rgba(40,18,4,.85);border:1px solid #ffb23e;color:#ffd08a;font:800 15px system-ui,sans-serif;animation:l10 2.4s ease-out forwards}
 @keyframes l10{0%{opacity:0;transform:translate(-50%,8px) scale(.8)}12%{opacity:1;transform:translate(-50%,0) scale(1.05)}20%{transform:translate(-50%,0)}80%{opacity:1}100%{opacity:0}}
 #cele .big{font:800 clamp(18px,4.6vmin,28px) system-ui,sans-serif;color:#fff1c2;letter-spacing:.06em;animation:fadeUp .4s .55s both;text-shadow:0 0 12px rgba(255,170,40,.9)}
+/* picked tile: copies out and left */
+.seentag{position:absolute;z-index:7;left:50%;bottom:calc(var(--hh,90px) + 14px);transform:translateX(-50%);display:flex;align-items:center;gap:7px;padding:3px 10px 3px 4px;border-radius:12px;background:rgba(8,14,32,.88);border:1px solid rgba(69,224,255,.6);color:#bfefff;font:700 13px system-ui,sans-serif;pointer-events:none;white-space:nowrap}
+.seentag .mt{width:20px}
 /* turn timer */
 .turnt{position:absolute;z-index:7;left:50%;bottom:calc(var(--hh,90px) + 14px);transform:translateX(-50%);display:flex;align-items:center;gap:8px;padding:4px 10px 4px 8px;border-radius:14px;background:rgba(8,14,32,.82);border:1px solid rgba(255,216,120,.5);pointer-events:none}
 .turnt b{font:800 15px/1 system-ui,sans-serif;color:#ffd878;min-width:18px;text-align:center;font-variant-numeric:tabular-nums}
@@ -269,8 +272,9 @@ body.ingame{background:radial-gradient(120% 90% at 50% 38%,var(--bg1) 0%,var(--b
 .turnt i{display:block;height:100%;background:#ffd878;border-radius:3px;transition:width .2s linear}
 .turnt.hurry{border-color:#ff7a4a;animation:pulse2 .5s ease-in-out infinite alternate}.turnt.hurry b{color:#ff9a6a}.turnt.hurry i{background:#ff7a4a}
 @keyframes pulse2{to{box-shadow:0 0 12px rgba(255,122,74,.8)}}
-.plate .tt{margin-left:4px;padding:0 6px;border-radius:8px;background:rgba(255,216,120,.2);color:#ffd878;font:800 12px/18px system-ui,sans-serif;font-variant-numeric:tabular-nums}
-.plate .tt.hurry{background:rgba(255,122,74,.3);color:#ff9a6a}
+.plate .tt{position:absolute;right:-7px;top:-9px;min-width:14px;text-align:center;padding:0 5px;border-radius:9px;background:#2a2410;border:1px solid rgba(255,216,120,.7);color:#ffd878;font:800 12px/18px system-ui,sans-serif;font-variant-numeric:tabular-nums}
+.plate{position:absolute}.plate .tbar{position:absolute;left:6px;right:6px;bottom:-1px;height:3px;border-radius:2px;background:rgba(255,255,255,.15);overflow:hidden}.plate .tbar i{display:block;height:100%;background:#ffd878}.plate .tbar.hurry i{background:#ff7a4a}
+.plate .tt.hurry{background:#3a1a10;border-color:#ff7a4a;color:#ff9a6a}
 /* quick reactions */
 #reactTray{position:fixed;z-index:40;display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end;max-width:min(320px,92vw);padding:8px;background:rgba(12,20,44,.95);border:1px solid rgba(160,180,230,.3);border-radius:14px;box-shadow:0 8px 24px rgba(0,0,0,.5)}
 #reactTray button{background:rgba(255,255,255,.08);border:0;border-radius:10px;padding:7px 10px;color:#fff;font:600 14px system-ui,sans-serif;min-width:42px}
@@ -357,8 +361,8 @@ body.ingame{background:radial-gradient(120% 90% at 50% 38%,var(--bg1) 0%,var(--b
   <div class="board" id="board" aria-label="Table">
     <canvas id="cv"></canvas><div id="plates"></div>
     <div class="gbar"><span id="gInfo"></span><span class="gtools"><button id="gReact" class="link" aria-label="Quick reaction">😀</button><button id="gMute" class="link mute" aria-label="Mute sounds"></button><button id="gMenu" class="link">Settings</button><button id="gLeave" class="link">Leave</button></span></div>
-    <div class="menu" id="menu" hidden><h3>Table</h3><div class="sw" id="swTable"></div><h3>Tile backs</h3><div class="sw" id="swBack"></div><h3>Tile faces</h3><div class="seg" id="faceSeg"></div><h3>Hand</h3><div class="sortrow"><label class="switch"><input type="checkbox" id="sortOn"><span class="track"></span>Sort my tiles</label></div><div class="sortrow"><label class="switch"><input type="checkbox" id="idxOn"><span class="track"></span>Corner numbers on tiles</label></div><div class="sortrow"><label class="switch"><input type="checkbox" id="readyOn"><span class="track"></span>Show tiles I am waiting on</label></div><div class="sortrow"><label class="switch"><input type="checkbox" id="dragOn"><span class="track"></span>Drag tiles to rearrange my hand</label></div><h3 class="landOnly">Table angle (landscape)</h3><div class="seg landOnly" id="tiltSeg"></div><h3 class="hostOnly">Rules</h3><button id="gRules" class="alt hostOnly" style="width:100%;padding:10px">Table rules</button><h3>Sound</h3><div class="sortrow"><label class="switch"><input type="checkbox" id="sfxOn"><span class="track"></span>Sound effects</label></div><div class="sortrow"><label class="switch"><input type="checkbox" id="hapOn"><span class="track"></span>Vibration</label></div><div class="sortrow"><label class="switch"><input type="checkbox" id="musOn"><span class="track"></span>Background music</label></div><div class="musrow" id="musRow"><span>🔈</span><input type="range" id="musVol" min="0" max="1" step="0.05"><span>🔊</span></div><div class="musnow" id="musNow"></div><small style="opacity:.55">App version 67</small><small id="sortHint" hidden>Sorting is off: new tiles go on the end.</small></div>
-    <div id="reveal" class="reveal" hidden></div><div id="myMelds" class="mymelds"></div><div id="ready" class="ready" hidden></div><div id="acts" class="acts" hidden></div><div id="turnT" class="turnt" hidden><b></b><span><i></i></span></div><div id="call" class="call" hidden></div>
+    <div class="menu" id="menu" hidden><h3>Table</h3><div class="sw" id="swTable"></div><h3>Tile backs</h3><div class="sw" id="swBack"></div><h3>Tile faces</h3><div class="seg" id="faceSeg"></div><h3>Hand</h3><div class="sortrow"><label class="switch"><input type="checkbox" id="sortOn"><span class="track"></span>Sort my tiles</label></div><div class="sortrow"><label class="switch"><input type="checkbox" id="idxOn"><span class="track"></span>Corner numbers on tiles</label></div><div class="sortrow"><label class="switch"><input type="checkbox" id="readyOn"><span class="track"></span>Show tiles I am waiting on</label></div><div class="sortrow"><label class="switch"><input type="checkbox" id="dragOn"><span class="track"></span>Drag tiles to rearrange my hand</label></div><h3 class="landOnly">Table angle (landscape)</h3><div class="seg landOnly" id="tiltSeg"></div><h3 class="hostOnly">Rules</h3><button id="gRules" class="alt hostOnly" style="width:100%;padding:10px">Table rules</button><h3>Sound</h3><div class="sortrow"><label class="switch"><input type="checkbox" id="sfxOn"><span class="track"></span>Sound effects</label></div><div class="sortrow"><label class="switch"><input type="checkbox" id="hapOn"><span class="track"></span>Vibration</label></div><div class="sortrow"><label class="switch"><input type="checkbox" id="musOn"><span class="track"></span>Background music</label></div><div class="musrow" id="musRow"><span>🔈</span><input type="range" id="musVol" min="0" max="1" step="0.05"><span>🔊</span></div><div class="musnow" id="musNow"></div><small style="opacity:.55">App version 68</small><small id="sortHint" hidden>Sorting is off: new tiles go on the end.</small></div>
+    <div id="reveal" class="reveal" hidden></div><div id="myMelds" class="mymelds"></div><div id="ready" class="ready" hidden></div><div id="acts" class="acts" hidden></div><div id="seenTag" class="seentag" hidden></div><div id="call" class="call" hidden></div>
     <div class="side">
       <p class="status" id="gStatus" role="status"></p>
       <div class="gactions">
@@ -372,13 +376,13 @@ body.ingame{background:radial-gradient(120% 90% at 50% 38%,var(--bg1) 0%,var(--b
 </main>
 
 <script src="https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js"></script>
-<script src="three.min.js?v=67"></script>
-<script src="scoring.js?v=67"></script>
-<script src="engine.js?v=67"></script>
-<script src="glyphs.js?v=67"></script>
-<script src="tiles.js?v=67"></script>
-<script src="tiles_bold.js?v=67"></script>
-<script src="board.js?v=67"></script>
+<script src="three.min.js?v=68"></script>
+<script src="scoring.js?v=68"></script>
+<script src="engine.js?v=68"></script>
+<script src="glyphs.js?v=68"></script>
+<script src="tiles.js?v=68"></script>
+<script src="tiles_bold.js?v=68"></script>
+<script src="board.js?v=68"></script>
 <script>
 const $=s=>document.querySelector(s);
 const WINDS=[['東','East'],['南','South'],['西','West'],['北','North']];
@@ -668,14 +672,14 @@ let earlyPick=null;
 function markSelected(){document.querySelectorAll('#hand button.mt').forEach(b=>b.classList.toggle('sel',+b.dataset.id===selected));syncHL();seenTag();if(gv)renderReady(gv)}
 // over the picked tile: how many copies are already out on the table, and how many could still come
 function seenTag(){
-  document.querySelectorAll('#hand .seen').forEach(x=>x.remove());
-  const f=focusId();if(!gv||f==null||gv.over)return;
+  const box=$('#seenTag');box.hidden=true;
+  const f=focusId();if(!gv||f==null||gv.over||!$('#acts').hidden)return;
   const t=[...gv.hand,gv.drawn].find(x=>x&&x.id===f);if(!t||t.k>=34)return;
   let out=0,mine=0;gv.discards.forEach(d=>d.forEach(x=>{if(x.k===t.k)out++}));
   gv.melds.forEach(ms=>(ms||[]).forEach(m=>m.tiles.forEach(x=>{if(x.k===t.k)out++})));
   [...gv.hand,gv.drawn].forEach(x=>{if(x&&x.k===t.k)mine++});
-  const b=document.querySelector(`#hand button.mt[data-id="${f}"]`);if(!b)return;
-  b.append(el('span','seen',`${out} out · ${Math.max(0,4-out-mine)} left`));
+  // shown centred above your hand, clear of the name cards and the turn timer
+  box.replaceChildren(Tiles.el({id:-1,k:t.k}),el('span',null,`${out} out · ${Math.max(0,4-out-mine)} left`));box.hidden=false;
 }
 // light up every revealed tile (discards, flowers, called sets) that matches the tile you have selected
 let hoverId=null;   // with a mouse, the tile under the pointer lights up its matches, like a picked tile
@@ -1305,12 +1309,14 @@ function payAnim(v){
 Board.onFx=(type,d)=>{if(type==='bloom'&&d)bloomAt(d.x,d.y)};
 // ---- Turn timer: a shrinking bar over your hand on your turn, and a small countdown on the active player's card.
 function tickTurn(){
-  const v=gv,box=$('#turnT');
-  document.querySelectorAll('#plates .plate .tt').forEach(x=>x.remove());
-  if(!v||!v.turnAt||v.over||v.claim||!document.body.classList.contains('ingame')){box.hidden=true;return}
+  const v=gv;
+  document.querySelectorAll('#plates .plate .tt,#plates .plate .tbar').forEach(x=>x.remove());
+  if(!v||!v.turnAt||v.over||v.claim||!document.body.classList.contains('ingame'))return;
   const left=Math.max(0,v.turnAt-Date.now()),sec=Math.ceil(left/1000),k=left/v.turnDur;
-  if(v.canDiscard){box.hidden=false;box.querySelector('b').textContent=sec;box.querySelector('i').style.width=(k*100)+'%';box.classList.toggle('hurry',sec<=3)}
-  else{box.hidden=true;const p=plateOf(v,v.turn);if(p){const t=el('span','tt'+(sec<=3?' hurry':''),String(sec));p.append(t)}}
+  // the countdown sits on the active player's name card; on yours there is also a bar along the bottom edge
+  const p=plateOf(v,v.turn);if(!p)return;
+  p.append(el('span','tt'+(sec<=3?' hurry':''),String(sec)));
+  if(v.turn===v.me){const b=el('span','tbar'+(sec<=3?' hurry':'')),i=el('i');i.style.width=(k*100)+'%';b.append(i);p.append(b)}
 }
 setInterval(tickTurn,200);
 // ---- Dealer's dice roll at the start of each hand: three dice tumble in from the dealer's side and settle.
