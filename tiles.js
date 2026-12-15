@@ -81,7 +81,7 @@ const Tiles = (() => {
   const stick = (x, y0, pitch, c, D) => lobes([0, 1, 2].map(i => [x, y0 + i * pitch]), c, D);
 
   function bamboo(n) {
-    if (n === 1) return bird();
+    if (n === 1) return `<g transform="translate(20.6 29.6) scale(.84) translate(-22 -29.6)">${bird()}</g>`;   // drawn a little smaller so the tail stays inside the tile
     const big = (x, y0, c) => stick(x, y0, 7.8, c, 7.4);     // sticks on 2 to 6
     const small = (x, y0, c) => stick(x, y0, 5.4, c, 5.3);   // sticks on 7 and 9
     switch (n) {

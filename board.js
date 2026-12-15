@@ -373,7 +373,7 @@ const Board = (() => {
   // ---------- effects ----------
   // an automatic table: the four walls rise out of the felt, wait while the dice roll, then sink as the tiles are dealt
   // The wall goes up when a hand is dealt and stays up until the dealer rolls; it sinks once the tiles are drawn.
-  let wallG = null;
+  let wallG = null, dealHid = null, dealStart = 0;
   const easeC = t => 1 - Math.pow(1 - t, 3), WLOW = -C * 2.4;
   function wallUp() {
     if (wallG) return;
@@ -433,10 +433,13 @@ const Board = (() => {
     const fresh0 = newHand && !waiting && v.discards.every(d => !d.length) && !v.over;   // a fresh deal without a roll step
     const rolled = !newHand && seen.waiting && !waiting;
     if (fresh0) { wallUp(); }
-    const dealNow = fresh0 || rolled, D0 = dealNow ? (rolled ? 1300 : 1000) : 0;   // the deal follows the dice
-    if (dealNow) wallDown(D0 + 1100);
+    const dealNow = fresh0 || rolled, now0 = performance.now();
+    if (dealNow) { dealHid = v.hid; dealStart = now0 + (rolled ? 1300 : 1000); wallDown(dealStart - now0 + 1100); }   // the deal follows the dice
+    // a move made while the tiles are still being dealt redraws the table: carry on the same deal instead of starting again
+    const inDeal = !waiting && dealHid === v.hid && now0 < dealStart + 1500;
+    const D0 = inDeal ? dealStart - now0 : 0;
     seen.waiting = waiting;
-    const dealing = newHand || rolled;
+    const dealing = inDeal || (newHand && !waiting && !fresh0);
 
     // other players' hands: tiles standing, backs toward the centre; a gap before a fresh draw
     for (let r = 1; r < 4; r++) {
@@ -482,7 +485,8 @@ const Board = (() => {
         const m = tileMesh(FACE[t.k]); m.scale.setScalar(1);
         m.position.set(-6.2 + 1.08 * i + .5, -(r === 0 ? H + 1.1 : H + 1.7 + sideOut(r)), C / 2); frames[r].add(m);
         flats.push({ r, x: m.position.x, y: m.position.y, s: 1, k: t.k });
-        if (!newHand && i >= seen.flowers[s]) {   // a flower is set aside, and blooms
+        if (dealing) tween(m, V3(m.position.x, m.position.y - 1.2, m.position.z + 1.2), 280, { delay: D0 + 1050 + i * 90 + r * 60, pop: .6 });   // flowers come out after the deal
+        else if (!newHand && i >= seen.flowers[s]) {   // a flower is set aside, and blooms
           tween(m, V3(m.position.x, m.position.y - 2, m.position.z + 2), 320, { pop: .5 });
           setTimeout(() => emit('bloom', toScreen(r, -6.2 + 1.08 * i + .5, -(r === 0 ? H + 1.1 : H + 1.7 + sideOut(r)), C)), 260);
         }
@@ -591,6 +595,7 @@ const Board = (() => {
   function tween(mesh, from, dur, { delay = 0, arc = 0, pop = 0, bounce = false } = {}) {
     const to = mesh.position.clone(), s1 = mesh.scale.clone();
     mesh.position.copy(from); if (pop) mesh.scale.copy(s1).multiplyScalar(pop);
+    if (delay > 0) mesh.visible = false;   // a delayed tile stays hidden until its own animation starts, so it never sits waiting in mid-air
     tweens.push({ mesh, from: from.clone(), to, s1, pop, arc, dur, bounce, t0: performance.now() + delay });
     if (!animRaf) animRaf = requestAnimationFrame(step);
   }
@@ -599,6 +604,7 @@ const Board = (() => {
     for (let i = tweens.length - 1; i >= 0; i--) {
       const w = tweens[i]; let t = (now - w.t0) / w.dur;
       if (t < 0) { live = true; continue; }
+      if (!w.mesh.visible) w.mesh.visible = true;
       if (t >= 1) t = 1; else live = true;
       const e = w.bounce ? 1 + 2.2 * Math.pow(t - 1, 3) + 1.2 * Math.pow(t - 1, 2) : 1 - Math.pow(1 - t, 3);   // bounce: overshoots a touch, then settles
       w.mesh.position.lerpVectors(w.from, w.to, e); w.mesh.position.z += w.arc * Math.sin(Math.PI * t);
@@ -622,6 +628,6 @@ const Board = (() => {
     raf = requestAnimationFrame(() => { raf = 0; renderer.render(scene, camera); });
   }
 
-  const api = { onFx: null, toScreen: (r, x, y, z) => toScreen(r, x, y, z), init, update, setTilt(d) { tiltWide = d; if (fit()) { layoutPlates(); render(); } }, setTheme, refreshFaces, setHighlight, fit: () => { if (fit() === true) { layoutPlates(); render(); } }, get failed() { return failed; } };
+  const api = { onFx: null, dealInfo: () => ({ hid: dealHid, start: dealStart }), toScreen: (r, x, y, z) => toScreen(r, x, y, z), init, update, setTilt(d) { tiltWide = d; if (fit()) { layoutPlates(); render(); } }, setTheme, refreshFaces, setHighlight, fit: () => { if (fit() === true) { layoutPlates(); render(); } }, get failed() { return failed; } };
   return api;
 })();
