@@ -355,8 +355,8 @@ const Board = (() => {
     }
     const low = -C * 2.4; g.position.z = low;
     const ease = t => 1 - Math.pow(1 - t, 3);
-    fx(window.WALL_MS || 1700, t => {   // WALL_MS: tests can slow it down
-      const up = Math.min(1, t / .26), down = Math.max(0, (t - .62) / .38);   // up in about 0.45 s, hold, down over the last 0.65 s
+    fx(window.WALL_MS || 2800, t => {   // WALL_MS: tests can slow it down
+      const up = Math.min(1, t / .25), down = Math.max(0, (t - .72) / .28);   // up over 0.7 s, holds while the tiles are drawn, sinks over the last 0.8 s
       g.position.z = low * (1 - ease(up)) + low * ease(down) * .999;
       g.visible = g.position.z > low + .02;
     }, { done: () => { if (g.parent) g.parent.remove(g); } });
@@ -394,7 +394,7 @@ const Board = (() => {
 
     const fresh0 = newHand && v.discards.every(d => !d.length) && !v.over;   // a brand-new deal, not a rejoin mid-hand
     if (fresh0) riseWall();
-    const D0 = fresh0 ? 700 : 0;   // the deal waits for the wall to come up
+    const D0 = fresh0 ? 1000 : 0;   // the deal waits for the wall to come up
 
     // other players' hands: tiles standing, backs toward the centre; a gap before a fresh draw
     for (let r = 1; r < 4; r++) {
@@ -403,7 +403,7 @@ const Board = (() => {
         const m = tileMesh(M.ivory); m.rotation.x = Math.PI / 2; m.scale.x = GAP;
         m.position.set(-7 + A * (i + .5) + (drew && i === n - 1 ? .5 : 0), -(TH - 1.3 + sideOut(r)), B / 2);
         frames[r].add(m);
-        if (newHand) tween(m, V3(m.position.x * .3, -H + B / 2, C * 1.5), 340, { delay: D0 + i * 35 + r * 60, arc: 1 });   // dealt in from the wall
+        if (newHand) tween(m, V3(m.position.x, m.position.y + 1.3, m.position.z + .8), 260, { delay: D0 + Math.min(3, i >> 2) * 240 + (i & 3) * 30 + r * 50, pop: .85 });   // drawn in, four at a time
       }
     }
 

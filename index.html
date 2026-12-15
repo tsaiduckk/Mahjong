@@ -279,10 +279,10 @@ body.ingame{background:radial-gradient(120% 90% at 50% 38%,var(--bg1) 0%,var(--b
 .bubble.e{font-size:30px;padding:2px 8px;background:rgba(255,255,255,.92)}
 .bubble.hurry{background:#ffcf5a}
 @keyframes bub{0%{opacity:0;transform:translate(-50%,6px) scale(.6)}12%{opacity:1;transform:translate(-50%,0) scale(1.08)}20%{transform:translate(-50%,0) scale(1)}80%{opacity:1}100%{opacity:0;transform:translate(-50%,-14px)}}
-@keyframes dealIn{from{opacity:0;transform:translateY(-26px) scale(.85)}to{opacity:1;transform:none}}
+@keyframes dealIn{from{opacity:0;transform:translateY(-12px) scale(.9)}to{opacity:1;transform:none}}
 @keyframes drawIn{from{opacity:0;transform:translateY(-34px)}to{opacity:1;transform:none}}
 @keyframes setIn{from{opacity:0;transform:translateY(-14px) scale(.7)}to{opacity:1;transform:none}}
-#hand.deal .mt{animation:dealIn .34s ease-out both;animation-delay:calc(700ms + var(--i,0) * 32ms)}   /* after the wall has risen */
+#hand.deal .mt{animation:dealIn .26s ease-out both;animation-delay:calc(1000ms + var(--g,0) * 240ms + var(--k,0) * 30ms)}   /* after the wall has risen, four tiles at a time */
 #hand .mt.arrive{animation:drawIn .3s ease-out both}
 .mymelds .mg.fresh{animation:setIn .3s ease-out both}
 .reveal.draw{top:42%;transform:translate(-50%,-50%);text-align:center}
@@ -357,7 +357,7 @@ body.ingame{background:radial-gradient(120% 90% at 50% 38%,var(--bg1) 0%,var(--b
   <div class="board" id="board" aria-label="Table">
     <canvas id="cv"></canvas><div id="plates"></div>
     <div class="gbar"><span id="gInfo"></span><span class="gtools"><button id="gReact" class="link" aria-label="Quick reaction">😀</button><button id="gMute" class="link mute" aria-label="Mute sounds"></button><button id="gMenu" class="link">Settings</button><button id="gLeave" class="link">Leave</button></span></div>
-    <div class="menu" id="menu" hidden><h3>Table</h3><div class="sw" id="swTable"></div><h3>Tile backs</h3><div class="sw" id="swBack"></div><h3>Tile faces</h3><div class="seg" id="faceSeg"></div><h3>Hand</h3><div class="sortrow"><label class="switch"><input type="checkbox" id="sortOn"><span class="track"></span>Sort my tiles</label></div><div class="sortrow"><label class="switch"><input type="checkbox" id="idxOn"><span class="track"></span>Corner numbers on tiles</label></div><div class="sortrow"><label class="switch"><input type="checkbox" id="readyOn"><span class="track"></span>Show tiles I am waiting on</label></div><div class="sortrow"><label class="switch"><input type="checkbox" id="dragOn"><span class="track"></span>Drag tiles to rearrange my hand</label></div><h3 class="landOnly">Table angle (landscape)</h3><div class="seg landOnly" id="tiltSeg"></div><h3 class="hostOnly">Rules</h3><button id="gRules" class="alt hostOnly" style="width:100%;padding:10px">Table rules</button><h3>Sound</h3><div class="sortrow"><label class="switch"><input type="checkbox" id="sfxOn"><span class="track"></span>Sound effects</label></div><div class="sortrow"><label class="switch"><input type="checkbox" id="hapOn"><span class="track"></span>Vibration</label></div><div class="sortrow"><label class="switch"><input type="checkbox" id="musOn"><span class="track"></span>Background music</label></div><div class="musrow" id="musRow"><span>🔈</span><input type="range" id="musVol" min="0" max="1" step="0.05"><span>🔊</span></div><div class="musnow" id="musNow"></div><small style="opacity:.55">App version 66</small><small id="sortHint" hidden>Sorting is off: new tiles go on the end.</small></div>
+    <div class="menu" id="menu" hidden><h3>Table</h3><div class="sw" id="swTable"></div><h3>Tile backs</h3><div class="sw" id="swBack"></div><h3>Tile faces</h3><div class="seg" id="faceSeg"></div><h3>Hand</h3><div class="sortrow"><label class="switch"><input type="checkbox" id="sortOn"><span class="track"></span>Sort my tiles</label></div><div class="sortrow"><label class="switch"><input type="checkbox" id="idxOn"><span class="track"></span>Corner numbers on tiles</label></div><div class="sortrow"><label class="switch"><input type="checkbox" id="readyOn"><span class="track"></span>Show tiles I am waiting on</label></div><div class="sortrow"><label class="switch"><input type="checkbox" id="dragOn"><span class="track"></span>Drag tiles to rearrange my hand</label></div><h3 class="landOnly">Table angle (landscape)</h3><div class="seg landOnly" id="tiltSeg"></div><h3 class="hostOnly">Rules</h3><button id="gRules" class="alt hostOnly" style="width:100%;padding:10px">Table rules</button><h3>Sound</h3><div class="sortrow"><label class="switch"><input type="checkbox" id="sfxOn"><span class="track"></span>Sound effects</label></div><div class="sortrow"><label class="switch"><input type="checkbox" id="hapOn"><span class="track"></span>Vibration</label></div><div class="sortrow"><label class="switch"><input type="checkbox" id="musOn"><span class="track"></span>Background music</label></div><div class="musrow" id="musRow"><span>🔈</span><input type="range" id="musVol" min="0" max="1" step="0.05"><span>🔊</span></div><div class="musnow" id="musNow"></div><small style="opacity:.55">App version 67</small><small id="sortHint" hidden>Sorting is off: new tiles go on the end.</small></div>
     <div id="reveal" class="reveal" hidden></div><div id="myMelds" class="mymelds"></div><div id="ready" class="ready" hidden></div><div id="acts" class="acts" hidden></div><div id="turnT" class="turnt" hidden><b></b><span><i></i></span></div><div id="call" class="call" hidden></div>
     <div class="side">
       <p class="status" id="gStatus" role="status"></p>
@@ -372,13 +372,13 @@ body.ingame{background:radial-gradient(120% 90% at 50% 38%,var(--bg1) 0%,var(--b
 </main>
 
 <script src="https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js"></script>
-<script src="three.min.js?v=66"></script>
-<script src="scoring.js?v=66"></script>
-<script src="engine.js?v=66"></script>
-<script src="glyphs.js?v=66"></script>
-<script src="tiles.js?v=66"></script>
-<script src="tiles_bold.js?v=66"></script>
-<script src="board.js?v=66"></script>
+<script src="three.min.js?v=67"></script>
+<script src="scoring.js?v=67"></script>
+<script src="engine.js?v=67"></script>
+<script src="glyphs.js?v=67"></script>
+<script src="tiles.js?v=67"></script>
+<script src="tiles_bold.js?v=67"></script>
+<script src="board.js?v=67"></script>
 <script>
 const $=s=>document.querySelector(s);
 const WINDS=[['東','East'],['南','South'],['西','West'],['北','North']];
@@ -555,7 +555,7 @@ function loadRules(){let r=null;try{r=JSON.parse(store.get(RULE_KEY)||'null')}ca
 function saveRules(r){store.set(RULE_KEY,JSON.stringify(r))}
 function rulesLine(r){if(!r)return '';r=Score.normRules(r);
   const st=Score.STYLES[r.style].name,tb=r.table==='full'?'all doubles':r.table==='half'?'half doubles':'custom table';
-  return `${st} · ${tb} · ${r.minOn?r.min+' faan to win':'no minimum'} · ${r.capOn?'capped at '+r.cap:'no cap'} · ${r.callTimer?r.callTimer+' s timer':'no timer'} · ${{east:'East round only',half:'East + South',full:'all four winds'}[r.length]}${r.kongPay?' · kongs pay':''}`}
+  return `${st} · ${tb} · ${r.minOn?r.min+' faan to win':'no minimum'} · ${r.capOn?'capped at '+r.cap:'no cap'} · ${r.callTimer?r.callTimer+' s to call':'no call timer'} · ${r.turnTimer?r.turnTimer+' s per turn':'no turn timer'} · ${{east:'East round only',half:'East + South',full:'all four winds'}[r.length]}${r.kongPay?' · kongs pay':''}`}
 function openRules(){
   const box=$('#rulesBox'),ro=!isHost;let R=Score.normRules(state.rules);box.className='rulesbox'+(ro?' ro':'');
   const inGame=!!game;
@@ -588,7 +588,8 @@ function openRules(){
     if(R.minOn)k.push(row(seg([1,3,5,8,13,50].map(n=>[n,String(n)]),R.min,v=>{R.min=v;commit()}),note('A hand below this can not win.')));
     k.push(row(sw('Flowers and seasons',R.flowers,v=>{R.flowers=v;commit()}),note('Off removes all 8 from the wall.')));
     k.push(el('h3',null,'Calls'));
-    k.push(row(el('label',null,'Timer (calls and turns)'),seg([[0,'Off'],[5,'5 s'],[10,'10 s'],[15,'15 s'],[20,'20 s'],[30,'30 s']],R.callTimer,v=>{R.callTimer=v;commit()}),note(R.callTimer?'Used for calls and turns. An unanswered Pung, Chi, Kong or Sik Wu prompt passes; on your turn, the tile you just drew is discarded for you.':'Calls and turns wait as long as it takes.')));
+    k.push(row(el('label',null,'Call timer'),seg([[0,'Off'],[5,'5 s'],[10,'10 s'],[15,'15 s'],[20,'20 s'],[30,'30 s']],R.callTimer,v=>{R.callTimer=v;commit()}),note(R.callTimer?'An unanswered Pung, Chi, Kong or Sik Wu prompt passes when time runs out.':'Call prompts wait as long as it takes.')));
+    k.push(row(el('label',null,'Turn timer'),seg([[0,'Off'],[10,'10 s'],[15,'15 s'],[20,'20 s'],[30,'30 s'],[45,'45 s'],[60,'60 s']],R.turnTimer,v=>{R.turnTimer=v;commit()}),note(R.turnTimer?'If you have not discarded in time, the tile you just drew is thrown for you. A win is never declared for you.':'Turns wait as long as it takes.')));
     k.push(row(el('label',null,'Two or more Sik Wu on one discard'),seg([['all','Everyone wins'],['first','First to tap wins']],R.multiWin,v=>{R.multiWin=v;commit()}),note(R.multiWin==='all'?'Every player who calls Sik Wu wins, and the discarder pays each of them.':'Only the first player to tap Sik Wu wins. Speed counts.')));
     k.push(row(sw('False win penalty (詐糊)',R.falseWin,v=>{R.falseWin=v;commit()}),note(R.falseWin?'A player whose complete hand is short of the minimum may still call Sik Wu. The hand ends and they pay every other player.':'A hand below the minimum simply cannot be called.')));
     if(R.falseWin){const box=el('div','slide'),rg=el('input'),out=el('b',null,'');rg.type='range';rg.min=8;rg.max=512;rg.step=8;rg.value=R.falsePay;
@@ -807,17 +808,17 @@ function sendGame(){
   const avatars=game.cids.map(id=>(state.players.find(p=>p.cid===id)||{}).avatar||'');
   const away=game.cids.map(id=>!!(state.players.find(p=>p.cid===id)||{}).away);
   // call timer: anyone who has not answered when it runs out passes
-  const C=G.claim,T=(G.rules.callTimer|0);
+  const C=G.claim,T=(G.rules.callTimer|0),TT=(G.rules.turnTimer|0);
   if(C&&T>0){if(claimRef!==C){claimRef=C;C.ends=Date.now()+T*1000;clearTimeout(claimT);
       claimT=setTimeout(()=>{if(!game||game.G.claim!==C)return;Object.keys(C.opts).map(Number).forEach(st=>{if(!C.resp[st]&&game.G.claim===C)MJ.respond(game.G,st,{act:'pass'})});sendGame()},T*1000+250)}}
   else if(!C){claimRef=null;clearTimeout(claimT)}
-  // turn timer (same length as the call timer): a player who has not discarded in time throws the tile they just drew
-  const ts=G.turn,tv=!G.over&&!C&&T>0?MJ.view(G,ts):null,tOn=!!(tv&&tv.canDiscard&&!isBot(game.cids[ts]));
+  // turn timer: a player who has not discarded in time throws the tile they just drew
+  const ts=G.turn,tv=!G.over&&!C&&TT>0?MJ.view(G,ts):null,tOn=!!(tv&&tv.canDiscard&&!isBot(game.cids[ts]));
   if(tOn){const key=[G.hid,ts,G.live.length,G.melds[ts].length,G.drawn].join('|');
-    if(key!==turnKey){turnKey=key;turnEnds=Date.now()+T*1000;clearTimeout(turnT);
+    if(key!==turnKey){turnKey=key;turnEnds=Date.now()+TT*1000;clearTimeout(turnT);
       turnT=setTimeout(()=>{if(!game||turnKey!==key)return;const g=game.G;if(g.over||g.claim||g.turn!==ts)return;
         const h=g.hands[ts],id=g.drawn!=null&&h.some(t=>t.id===g.drawn)?g.drawn:botPick(g,ts);
-        game.note={n:((game.note&&game.note.n)||0)+1,m:`Time's up: a tile was discarded for ${names[ts]}`};hostDiscard(game.cids[ts],id)},T*1000+300)}}
+        game.note={n:((game.note&&game.note.n)||0)+1,m:`Time's up: a tile was discarded for ${names[ts]}`};hostDiscard(game.cids[ts],id)},TT*1000+300)}}
   else{turnKey=null;clearTimeout(turnT)}
   if(G.over&&game.logged!==G.hid){game.logged=G.hid;   // remember each hand for the final standings
     const sc=G.over.score;
@@ -826,7 +827,7 @@ function sendGame(){
   game.cids.forEach((c,seat)=>{
     const v=MJ.view(G,seat);v.players=names;v.avatars=avatars;v.away=away;v.fullRules=G.rules;v.note=game.note||null;v.react=game.react||null;
     if(C&&C.ends&&T>0){v.claimLeft=Math.max(0,C.ends-Date.now());v.claimDur=T*1000}
-    if(tOn){v.turnLeft=Math.max(0,turnEnds-Date.now());v.turnDur=T*1000}
+    if(tOn){v.turnLeft=Math.max(0,turnEnds-Date.now());v.turnDur=TT*1000}
     if(c===cid)showGame(v);
     else{const cn=conns.find(x=>x.cid===c);if(cn&&cn.open)cn.send({t:'game',v})}
   });
@@ -933,11 +934,11 @@ function renderGame(){
   if(drag&&drag.on&&drag.ghost)drag.ghost.remove();drag=null;
   $('#hand').classList.toggle('free',!sortOn);
   $('#sortHint').hidden=sortOn;
-  const tiles=orderedHand(v).map((t,i)=>{const b=btn(t,!!v.drawn&&t.id===v.drawn.id);b.style.setProperty('--i',i);return b});
+  const tiles=orderedHand(v).map((t,i)=>{const b=btn(t,!!v.drawn&&t.id===v.drawn.id);b.style.setProperty('--i',i);b.style.setProperty('--g',Math.min(3,i>>2));b.style.setProperty('--k',i&3);return b});
   if(!dealAnim&&v.drawn&&v.drawn.id!==lastDrawn){const d=tiles.find(b=>+b.dataset.id===v.drawn.id);if(d)d.classList.add('arrive')}
   lastDrawn=v.drawn?v.drawn.id:null;
   $('#hand').replaceChildren(...tiles);
-  if(dealAnim){dealAnim=false;const h=$('#hand');h.classList.add('deal');clearTimeout(h._dt);h._dt=setTimeout(()=>h.classList.remove('deal'),1700)}
+  if(dealAnim){dealAnim=false;const h=$('#hand');h.classList.add('deal');clearTimeout(h._dt);h._dt=setTimeout(()=>h.classList.remove('deal'),2200)}
   renderReady(v);
 
   const sel=[...v.hand,v.drawn].find(t=>t&&t.id===selected);
