@@ -95,7 +95,7 @@ const MJ = (() => {
   // ---------- turns ----------
   const NEXT = s => (s + 1) % 4;
   const handKinds = (G, seat) => countsOf(G.hands[seat]);
-  const canDiscard = (G, seat) => !G.over && !G.claim && seat === G.turn && G.hands[seat].length % 3 === 2;
+  const canDiscard = (G, seat) => !G.over && !G.claim && !G.awaitRoll && seat === G.turn && G.hands[seat].length % 3 === 2;
   const say = (G, seat, act) => { G.evt = { n: G.evt.n + 1, seat, act }; };
 
   // Score a hand for `seat`: `tile` is the discard being claimed, or null when the winning tile is already in the hand.
@@ -351,6 +351,13 @@ const MJ = (() => {
     return null;
   }
 
+  // The dealer rolls the dice to start the hand (the table can wait for this before play begins).
+  function rollDice(G, seat) {
+    if (!G.awaitRoll) return 'The dice have been rolled.';
+    if (seat !== G.dealer) return 'Only the dealer rolls.';
+    G.awaitRoll = false; return null;
+  }
+
   // The next hand. The dealer stays after winning (and after a draw unless the table rotates on a draw);
   // otherwise the deal passes on. Returns null once all four rounds have been played.
   function nextDeal(G, rnd = Math.random) {
@@ -382,7 +389,7 @@ const MJ = (() => {
       hand: mine, drawn, counts: G.hands.map(h => h.length),
       flowers: G.flowers, discards: G.discards,
       melds: G.melds.map((ms, s) => ms.map(m => (m.concealed && s !== seat && !G.over) ? { type: 'kong', concealed: true, k: null, tiles: m.tiles.map(t => ({ id: t.id, k: null })) } : m)),
-      last: G.last, over: G.over, evt: G.evt, chips: G.chips, kongNote: G.kongNote || null, kongPaid: G.kongPaid || null,
+      last: G.last, over: G.over, evt: G.evt, chips: G.chips, awaitRoll: !!G.awaitRoll, kongNote: G.kongNote || null, kongPaid: G.kongPaid || null,
       rules: { style: G.rules.style, table: G.rules.table, min: G.rules.minOn ? G.rules.min : 0, cap: G.rules.capOn ? G.rules.cap : 0 },
       canDiscard: canDiscard(G, seat), acts: turnActions(G, seat),
       claim: C ? { tile: C.tile, from: C.from, rob: !!C.rob, mine: C.opts[seat] && !C.resp[seat] ? C.opts[seat] : null, waiting: Object.keys(C.opts).map(Number).filter(s => !C.resp[s]) } : null,
@@ -390,6 +397,6 @@ const MJ = (() => {
     };
   }
 
-  return { DEAD, deal, discard, respond, selfWin, falseWin, declareKong, nextDeal, view, shuffle, isFlowerKind, isWinning, claimOptions, evalFor, Score: SC };
+  return { DEAD, deal, discard, respond, selfWin, falseWin, declareKong, rollDice, nextDeal, view, shuffle, isFlowerKind, isWinning, claimOptions, evalFor, Score: SC };
 })();
 if (typeof module !== 'undefined') module.exports = MJ;

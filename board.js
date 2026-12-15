@@ -366,7 +366,19 @@ const Board = (() => {
 
   // ---------- effects ----------
   // an automatic table: the four walls rise out of the felt, wait while the dice roll, then sink as the tiles are dealt
-  function riseWall() {
+  // The wall goes up when a hand is dealt and stays up until the dealer rolls; it sinks once the tiles are drawn.
+  let wallG = null;
+  const easeC = t => 1 - Math.pow(1 - t, 3), WLOW = -C * 2.4;
+  function wallUp() {
+    if (wallG) return;
+    const g = wallG = buildWall(); g.position.z = WLOW;
+    fx(700, t => { if (wallG === g) { g.position.z = WLOW * (1 - easeC(t)); g.visible = true; } });
+  }
+  function wallDown(delay) {
+    const g = wallG; if (!g) return; wallG = null;
+    fx(800, t => { g.position.z = WLOW * easeC(t); g.visible = g.position.z > WLOW + .02; }, { delay, done: () => g.parent && g.parent.remove(g) });
+  }
+  function buildWall() {
     const g = new THREE.Group(); fxFrame(0).parent.add(g);
     for (let r = 0; r < 4; r++) {
       const f = new THREE.Group(); f.rotation.z = r * Math.PI / 2; g.add(f);
@@ -375,13 +387,7 @@ const Board = (() => {
         m.position.set(-H + A * (j + .5), -H + B / 2, upper ? C * 1.5 : C * .5); f.add(m);
       }
     }
-    const low = -C * 2.4; g.position.z = low;
-    const ease = t => 1 - Math.pow(1 - t, 3);
-    fx(window.WALL_MS || 2800, t => {   // WALL_MS: tests can slow it down
-      const up = Math.min(1, t / .25), down = Math.max(0, (t - .72) / .28);   // up over 0.7 s, holds while the tiles are drawn, sinks over the last 0.8 s
-      g.position.z = low * (1 - ease(up)) + low * ease(down) * .999;
-      g.visible = g.position.z > low + .02;
-    }, { done: () => { if (g.parent) g.parent.remove(g); } });
+    return g;
   }
   // a gold glow under a freshly called set
   function flash(r, x, y, w, h, dur) {
@@ -414,18 +420,26 @@ const Board = (() => {
       frames[rel].add(m);
     }
 
-    const fresh0 = newHand && v.discards.every(d => !d.length) && !v.over;   // a brand-new deal, not a rejoin mid-hand
-    if (fresh0) riseWall();
-    const D0 = fresh0 ? 1000 : 0;   // the deal waits for the wall to come up
+    // a new hand: the wall rises and waits for the dealer's roll; once rolled, the tiles are drawn and the wall sinks
+    const waiting = !!v.awaitRoll && !v.over;
+    if (newHand && !waiting && wallG) wallDown(0);
+    if (newHand && waiting) wallUp();
+    const fresh0 = newHand && !waiting && v.discards.every(d => !d.length) && !v.over;   // a fresh deal without a roll step
+    const rolled = !newHand && seen.waiting && !waiting;
+    if (fresh0) { wallUp(); }
+    const dealNow = fresh0 || rolled, D0 = dealNow ? (rolled ? 1300 : 1000) : 0;   // the deal follows the dice
+    if (dealNow) wallDown(D0 + 1100);
+    seen.waiting = waiting;
+    const dealing = newHand || rolled;
 
     // other players' hands: tiles standing, backs toward the centre; a gap before a fresh draw
     for (let r = 1; r < 4; r++) {
-      const s = (v.me + r) % 4, n = v.counts[s], drew = n % 3 === 2 && v.turn === s && !v.over;
+      const s = (v.me + r) % 4, n = waiting ? 0 : v.counts[s], drew = n % 3 === 2 && v.turn === s && !v.over;   // no hands until the dice are rolled
       for (let i = 0; i < n; i++) {
         const m = tileMesh(M.ivory); m.rotation.x = Math.PI / 2; m.scale.x = GAP;
         m.position.set(-7 + A * (i + .5) + (drew && i === n - 1 ? .5 : 0), -(TH - 1.3 + sideOut(r)), B / 2);
         frames[r].add(m);
-        if (newHand) tween(m, V3(m.position.x, m.position.y + 1.3, m.position.z + .8), 260, { delay: D0 + Math.min(3, i >> 2) * 240 + (i & 3) * 30 + r * 50, pop: .85 });   // drawn in, four at a time
+        if (dealing) tween(m, V3(m.position.x, m.position.y + 1.3, m.position.z + .8), 260, { delay: D0 + Math.min(3, i >> 2) * 240 + (i & 3) * 30 + r * 50, pop: .85 });   // drawn in, four at a time
       }
     }
 
@@ -458,7 +472,7 @@ const Board = (() => {
     for (let r = 0; r < 4; r++) {
       const s = (v.me + r) % 4;
       if (r === 0 && wideMode) continue;
-      v.flowers[s].forEach((t, i) => {
+      (waiting ? [] : v.flowers[s]).forEach((t, i) => {
         const m = tileMesh(FACE[t.k]); m.scale.setScalar(1);
         m.position.set(-6.2 + 1.08 * i + .5, -(r === 0 ? H + 1.1 : H + 1.7 + sideOut(r)), C / 2); frames[r].add(m);
         flats.push({ r, x: m.position.x, y: m.position.y, s: 1, k: t.k });
@@ -562,7 +576,7 @@ const Board = (() => {
     return { x: rc.left + (v.x + 1) / 2 * rc.width, y: rc.top + (1 - v.y) / 2 * rc.height };
   }
   const emit = (type, d) => { try { api.onFx && api.onFx(type, d); } catch (e) { } };
-  const seen = { hid: null, last: null, melds: [0, 0, 0, 0], flowers: [0, 0, 0, 0] };
+  const seen = { hid: null, last: null, melds: [0, 0, 0, 0], flowers: [0, 0, 0, 0], waiting: false };
   // move a mesh from `from` to where it was placed; arc lifts it on the way; pop grows it from small
   function tween(mesh, from, dur, { delay = 0, arc = 0, pop = 0, bounce = false } = {}) {
     const to = mesh.position.clone(), s1 = mesh.scale.clone();

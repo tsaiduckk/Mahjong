@@ -265,6 +265,14 @@ body.ingame{background:radial-gradient(120% 90% at 50% 38%,var(--bg1) 0%,var(--b
 /* picked tile: copies out and left */
 .seentag{position:absolute;z-index:7;left:50%;bottom:calc(var(--hh,90px) + 14px);transform:translateX(-50%);display:flex;align-items:center;gap:7px;padding:3px 10px 3px 4px;border-radius:12px;background:rgba(8,14,32,.88);border:1px solid rgba(69,224,255,.6);color:#bfefff;font:700 13px system-ui,sans-serif;pointer-events:none;white-space:nowrap}
 .seentag .mt{width:20px}
+/* waiting for the dealer to roll */
+.rollbox{position:absolute;z-index:8;left:50%;top:54%;transform:translate(-50%,-50%);pointer-events:none}
+.rollbox>*{pointer-events:auto}
+.rollbtn{display:grid;justify-items:center;gap:2px;padding:14px 28px;border-radius:18px;border:2px solid #fff;background:linear-gradient(#ffcf5a,#e09a1f);color:#2a1a02;box-shadow:0 8px 22px rgba(0,0,0,.5),0 0 0 0 rgba(255,207,90,.6);animation:rollGlow 1.6s ease-in-out infinite}
+.rollbtn .dz{font-size:34px;line-height:1}.rollbtn b{font:800 19px system-ui,sans-serif}.rollbtn small{font:600 12px system-ui,sans-serif;opacity:.75}
+.rollbtn:active{transform:scale(.96)}
+@keyframes rollGlow{50%{box-shadow:0 8px 22px rgba(0,0,0,.5),0 0 22px 6px rgba(255,207,90,.55)}}
+.rollwait{padding:8px 16px;border-radius:14px;background:rgba(8,14,32,.85);border:1px solid rgba(255,216,120,.45);color:#ffe2a0;font:700 14px system-ui,sans-serif;white-space:nowrap}
 /* turn timer */
 .turnt{position:absolute;z-index:7;left:50%;bottom:calc(var(--hh,90px) + 14px);transform:translateX(-50%);display:flex;align-items:center;gap:8px;padding:4px 10px 4px 8px;border-radius:14px;background:rgba(8,14,32,.82);border:1px solid rgba(255,216,120,.5);pointer-events:none}
 .turnt b{font:800 15px/1 system-ui,sans-serif;color:#ffd878;min-width:18px;text-align:center;font-variant-numeric:tabular-nums}
@@ -285,7 +293,7 @@ main.homev{min-height:100vh;min-height:100dvh;display:flex;flex-direction:column
 body.ingame #homeBg{display:none}
 #home{position:relative;z-index:1}
 #home .hero{text-align:center}
-#home .hero .sub{margin-bottom:18px}
+#home .hero h1{margin-bottom:18px}
 .fan{position:relative;height:92px;margin:0 auto 12px;width:240px}
 .fan .mt{position:absolute;left:50%;bottom:4px;width:48px;margin-left:-24px;transform-origin:50% 100%;box-shadow:0 6px 14px rgba(0,0,0,.45),0 2px 0 1px var(--edge);border-radius:6px}
 .homecard .err:empty{display:none}
@@ -317,7 +325,7 @@ body.ingame #homeBg{display:none}
 @keyframes dealIn{from{opacity:0;transform:translateY(-12px) scale(.9)}to{opacity:1;transform:none}}
 @keyframes drawIn{from{opacity:0;transform:translateY(-34px)}to{opacity:1;transform:none}}
 @keyframes setIn{from{opacity:0;transform:translateY(-14px) scale(.7)}to{opacity:1;transform:none}}
-#hand.deal .mt{animation:dealIn .26s ease-out both;animation-delay:calc(1000ms + var(--g,0) * 240ms + var(--k,0) * 30ms)}   /* after the wall has risen, four tiles at a time */
+#hand.deal .mt{animation:dealIn .26s ease-out both;animation-delay:calc(1300ms + var(--g,0) * 240ms + var(--k,0) * 30ms)}   /* after the wall has risen, four tiles at a time */
 #hand .mt.arrive{animation:drawIn .3s ease-out both}
 .mymelds .mg.fresh{animation:setIn .3s ease-out both}
 .reveal.draw{top:42%;transform:translate(-50%,-50%);text-align:center}
@@ -358,7 +366,7 @@ body.ingame #homeBg{display:none}
 <body><main class="homev">
 <div id="homeBg" aria-hidden="true"></div>
 <section id="home">
-  <div class="hero"><div class="fan" id="fan" aria-hidden="true"></div><h1>Hong Kong Mahjong</h1><p class="sub">Play with friends and family, wherever they are.</p></div>
+  <div class="hero"><div class="fan" id="fan" aria-hidden="true"></div><h1>Hong Kong Mahjong</h1></div>
   <button id="rejoin" class="rejoin" hidden></button>
   <div class="homecard stack">
     <div class="me"><div class="preview" id="preview" aria-hidden="true"><span class="pa"></span><span class="pw">東</span><b></b></div></div>
@@ -396,8 +404,8 @@ body.ingame #homeBg{display:none}
   <div class="board" id="board" aria-label="Table">
     <canvas id="cv"></canvas><div id="plates"></div>
     <div class="gbar"><span id="gInfo"></span><span class="gtools"><button id="gReact" class="link" aria-label="Quick reaction">😀</button><button id="gMute" class="link mute" aria-label="Mute sounds"></button><button id="gMenu" class="link">Settings</button><button id="gLeave" class="link">Leave</button></span></div>
-    <div class="menu" id="menu" hidden><h3>Table</h3><div class="sw" id="swTable"></div><h3>Tile backs</h3><div class="sw" id="swBack"></div><h3>Tile faces</h3><div class="seg" id="faceSeg"></div><h3>Hand</h3><div class="sortrow"><label class="switch"><input type="checkbox" id="sortOn"><span class="track"></span>Sort my tiles</label></div><div class="sortrow"><label class="switch"><input type="checkbox" id="idxOn"><span class="track"></span>Corner numbers on tiles</label></div><div class="sortrow"><label class="switch"><input type="checkbox" id="readyOn"><span class="track"></span>Show tiles I am waiting on</label></div><div class="sortrow"><label class="switch"><input type="checkbox" id="dragOn"><span class="track"></span>Drag tiles to rearrange my hand</label></div><h3 class="landOnly">Table angle (landscape)</h3><div class="seg landOnly" id="tiltSeg"></div><h3 class="hostOnly">Rules</h3><button id="gRules" class="alt hostOnly" style="width:100%;padding:10px">Table rules</button><h3>Sound</h3><div class="sortrow"><label class="switch"><input type="checkbox" id="sfxOn"><span class="track"></span>Sound effects</label></div><div class="sortrow"><label class="switch"><input type="checkbox" id="hapOn"><span class="track"></span>Vibration</label></div><div class="sortrow"><label class="switch"><input type="checkbox" id="musOn"><span class="track"></span>Background music</label></div><div class="musrow" id="musRow"><span>🔈</span><input type="range" id="musVol" min="0" max="1" step="0.05"><span>🔊</span></div><div class="musnow" id="musNow"></div><small style="opacity:.55">App version 70</small><small id="sortHint" hidden>Sorting is off: new tiles go on the end.</small></div>
-    <div id="reveal" class="reveal" hidden></div><div id="myMelds" class="mymelds"></div><div id="ready" class="ready" hidden></div><div id="acts" class="acts" hidden></div><div id="seenTag" class="seentag" hidden></div><div id="call" class="call" hidden></div>
+    <div class="menu" id="menu" hidden><h3>Table</h3><div class="sw" id="swTable"></div><h3>Tile backs</h3><div class="sw" id="swBack"></div><h3>Tile faces</h3><div class="seg" id="faceSeg"></div><h3>Hand</h3><div class="sortrow"><label class="switch"><input type="checkbox" id="sortOn"><span class="track"></span>Sort my tiles</label></div><div class="sortrow"><label class="switch"><input type="checkbox" id="idxOn"><span class="track"></span>Corner numbers on tiles</label></div><div class="sortrow"><label class="switch"><input type="checkbox" id="readyOn"><span class="track"></span>Show tiles I am waiting on</label></div><div class="sortrow"><label class="switch"><input type="checkbox" id="dragOn"><span class="track"></span>Drag tiles to rearrange my hand</label></div><h3 class="landOnly">Table angle (landscape)</h3><div class="seg landOnly" id="tiltSeg"></div><h3 class="hostOnly">Rules</h3><button id="gRules" class="alt hostOnly" style="width:100%;padding:10px">Table rules</button><h3>Sound</h3><div class="sortrow"><label class="switch"><input type="checkbox" id="sfxOn"><span class="track"></span>Sound effects</label></div><div class="sortrow"><label class="switch"><input type="checkbox" id="hapOn"><span class="track"></span>Vibration</label></div><div class="sortrow"><label class="switch"><input type="checkbox" id="musOn"><span class="track"></span>Background music</label></div><div class="musrow" id="musRow"><span>🔈</span><input type="range" id="musVol" min="0" max="1" step="0.05"><span>🔊</span></div><div class="musnow" id="musNow"></div><small style="opacity:.55">App version 71</small><small id="sortHint" hidden>Sorting is off: new tiles go on the end.</small></div>
+    <div id="reveal" class="reveal" hidden></div><div id="myMelds" class="mymelds"></div><div id="ready" class="ready" hidden></div><div id="acts" class="acts" hidden></div><div id="rollBox" class="rollbox" hidden></div><div id="seenTag" class="seentag" hidden></div><div id="call" class="call" hidden></div>
     <div class="side">
       <p class="status" id="gStatus" role="status"></p>
       <div class="gactions">
@@ -411,13 +419,13 @@ body.ingame #homeBg{display:none}
 </main>
 
 <script src="https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js"></script>
-<script src="three.min.js?v=70"></script>
-<script src="scoring.js?v=70"></script>
-<script src="engine.js?v=70"></script>
-<script src="glyphs.js?v=70"></script>
-<script src="tiles.js?v=70"></script>
-<script src="tiles_bold.js?v=70"></script>
-<script src="board.js?v=70"></script>
+<script src="three.min.js?v=71"></script>
+<script src="scoring.js?v=71"></script>
+<script src="engine.js?v=71"></script>
+<script src="glyphs.js?v=71"></script>
+<script src="tiles.js?v=71"></script>
+<script src="tiles_bold.js?v=71"></script>
+<script src="board.js?v=71"></script>
 <script>
 const $=s=>document.querySelector(s);
 const WINDS=[['東','East'],['南','South'],['西','West'],['北','North']];
@@ -692,7 +700,7 @@ $('#practice').onclick=()=>{const n=myName();if(!n)return;
 $('#gLeave').onclick=()=>{if(practice||confirm('Leave the game? It ends for everyone.'))leave()};
 $('#again').onclick=()=>{if(!game)return;const N=MJ.nextDeal(game.G);
   if(!N){finishGame(false);return}
-  game.G=N;selected=null;sendGame()};
+  N.awaitRoll=true;game.G=N;selected=null;sendGame()};   // each hand waits for the dealer to roll
 $('#endGame').onclick=()=>{if(!isHost)return;finishGame(true)};
 // standings for the game just played: who has the most chips, hands won and the best hand
 function finishGame(early){
@@ -755,7 +763,7 @@ function startGame(){
   if(!isHost||state.players.length<4)return;
   const cids=MJ.shuffle(state.players.map(p=>p.cid));   // random seats: first is East and deals
   const R=Score.normRules(state.rules||loadRules());
-  state.final=null;game={G:MJ.deal(0,Math.random,0,R,R.start),cids,log:[]};selected=null;sendGame();
+  state.final=null;game={G:MJ.deal(0,Math.random,0,R,R.start),cids,log:[]};game.G.awaitRoll=true;selected=null;sendGame();
 }
 const isBot=c=>{const p=state.players.find(x=>x.cid===c);return !!(p&&(p.bot||p.away))};   // away players are played for until they rejoin
 // Keeps tiles that pair up or sit next to each other in a suit; throws the loneliest one.
@@ -840,6 +848,9 @@ function botTick(){
   clearTimeout(botT);
   if(!isHost||!game||game.G.over)return;
   const G=game.G,hid=G.hid,ms=window.BOT_MS!=null?window.BOT_MS:900+Math.random()*600;
+  if(G.awaitRoll){   // a computer dealer (or one who has stepped away) rolls after a moment
+    if(isBot(game.cids[G.dealer]))botT=setTimeout(()=>{if(game&&game.G.hid===hid&&game.G.awaitRoll){MJ.rollDice(game.G,game.G.dealer);sendGame()}},Math.min(1400,ms+500));
+    return}
   if(G.claim){   // bots with a call to make answer after a short think
     const bots=Object.keys(G.claim.opts).map(Number).filter(s=>!G.claim.resp[s]&&isBot(game.cids[s]));
     if(!bots.length)return;
@@ -893,6 +904,7 @@ function hostAct(c,d){
   if(d.a==='resp')err=MJ.respond(game.G,seat,d.r);
   else if(d.a==='win')err=MJ.selfWin(game.G,seat);
   else if(d.a==='fake')err=MJ.falseWin(game.G,seat);
+  else if(d.a==='roll')err=MJ.rollDice(game.G,seat);
   else if(d.a==='kong')err=MJ.declareKong(game.G,seat,d.k);
   if(!err)sendGame();
 }
@@ -903,7 +915,9 @@ function hostDiscard(c,id){
 let dealAnim=false,lastDrawn=null,meldN=0;
 function showGame(v){
   v.turnAt=v.turnLeft!=null?Date.now()+v.turnLeft:0;
-  const prev=gv;gv=v;if(v.note&&(!prev||!prev.note||prev.note.n!==v.note.n)&&!isHost)toast(v.note.m);if(v.fullRules&&!isHost)state.rules=v.fullRules;try{sfxView(prev,v)}catch(_){}try{celebrate(prev,v);showReact(v);kongToast(v);hapView(prev,v)}catch(_){}try{fxView(prev,v)}catch(e){console.warn(e)}if(v.hid!==curHid){try{diceRoll(v)}catch(_){}curHid=v.hid;handOrder=[];seenEvt=0;dealAnim=true}
+  const prev=gv;gv=v;if(v.note&&(!prev||!prev.note||prev.note.n!==v.note.n)&&!isHost)toast(v.note.m);if(v.fullRules&&!isHost)state.rules=v.fullRules;try{sfxView(prev,v)}catch(_){}try{celebrate(prev,v);showReact(v);kongToast(v);hapView(prev,v)}catch(_){}try{fxView(prev,v)}catch(e){console.warn(e)}const rolled=prev&&prev.hid===v.hid&&prev.awaitRoll&&!v.awaitRoll;
+  if(v.hid!==curHid){curHid=v.hid;handOrder=[];seenEvt=0;if(!v.awaitRoll){try{diceRoll(v)}catch(_){}dealAnim=true}}
+  if(rolled){try{diceRoll(v,true)}catch(_){}dealAnim=true}
   const mine=[...v.hand,v.drawn].filter(Boolean);
   if(!mine.some(t=>t.id===selected))selected=null;   // a tile picked out of turn stays picked
   if(v.canDiscard&&!(prev&&prev.canDiscard))earlyPick=selected;   // your turn began: the first tap on it will not throw it away
@@ -989,11 +1003,11 @@ function renderGame(){
   if(drag&&drag.on&&drag.ghost)drag.ghost.remove();drag=null;
   $('#hand').classList.toggle('free',!sortOn);
   $('#sortHint').hidden=sortOn;
-  const tiles=orderedHand(v).map((t,i)=>{const b=btn(t,!!v.drawn&&t.id===v.drawn.id);b.style.setProperty('--i',i);b.style.setProperty('--g',Math.min(3,i>>2));b.style.setProperty('--k',i&3);return b});
+  const tiles=v.awaitRoll?[]:orderedHand(v).map((t,i)=>{const b=btn(t,!!v.drawn&&t.id===v.drawn.id);b.style.setProperty('--i',i);b.style.setProperty('--g',Math.min(3,i>>2));b.style.setProperty('--k',i&3);return b});
   if(!dealAnim&&v.drawn&&v.drawn.id!==lastDrawn){const d=tiles.find(b=>+b.dataset.id===v.drawn.id);if(d)d.classList.add('arrive')}
   lastDrawn=v.drawn?v.drawn.id:null;
   $('#hand').replaceChildren(...tiles);
-  if(dealAnim){dealAnim=false;const h=$('#hand');h.classList.add('deal');clearTimeout(h._dt);h._dt=setTimeout(()=>h.classList.remove('deal'),2200)}
+  if(dealAnim){dealAnim=false;const h=$('#hand');h.classList.add('deal');clearTimeout(h._dt);h._dt=setTimeout(()=>h.classList.remove('deal'),2600)}
   renderReady(v);
 
   const sel=[...v.hand,v.drawn].find(t=>t&&t.id===selected);
@@ -1001,7 +1015,7 @@ function renderGame(){
   $('#gStatus').textContent=v.over?(v.over.type==='win'?'':v.over.type==='false'?'False win. This hand is over.':'The wall is empty, so this hand is a draw.')
     :myTurn?lastTxt+(hasMouse?'Your turn. Point at a tile and click it to discard.':sel?'Tap the raised tile again to discard it.':'Your turn. Tap a tile to select it, tap again to discard.')
     :lastTxt+`Waiting for ${v.players[v.turn]} to discard.`;
-  renderActs(v);renderMyMelds(v);renderReveal(v);showCall(v);syncHL();seenTag();
+  renderRoll(v);renderActs(v);renderMyMelds(v);renderReveal(v);showCall(v);syncHL();seenTag();
   $('#overBox').hidden=!(v.over&&isHost);
   $('#game').classList.toggle('over',!!v.over);   // the result screen takes over: hand and buttons tidy away
   $('.side').hidden=!v.over;   // the hint box only shows when a hand has ended
@@ -1224,7 +1238,7 @@ function renderReady(v){
   box.hidden=false;
 }
 function renderMyMelds(v){
-  const fl=matchMedia('(min-aspect-ratio:1/1)').matches?(v.flowers[v.me]||[]):[];
+  const fl=matchMedia('(min-aspect-ratio:1/1)').matches&&!v.awaitRoll?(v.flowers[v.me]||[]):[];
   const fg=fl.length?[(()=>{const g=el('div','mg fl');fl.forEach(t=>{const x=Tiles.el(t);x.dataset.k=t.k;g.append(x)});return g})()]:[];
   $('#myMelds').replaceChildren(...fg,...(v.melds[v.me]||[]).map(m=>{const g=el('div','mg');m.tiles.forEach(t=>{const x=Tiles.el(t);x.dataset.k=t.k;g.append(x)});return g}));
   const mine=v.melds[v.me]||[],gs=[...$('#myMelds').querySelectorAll('.mg:not(.fl)')];
@@ -1370,11 +1384,21 @@ function tickTurn(){
   if(v.turn===v.me){const b=el('span','tbar'+(sec<=3?' hurry':'')),i=el('i');i.style.width=(k*100)+'%';b.append(i);p.append(b)}
 }
 setInterval(tickTurn,200);
+// ---- Waiting for the dealer: they get a big button to roll; everyone else sees who we are waiting for.
+function renderRoll(v){
+  const box=$('#rollBox');
+  if(!v.awaitRoll||v.over){box.hidden=true;return}
+  box.hidden=false;
+  if(v.me===v.dealer){
+    if(!box.querySelector('button')){const b=el('button','rollbtn');b.append(el('span','dz','🎲'),el('b',null,'Roll the dice'),el('small',null,'You are the dealer'));
+      b.onclick=()=>{b.disabled=true;Haptic.buzz(1);act({a:'roll'})};box.replaceChildren(b)}
+  }else box.replaceChildren(el('div','rollwait',`${(v.avatars&&v.avatars[v.dealer])||''} Waiting for ${v.players[v.dealer]} to roll the dice…`.trim()));
+}
 // ---- Dealer's dice roll at the start of each hand: three dice tumble in from the dealer's side and settle.
 const PIPS={1:[5],2:[1,9],3:[1,5,9],4:[1,3,7,9],5:[1,3,5,7,9],6:[1,3,4,6,7,9]};
 function dieFace(d,n){d.replaceChildren(...[1,2,3,4,5,6,7,8,9].map(i=>{const p=el('i');if(PIPS[n].includes(i))p.className='on';if(n===1)p.classList.add('red');if(n===4&&PIPS[n].includes(i))p.classList.add('red');return p}))}
 function diceRoll(v){
-  if(!v.dice||v.over||v.discards.some(d=>d.length))return;   // only at a fresh deal, not when rejoining mid-hand
+  if(!v.dice||v.over||v.discards.some(d=>d.length)||v.awaitRoll)return;   // only at a fresh deal, not when rejoining mid-hand
   const roll=v.dice[0],sum=roll.reduce((a,b)=>a+b,0),r=(v.dealer-v.me+4)%4;
   const from=[[0,240],[260,0],[0,-240],[-260,0]][r];
   const box=el('div');box.id='dice';const row=el('div','dd');
