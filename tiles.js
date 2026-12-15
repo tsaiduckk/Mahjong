@@ -1,7 +1,9 @@
 /* Draws traditional mahjong tile faces as inline SVG (viewBox 44 x 60).
    Needs glyphs.js (character outlines) loaded first. */
 const Tiles = (() => {
-  const INK = '#1a1a1f', GREEN = '#2b5a2f', RED = '#cf2530', BLUE = '#16161a', IV = '#f5edd8';
+  const INK = '#1a1a1f', GREEN = '#2b5a2f', RED = '#cf2530', BLUE = '#16161a';
+  let IV = '#f5edd8';   // the tile face colour, used for cut-outs in the art (ivory or white)
+  const setFace = c => { IV = c; };
   const PINK = '#d8665c', DRED = '#8f1f1f', BROWN = '#5a3a22', DGREEN = '#143a1c';
   const NUMS = '一二三四伍六七八九';
 
@@ -276,5 +278,5 @@ const Tiles = (() => {
     return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 44 60" width="${w}" height="${h}"><defs>${defs}</defs>${body}</svg>`;
   }
 
-  return { el, svg, standalone, NAMES, setIndex };
+  return { el, svg, standalone, NAMES, setIndex, setFace };
 })();

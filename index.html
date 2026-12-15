@@ -225,7 +225,7 @@ body.ingame{background:radial-gradient(120% 90% at 50% 38%,var(--bg1) 0%,var(--b
   <div class="board" id="board" aria-label="Table">
     <canvas id="cv"></canvas><div id="plates"></div>
     <div class="gbar"><span id="gInfo"></span><span class="gtools"><button id="gMenu" class="link">Settings</button><button id="gLeave" class="link">Leave</button></span></div>
-    <div class="menu" id="menu" hidden><h3>Table</h3><div class="sw" id="swTable"></div><h3>Tile backs</h3><div class="sw" id="swBack"></div><h3>Hand</h3><div class="sortrow"><label class="switch"><input type="checkbox" id="sortOn"><span class="track"></span>Sort my tiles</label></div><div class="sortrow"><label class="switch"><input type="checkbox" id="idxOn"><span class="track"></span>Corner numbers on tiles</label></div><h3 class="landOnly">Table angle (landscape)</h3><div class="seg landOnly" id="tiltSeg"></div><h3>Rules</h3><button id="gRules" class="alt" style="width:100%;padding:10px">Table rules</button><h3>Sound</h3><div class="sortrow"><label class="switch"><input type="checkbox" id="sfxOn"><span class="track"></span>Sound effects</label></div><small style="opacity:.55">App version 45</small><small id="sortHint" hidden>Sorting is off: drag tiles to rearrange them.</small></div>
+    <div class="menu" id="menu" hidden><h3>Table</h3><div class="sw" id="swTable"></div><h3>Tile backs</h3><div class="sw" id="swBack"></div><h3>Tile faces</h3><div class="seg" id="faceSeg"></div><h3>Hand</h3><div class="sortrow"><label class="switch"><input type="checkbox" id="sortOn"><span class="track"></span>Sort my tiles</label></div><div class="sortrow"><label class="switch"><input type="checkbox" id="idxOn"><span class="track"></span>Corner numbers on tiles</label></div><h3 class="landOnly">Table angle (landscape)</h3><div class="seg landOnly" id="tiltSeg"></div><h3>Rules</h3><button id="gRules" class="alt" style="width:100%;padding:10px">Table rules</button><h3>Sound</h3><div class="sortrow"><label class="switch"><input type="checkbox" id="sfxOn"><span class="track"></span>Sound effects</label></div><small style="opacity:.55">App version 46</small><small id="sortHint" hidden>Sorting is off: drag tiles to rearrange them.</small></div>
     <div id="reveal" class="reveal" hidden></div><div id="myMelds" class="mymelds"></div><div id="acts" class="acts" hidden></div><div id="call" class="call" hidden></div>
     <div class="side">
       <p class="status" id="gStatus" role="status"></p>
@@ -240,12 +240,13 @@ body.ingame{background:radial-gradient(120% 90% at 50% 38%,var(--bg1) 0%,var(--b
 </main>
 
 <script src="https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js"></script>
-<script src="three.min.js?v=45"></script>
-<script src="scoring.js?v=45"></script>
-<script src="engine.js?v=45"></script>
-<script src="glyphs.js?v=45"></script>
-<script src="tiles.js?v=45"></script>
-<script src="board.js?v=45"></script>
+<script src="three.min.js?v=46"></script>
+<script src="scoring.js?v=46"></script>
+<script src="engine.js?v=46"></script>
+<script src="glyphs.js?v=46"></script>
+<script src="tiles.js?v=46"></script>
+<script src="tiles_bold.js?v=46"></script>
+<script src="board.js?v=46"></script>
 <script>
 const $=s=>document.querySelector(s);
 const WINDS=[['東','East'],['南','South'],['西','West'],['北','North']];
@@ -511,9 +512,9 @@ function orderedHand(v){
   tiles.forEach(t=>{if(!handOrder.includes(t.id))handOrder.push(t.id)});
   return handOrder.map(id=>byId.get(id));
 }
-let idxOn=store.get('idx')==='on';Tiles.setIndex(idxOn);
+let idxOn=store.get('idx')==='on';Tiles.setIndex(idxOn);TilesBold.setIndex(idxOn);
 $('#idxOn').checked=idxOn;
-$('#idxOn').onchange=e=>{idxOn=e.target.checked;store.set('idx',idxOn?'on':'off');Tiles.setIndex(idxOn);if(gv)renderGame();Board.refreshFaces()};
+$('#idxOn').onchange=e=>{idxOn=e.target.checked;store.set('idx',idxOn?'on':'off');Tiles.setIndex(idxOn);TilesBold.setIndex(idxOn);if(gv)renderGame();Board.refreshFaces()};
 $('#sortOn').checked=sortOn;
 $('#sortOn').onchange=e=>{
   sortOn=e.target.checked;store.set('sort',sortOn?'on':'off');
@@ -708,11 +709,15 @@ const BACKS=[
 // scale a #rrggbb colour brighter (>1) or darker (<1)
 const shade=(h,f)=>'#'+[1,3,5].map(i=>Math.max(0,Math.min(255,Math.round(parseInt(h.substr(i,2),16)*f))).toString(16).padStart(2,'0')).join('');
 let tableId=store.get('table')||'navy',backId=store.get('back')||'amber',tableC=store.get('tableC')||'#1b2a4e',backC=store.get('backC')||'#dba04a';
+const FACE_LOOK={white:{bg:'linear-gradient(158deg,#ffffff 0%,#f6f6f3 52%,#e4e4df 100%)',iv:'#fbfbf8'},ivory:{bg:'linear-gradient(158deg,#fcf7e8 0%,#f2e9cd 52%,#e4d8b4 100%)',iv:'#f5edd8'}};
+let faceId=FACE_LOOK[store.get('face')]?store.get('face'):'white';
+function drawFaceSeg(){const d=$('#faceSeg');d.replaceChildren(...[['white','White'],['ivory','Ivory']].map(([id,n])=>{const b=el('button',null,n);b.setAttribute('aria-pressed',String(id===faceId));b.onclick=()=>{faceId=id;store.set('face',id);applyLook();drawFaceSeg();if(gv)renderGame()};return b}))}
 function applyLook(){
+  {const F=FACE_LOOK[faceId];document.documentElement.style.setProperty('--face',F.bg);Tiles.setFace(F.iv);TilesBold.setFace(F.iv)}
   const felt=tableId==='custom'?tableC:(TABLES.find(x=>x.id===tableId)||TABLES[0]).c;
   const back=backId==='custom'?backC:(BACKS.find(x=>x.id===backId)||BACKS[0]).c,st=document.documentElement.style;
   st.setProperty('--bg1',shade(felt,1.25));st.setProperty('--bg2',shade(felt,.68));st.setProperty('--bg3',shade(felt,.34));st.setProperty('--edge',shade(back,.62));
-  Board.setTheme({felt,back});
+  Board.setTheme({felt,back,face:faceId});
   $('#swTable').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.id===tableId));
   $('#swBack').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.id===backId));
   $('#cTable').parentElement.classList.toggle('on',tableId==='custom');$('#cBack').parentElement.classList.toggle('on',backId==='custom');
@@ -735,7 +740,7 @@ $('#gRules').onclick=()=>{$('#menu').hidden=true;openRules()};
 $('#gMenu').onclick=e=>{e.stopPropagation();$('#menu').hidden=!$('#menu').hidden};
 $('#menu').onclick=e=>e.stopPropagation();
 document.addEventListener('click',e=>{if(!$('#menu').hidden&&!e.target.closest('#menu'))$('#menu').hidden=true});
-Board.init($('#board'),$('#cv'));buildSwatches();applyLook();
+Board.init($('#board'),$('#cv'));buildSwatches();applyLook();drawFaceSeg();
 $('#share').onclick=async()=>{
   const url=location.origin+location.pathname+'?join='+code,text=`Join my mahjong table. Code: ${code}`;
   try{if(navigator.share)await navigator.share({title:'Mahjong table',text,url});else{await navigator.clipboard.writeText(text+'\n'+url);$('#status').textContent='Invite copied.'}}catch(e){}

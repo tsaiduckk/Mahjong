@@ -63,7 +63,8 @@ const Board = (() => {
     const t2 = canvasTex(c); t2.wrapS = t2.wrapT = THREE.RepeatWrapping; t2.repeat.set(26, 26); return t2;
   }
 
-  let theme = { felt: '#1b2a4e', back: '#dba04a' };
+  let theme = { felt: '#1b2a4e', back: '#dba04a', face: 'white' };
+  const FACES = { white: { g: ['#ffffff', '#f6f6f3', '#e4e4df'], body: 0xf1f1ec }, ivory: { g: ['#fcf7e8', '#f2e9cd', '#e4d8b4'], body: 0xefe6cb } };
   function applyTheme() {
     if (!M.felt) return;
     if (M.felt.map) M.felt.map.dispose();
@@ -71,7 +72,10 @@ const Board = (() => {
     M.back.color.set(theme.back);
     render();
   }
-  function setTheme(th) { theme = Object.assign({}, theme, th); applyTheme(); }
+  function setTheme(th) {
+    const faceWas = theme.face; theme = Object.assign({}, theme, th); applyTheme();
+    if (theme.face !== faceWas && M.ivory) { M.ivory.color.setHex((FACES[theme.face] || FACES.white).body); refreshFaces(); }
+  }
 
   function loadFace(k, quiet) {                   // a tile face: body + the SVG art, as a texture
     return new Promise(res0 => {
@@ -80,12 +84,12 @@ const Board = (() => {
       const W2 = 396, H2 = 540, c = document.createElement('canvas'); c.width = W2; c.height = H2;
       setTimeout(() => res(c), 5000);
       const x = c.getContext('2d');
-      const g = x.createLinearGradient(0, 0, W2, H2); g.addColorStop(0, '#fcf7e8'); g.addColorStop(.52, '#f2e9cd'); g.addColorStop(1, '#e4d8b4');
+      const g = x.createLinearGradient(0, 0, W2, H2); const fc = (FACES[theme.face] || FACES.white).g; g.addColorStop(0, fc[0]); g.addColorStop(.52, fc[1]); g.addColorStop(1, fc[2]);
       x.fillStyle = g; x.fillRect(0, 0, W2, H2);
       const img = new Image();
       img.onload = () => { try { x.drawImage(img, 0, 0, W2, H2); } catch (e) { console.error(e); } res(c); };
       img.onerror = () => res(c);
-      img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(Tiles.standalone(k, W2, H2));
+      img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent((window.TilesBold || Tiles).standalone(k, W2, H2))   // table tiles use the bold faces;
     });
   }
 
@@ -97,7 +101,7 @@ const Board = (() => {
   }
 
   async function buildAssets() {
-    M.ivory = new THREE.MeshLambertMaterial({ color: 0xefe6cb, vertexColors: true });
+    M.ivory = new THREE.MeshLambertMaterial({ color: (FACES[theme.face] || FACES.white).body, vertexColors: true });
     M.back = new THREE.MeshLambertMaterial({ color: theme.back, vertexColors: true });
     M.felt = new THREE.MeshLambertMaterial({ map: feltTex(theme.felt) });
     M.gold = new THREE.MeshBasicMaterial({ color: 0xf0c75e, transparent: true, opacity: .95 });
