@@ -62,6 +62,68 @@ const Score = (() => {
     ['ruby', 'Ruby Dragon', '紅寶石', 13, 99],
     ['pearl', 'Pearl Dragon', '珍珠', 13, 99],
   ];
+  // ---------- what each hand is: a short description and, where it helps, example tiles ----------
+  // tiles: 0-8 characters 1-9, 9-17 dots 1-9, 18-26 bamboo 1-9, 27-30 E S W N, 31 red, 32 green, 33 white
+  const m = n => n - 1, p = n => 8 + n, b = n => 17 + n, E = 27, S = 28, W = 29, N = 30, RD = 31, GD = 32, WD = 33;
+  const x3 = k => [k, k, k];
+  const HELP = {
+    chicken: ['A complete hand with no scoring patterns at all.', [m(1), m(2), m(3), ...x3(p(4)), b(7), b(8), b(9), ...x3(N), p(5), p(5)]],
+    allSeq: ['Every set is a run (chow) and the pair is not an honour.', [m(1), m(2), m(3), m(4), m(5), m(6), p(2), p(3), p(4), b(6), b(7), b(8), p(9), p(9)]],
+    pair258: ['Your pair is a 2, 5 or 8.', [b(5), b(5)]],
+    allTrip: ['Every set is a pung or kong, no runs.', [...x3(m(2)), ...x3(p(5)), ...x3(b(8)), ...x3(E), RD, RD]],
+    allQuad: ['Four kongs.', null],
+    self: ['You draw the winning tile yourself.', null],
+    concealed: ['You claimed nothing from other players before winning on a discard.', null],
+    single: ['Only one tile could complete your hand.', null],
+    rob: ['You win on the tile another player adds to a shown pung to make a kong.', null],
+    moon: ['You win on the very last tile of the wall, or on the last discard.', null],
+    kongWin: ['Your winning tile is the replacement you draw after making a kong.', null],
+    fullConc: ['Nothing claimed from anyone and you draw the winning tile yourself.', null],
+    dKong: ['You make a kong, then another kong from its replacement, and win on the second replacement.', null],
+    green: ['A pung or kong of green dragons.', x3(GD)],
+    red: ['A pung or kong of red dragons.', x3(RD)],
+    white: ['A pung or kong of white dragons.', x3(WD)],
+    wind: ['A pung of the round wind or your own seat wind. Both at once count twice.', x3(E)],
+    simples: ['Only tiles 2 to 8: no 1s, 9s or honours.', [m(2), m(3), m(4), ...x3(p(5)), b(6), b(7), b(8), m(6), m(7), m(8), p(3), p(3)]],
+    lacking: ['Only two of the three suits, and no honours.', [m(1), m(2), m(3), ...x3(m(5)), p(4), p(5), p(6), p(7), p(8), p(9), m(9), m(9)]],
+    mixed: ['One suit plus honours.', [p(1), p(2), p(3), p(4), p(5), p(6), ...x3(p(7)), ...x3(E), RD, RD]],
+    full: ['Every tile from a single suit.', [b(1), b(2), b(3), b(3), b(4), b(5), ...x3(b(6)), b(7), b(8), b(9), b(2), b(2)]],
+    smallDragons: ['Pungs of two dragons and a pair of the third.', [...x3(RD), ...x3(GD), WD, WD]],
+    bigDragons: ['Pungs of all three dragons.', [...x3(RD), ...x3(GD), ...x3(WD)]],
+    smallWinds: ['Pungs of three winds and a pair of the fourth.', [...x3(E), ...x3(S), ...x3(W), N, N]],
+    allHonours: ['Only winds and dragons.', [...x3(E), ...x3(S), ...x3(RD), ...x3(GD), WD, WD]],
+    bigWinds: ['Pungs of all four winds.', [...x3(E), ...x3(S), ...x3(W), ...x3(N)]],
+    noFlowers: ['You finish without a single flower or season.', null],
+    seatFlower: ['Each flower or season whose number matches your seat (East 1, South 2, West 3, North 4).', [34, 38]],
+    allFlowers: ['All four flowers, or all four seasons.', [34, 35, 36, 37]],
+    sevenFlowers: ['You win the moment you collect a seventh flower or season.', null],
+    eightFlowers: ['All eight flowers and seasons. Replaces the other flower bonuses.', [34, 35, 36, 37, 38, 39, 40, 41]],
+    heaven: ['The dealer wins with the starting hand, before any discard.', null],
+    earth: ['A player wins on the dealer\'s very first discard.', null],
+    thirteen: ['One of each 1, 9, wind and dragon, plus one more of any of them.', [m(1), m(9), p(1), p(9), b(1), b(9), E, S, W, N, RD, GD, WD, WD]],
+    nineGates: ['1-1-1, 2 to 8, 9-9-9 in one suit, plus any tile of that suit.', [m(1), m(1), m(1), m(2), m(3), m(4), m(5), m(6), m(7), m(8), m(9), m(9), m(9), m(5)]],
+    doubleChow: ['The same run twice in the same suit.', [p(3), p(4), p(5), p(3), p(4), p(5)]],
+    minMaxChow: ['A 1-2-3 and a 7-8-9 run in the same suit.', [b(1), b(2), b(3), b(7), b(8), b(9)]],
+    minMaxPung: ['A pung of 1s and a pung of 9s in the same suit.', [...x3(m(1)), ...x3(m(9))]],
+    fourInOne: ['All four copies of one tile used across your sets, without making a kong.', [p(5), p(6), p(7), ...x3(p(6))]],
+    threeSeqPung: ['Pungs of three numbers in a row in one suit.', [...x3(m(3)), ...x3(m(4)), ...x3(m(5))]],
+    threeConc: ['Three pungs you drew yourself, none claimed.', null],
+    threeSuitsPung: ['A pung of the same number in all three suits.', [...x3(m(7)), ...x3(p(7)), ...x3(b(7))]],
+    threeSuitsChow: ['The same run in all three suits.', [m(4), m(5), m(6), p(4), p(5), p(6), b(4), b(5), b(6)]],
+    snake: ['1 to 9 straight in one suit, plus a set and a pair.', [b(1), b(2), b(3), b(4), b(5), b(6), b(7), b(8), b(9)]],
+    mixedOrphans: ['Every set and the pair has a 1, a 9 or an honour, with some honours.', [...x3(m(1)), ...x3(p(9)), ...x3(E), ...x3(RD), b(1), b(1)]],
+    pureOrphans: ['Every set and the pair has a 1 or a 9, and there are no honours.', [m(1), m(2), m(3), p(7), p(8), p(9), ...x3(b(1)), ...x3(m(9)), p(1), p(1)]],
+    fourSeqPung: ['Pungs of four numbers in a row in one suit.', [...x3(p(2)), ...x3(p(3)), ...x3(p(4)), ...x3(p(5))]],
+    doubleDouble: ['Two runs that each appear twice.', [m(2), m(3), m(4), m(2), m(3), m(4), b(6), b(7), b(8), b(6), b(7), b(8)]],
+    allConc: ['Four pungs, all drawn yourself.', null],
+    allTerminals: ['Only 1s and 9s.', [...x3(m(1)), ...x3(m(9)), ...x3(p(1)), ...x3(b(9)), p(9), p(9)]],
+    sevenPairs: ['Seven pairs, nothing claimed.', [m(2), m(2), m(7), m(7), p(3), p(3), p(8), p(8), b(5), b(5), E, E, RD, RD]],
+    allGreen: ['Only green tiles: bamboo 2, 3, 4, 6, 8 and the green dragon.', [b(2), b(3), b(4), b(2), b(3), b(4), ...x3(b(6)), ...x3(GD), b(8), b(8)]],
+    jade: ['Green dragon pung with pungs and a pair all in bamboo.', [...x3(GD), ...x3(b(2)), ...x3(b(5)), ...x3(b(9)), b(7), b(7)]],
+    ruby: ['Red dragon pung with pungs and a pair all in characters.', [...x3(RD), ...x3(m(2)), ...x3(m(5)), ...x3(m(9)), m(7), m(7)]],
+    pearl: ['White dragon pung with pungs and a pair all in dots.', [...x3(WD), ...x3(p(2)), ...x3(p(5)), ...x3(p(9)), p(7), p(7)]],
+  };
+  const TIER_NAME = { 0: 'Classic', 6: 'New 6', 18: 'New 18', 99: 'House' };
   const HANDS = {}; LIST.forEach(([id, en, zh, f, tier, limit]) => { HANDS[id] = { id, en, zh, f, tier, limit: !!limit }; });
 
   const STYLES = {
@@ -84,7 +146,7 @@ const Score = (() => {
     start: [500, 500, 500, 500], kongPay: false, dealerRotatesOnDraw: true,
     discardPay: 'discarder', discMult: 2, selfMult: 1, selfCap: 'hard',
     custom: {}, callTimer: 10,
-    length: 'full', multiWin: 'all', kongAmt: 8, botLevel: 'normal', falseWin: false, falsePay: 64, turnTimer: 20,
+    length: 'east', multiWin: 'all', kongAmt: 8, botLevel: 'normal', falseWin: false, falsePay: 64, turnTimer: 20,
   };
   function normRules(r) {
     const o = Object.assign({}, DEFAULTS, r || {});
@@ -105,15 +167,24 @@ const Score = (() => {
     if (!STYLES[o.style]) o.style = 'new6';
     if (!TABLES[o.table] && o.table !== 'custom') o.table = 'full';
     o.custom = Object.assign({}, o.custom || {});   // a copy, so editing one table's hands never touches the defaults
+    o.customOn = Object.assign({}, o.customOn || {});
     return o;
   }
 
   // the value of one hand under the chosen style (0 means it does not score)
   function hv(rules, id) {
     const h = HANDS[id];
-    if (rules.style === 'custom') { const v = rules.custom[id]; return v === undefined ? (h.tier <= 6 ? h.f : 0) : (+v || 0); }
+    if (rules.style === 'custom') return customOn(rules, id) ? customVal(rules, id) : 0;
     return h.tier <= STYLES[rules.style].tier ? h.f : 0;
   }
+  // custom tables: each hand has an on/off switch and its own faan (older tables used 0 for off)
+  function customOn(rules, id) {
+    const on = rules.customOn && rules.customOn[id];
+    if (on !== undefined) return !!on;
+    const v = rules.custom && rules.custom[id];
+    return v === undefined ? HANDS[id].tier <= 6 : +v > 0;
+  }
+  function customVal(rules, id) { const v = rules.custom && rules.custom[id]; return v === undefined || (+v === 0 && HANDS[id].f > 0 && (!rules.customOn || rules.customOn[id] === undefined)) ? HANDS[id].f : (+v || 0); }
   const tableOf = rules => rules.table === 'custom' ? rules.customTable : TABLES[rules.table];
   function units(rules, faan) {
     const t = tableOf(rules); let f = Math.max(0, Math.round(faan));
@@ -306,6 +377,6 @@ const Score = (() => {
     return d;
   }
 
-  return { LIST, HANDS, STYLES, TABLES, DEFAULTS, normRules, hv, units, limitFaan, structure, evaluate, meetsMin, pay, countsOf, orphansShape };
+  return { LIST, HANDS, HELP, TIER_NAME, customOn, customVal, STYLES, TABLES, DEFAULTS, normRules, hv, units, limitFaan, structure, evaluate, meetsMin, pay, countsOf, orphansShape };
 })();
 if (typeof module !== 'undefined') module.exports = Score;

@@ -38,7 +38,7 @@ button:disabled{opacity:.4;cursor:not-allowed}
 .code{display:flex;gap:10px;justify-content:center;margin:6px 0 24px}
 .code span{width:64px;height:84px;display:grid;place-items:center;font:700 44px var(--serif)}
 .seats{list-style:none;padding:0;margin:0 0 22px;display:grid;gap:12px}
-.seat{display:grid;grid-template-columns:54px 1fr;align-items:center;padding:12px 14px}
+.seat{display:grid;grid-template-columns:54px 1fr auto;align-items:center;padding:12px 14px;gap:0 8px}
 .seat.open{opacity:.4;box-shadow:0 3px 0 var(--jade)}
 .wind{font:700 34px var(--serif);color:var(--ink);text-align:center}
 .seat:first-child .wind{color:var(--red)}
@@ -130,7 +130,22 @@ body.ingame{background:radial-gradient(120% 90% at 50% 38%,var(--bg1) 0%,var(--b
 .rulesbox .slide{display:flex;flex-direction:column;gap:6px;width:100%}.rulesbox .slide b{font:600 13px system-ui;color:#ffd878}.rulesbox .slide input{width:100%;accent-color:#f0c75e}
 .rulesbox .grid{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
 .rulesbox .grid label{margin:0;font-size:11px;opacity:.8;text-align:center}
-.rulesbox .hl{display:grid;grid-template-columns:1fr 64px;gap:6px 10px;align-items:center;font-size:14px}
+.rulesbox details.hands{margin:6px 0 10px;border:1px solid rgba(255,255,255,.12);border-radius:12px;padding:8px 10px}
+.rulesbox details.hands summary{cursor:pointer;font-weight:700;padding:4px 0}
+.rulesbox .hsearch{width:100%;box-sizing:border-box;margin:8px 0;padding:9px 12px;border-radius:10px;border:1px solid rgba(255,255,255,.2);background:rgba(0,0,0,.25);color:inherit;font-size:16px}
+.rulesbox .hnote{opacity:.7;font-size:13px;margin:6px 0}
+.rulesbox .hrow{padding:8px 0;border-top:1px solid rgba(255,255,255,.08)}
+.rulesbox .hrow.off .hname,.rulesbox .hrow.off .hdesc,.rulesbox .hrow.off .heg{opacity:.45}
+.rulesbox .htop{display:flex;align-items:center;gap:10px}
+.rulesbox .htop .switch{flex:none;margin:0}
+.rulesbox .hname{flex:1;min-width:0;display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 7px}
+.rulesbox .hname b{font-size:14.5px}.rulesbox .hname .zh{font-family:var(--serif);opacity:.8;font-size:14px}
+.rulesbox .tag{font:700 10.5px system-ui,sans-serif;padding:1px 7px;border-radius:8px;letter-spacing:.02em;align-self:center}
+.rulesbox .tag.t0{background:rgba(255,255,255,.14)}.rulesbox .tag.t6{background:rgba(240,199,94,.25);color:#ffd878}.rulesbox .tag.t18{background:rgba(69,224,255,.2);color:#9ff0ff}.rulesbox .tag.t99{background:rgba(255,120,160,.22);color:#ffb3c9}
+.rulesbox .htop input[type=number]{width:58px;flex:none}
+.rulesbox .hf{flex:none;font:600 13px system-ui;opacity:.85;min-width:46px;text-align:right}
+.rulesbox .hdesc{display:block;margin:4px 0 0 58px;opacity:.8;font-size:12.5px;line-height:1.35}
+.rulesbox .heg{display:flex;flex-wrap:wrap;gap:1px;margin:5px 0 0 58px}.rulesbox .heg .mt{width:17px}
 .rulesbox .hl span i{opacity:.6;font-style:normal;margin-left:6px}
 .rulesbox.ro .seg button,.rulesbox.ro input,.rulesbox.ro .switch{pointer-events:none;opacity:.8}
 .rsum{text-align:center;font-size:13px;opacity:.8;margin:0 0 10px}
@@ -277,6 +292,18 @@ body.ingame{background:radial-gradient(120% 90% at 50% 38%,var(--bg1) 0%,var(--b
 .plate .tt{position:absolute;right:-7px;top:-9px;min-width:14px;text-align:center;padding:0 5px;border-radius:9px;background:#2a2410;border:1px solid rgba(255,216,120,.7);color:#ffd878;font:800 12px/18px system-ui,sans-serif;font-variant-numeric:tabular-nums}
 .plate .tbar{position:absolute;left:6px;right:6px;bottom:-1px;height:3px;border-radius:2px;background:rgba(255,255,255,.15);overflow:hidden}.plate .tbar i{display:block;height:100%;background:#ffd878}.plate .tbar.hurry i{background:#ff7a4a}
 .plate .tt.hurry{background:#3a1a10;border-color:#ff7a4a;color:#ff9a6a}
+/* ---- lobby ---- */
+.lobbycard{padding:16px}.lobbycard .seats{margin-bottom:14px}
+.seat select.lvl{font:600 13px system-ui,sans-serif;padding:6px 8px;border-radius:9px;border:1px solid rgba(27,42,31,.3);background:#fff;color:#1b2a1f}
+.seat select.lvl:disabled{opacity:.55}
+.seat .mkhost{font-size:13px;white-space:nowrap}.seat .mkhost.armed{color:#b8433a;font-weight:700}
+.quick{display:grid;gap:8px;margin:4px 0 12px;padding:10px 12px;border-radius:12px;background:rgba(0,0,0,.18)}
+.quick h3{margin:0 0 2px;font-size:13px;letter-spacing:.04em;text-transform:uppercase;opacity:.7;display:flex;justify-content:space-between}
+.quick h3 small{text-transform:none;letter-spacing:0;font-weight:500}
+.quick .qr{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.quick .qr>span{font-size:14px;opacity:.9;white-space:nowrap}
+.quick .seg{flex-wrap:nowrap}.quick .seg button{padding:6px 9px;font-size:13px}
+.quick.ro .seg{opacity:.5;pointer-events:none}
 /* ---- home screen ---- */
 body:not(.ingame){min-height:100vh;min-height:100dvh}
 html:has(body:not(.ingame)){background:var(--felt2)}
@@ -378,8 +405,10 @@ body.ingame #homeBg{display:none}
   <h1 id="tTitle">Your table</h1><p class="sub" id="tSub">Share this code. Four players needed.</p>
   <div id="final" class="final" hidden></div>
   <div class="code tile-row" id="codeTiles" aria-label="Table code"></div>
+  <div class="homecard lobbycard">
   <ul class="seats" id="seats"></ul>
   <p class="status" id="status"></p>
+  <div class="quick" id="quick"></div>
   <p class="rsum" id="rsum"></p>
   <div class="actions">
     <button id="rulesBtn" class="alt">Table rules</button>
@@ -387,6 +416,7 @@ body.ingame #homeBg{display:none}
     <button id="addBot" class="alt" hidden>Add a bot</button>
     <button id="delBot" class="link" hidden>Remove bots</button>
     <button id="start" hidden>Start game</button>
+  </div>
   </div>
   <p style="text-align:center;margin-top:10px"><button id="leave" class="link">Leave table</button></p>
 </section>
@@ -398,7 +428,7 @@ body.ingame #homeBg{display:none}
   <div class="board" id="board" aria-label="Table">
     <canvas id="cv"></canvas><div id="plates"></div>
     <div class="gbar"><span id="gInfo"></span><span class="gtools"><button id="gReact" class="link" aria-label="Quick reaction">😀</button><button id="gMute" class="link mute" aria-label="Mute sounds"></button><button id="gMenu" class="link">Settings</button><button id="gLeave" class="link">Leave</button></span></div>
-    <div class="menu" id="menu" hidden><h3>Table</h3><div class="sw" id="swTable"></div><h3>Tile backs</h3><div class="sw" id="swBack"></div><h3>Tile faces</h3><div class="seg" id="faceSeg"></div><h3>Hand</h3><div class="sortrow"><label class="switch"><input type="checkbox" id="sortOn"><span class="track"></span>Sort my tiles</label></div><div class="sortrow"><label class="switch"><input type="checkbox" id="idxOn"><span class="track"></span>Corner numbers on tiles</label></div><div class="sortrow"><label class="switch"><input type="checkbox" id="readyOn"><span class="track"></span>Show tiles I am waiting on</label></div><div class="sortrow"><label class="switch"><input type="checkbox" id="dragOn"><span class="track"></span>Drag tiles to rearrange my hand</label></div><h3 class="landOnly">Table angle (landscape)</h3><div class="seg landOnly" id="tiltSeg"></div><h3 class="hostOnly">Rules</h3><button id="gRules" class="alt hostOnly" style="width:100%;padding:10px">Table rules</button><h3>Sound</h3><div class="sortrow"><label class="switch"><input type="checkbox" id="sfxOn"><span class="track"></span>Sound effects</label></div><div class="sortrow"><label class="switch"><input type="checkbox" id="hapOn"><span class="track"></span>Vibration</label></div><div class="sortrow"><label class="switch"><input type="checkbox" id="musOn"><span class="track"></span>Background music</label></div><div class="musrow" id="musRow"><span>🔈</span><input type="range" id="musVol" min="0" max="1" step="0.05"><span>🔊</span></div><div class="musnow" id="musNow"></div><small style="opacity:.55">App version 73</small><small id="sortHint" hidden>Sorting is off: new tiles go on the end.</small></div>
+    <div class="menu" id="menu" hidden><h3>Table</h3><div class="sw" id="swTable"></div><h3>Tile backs</h3><div class="sw" id="swBack"></div><h3>Tile faces</h3><div class="seg" id="faceSeg"></div><h3>Hand</h3><div class="sortrow"><label class="switch"><input type="checkbox" id="sortOn"><span class="track"></span>Sort my tiles</label></div><div class="sortrow"><label class="switch"><input type="checkbox" id="idxOn"><span class="track"></span>Corner numbers on tiles</label></div><div class="sortrow"><label class="switch"><input type="checkbox" id="readyOn"><span class="track"></span>Show tiles I am waiting on</label></div><div class="sortrow"><label class="switch"><input type="checkbox" id="dragOn"><span class="track"></span>Drag tiles to rearrange my hand</label></div><h3 class="landOnly">Table angle (landscape)</h3><div class="seg landOnly" id="tiltSeg"></div><h3 class="hostOnly">Rules</h3><button id="gRules" class="alt hostOnly" style="width:100%;padding:10px">Table rules</button><h3>Sound</h3><div class="sortrow"><label class="switch"><input type="checkbox" id="sfxOn"><span class="track"></span>Sound effects</label></div><div class="sortrow"><label class="switch"><input type="checkbox" id="hapOn"><span class="track"></span>Vibration</label></div><div class="sortrow"><label class="switch"><input type="checkbox" id="musOn"><span class="track"></span>Background music</label></div><div class="musrow" id="musRow"><span>🔈</span><input type="range" id="musVol" min="0" max="1" step="0.05"><span>🔊</span></div><div class="musnow" id="musNow"></div><small style="opacity:.55">App version 74</small><small id="sortHint" hidden>Sorting is off: new tiles go on the end.</small></div>
     <div id="reveal" class="reveal" hidden></div><div id="myMelds" class="mymelds"></div><div id="ready" class="ready" hidden></div><div id="acts" class="acts" hidden></div><div id="rollBox" class="rollbox" hidden></div><div id="seenTag" class="seentag" hidden></div><div id="call" class="call" hidden></div>
     <div class="side">
       <p class="status" id="gStatus" role="status"></p>
@@ -413,13 +443,13 @@ body.ingame #homeBg{display:none}
 </main>
 
 <script src="https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js"></script>
-<script src="three.min.js?v=73"></script>
-<script src="scoring.js?v=73"></script>
-<script src="engine.js?v=73"></script>
-<script src="glyphs.js?v=73"></script>
-<script src="tiles.js?v=73"></script>
-<script src="tiles_bold.js?v=73"></script>
-<script src="board.js?v=73"></script>
+<script src="three.min.js?v=74"></script>
+<script src="scoring.js?v=74"></script>
+<script src="engine.js?v=74"></script>
+<script src="glyphs.js?v=74"></script>
+<script src="tiles.js?v=74"></script>
+<script src="tiles_bold.js?v=74"></script>
+<script src="board.js?v=74"></script>
 <script>
 const $=s=>document.querySelector(s);
 const WINDS=[['東','East'],['南','South'],['西','West'],['北','North']];
@@ -473,7 +503,7 @@ function drawCode(){const v=$('#code').value,f=document.activeElement===$('#code
 $('#code').oninput=e=>{e.target.value=e.target.value.toUpperCase().replace(/[^A-Z]/g,'').slice(0,4);drawCode()};
 $('#code').onfocus=$('#code').onblur=drawCode;$('#code').onkeydown=e=>{if(e.key==='Enter')$('#join').click()};drawCode();
 
-function show(id){['home','table','game'].forEach(s=>$('#'+s).hidden=s!==id);$('main').classList.toggle('wide',id==='game');$('main').classList.toggle('homev',id==='home');$('#homeBg').hidden=id!=='home';document.body.classList.toggle('ingame',id==='game')}
+function show(id){['home','table','game'].forEach(s=>$('#'+s).hidden=s!==id);$('main').classList.toggle('wide',id==='game');$('main').classList.toggle('homev',id!=='game');$('#homeBg').hidden=id==='game';document.body.classList.toggle('ingame',id==='game')}
 function err(m){$('#err').textContent=m||''}
 function myName(){const n=$('#name').value.trim();if(!n){err('Enter your name first.');$('#name').focus();return null}store.set('name',n);return n}
 
@@ -492,16 +522,17 @@ function createTable(name,restore,tries=0){
     if(restore){   // reopen the same table: everyone else counts as away until their phone reconnects
       state=restore.state;state.players.forEach(p=>{if(!p.bot&&p.cid!==cid)p.away=true});game=restore.game;
       if(game){show('game');sendGame()}else{show('table');render()}
-    }else{state={players:[{cid,name,avatar:myAvatar}],rules:loadRules()};show('table');render()}
+      if(!game)setTimeout(()=>{if(!isHost||game)return;const n0=state.players.length;state.players=state.players.filter(p=>p.bot||!p.away);if(state.players.length!==n0)broadcast()},30000);   // a lobby seat whose phone never comes back is freed
+    }else{state={players:[{cid,name,avatar:myAvatar}],rules:loadRules(),host:cid};show('table');render()}
     store.set('lastTable',JSON.stringify({code,cid,host:true,t:Date.now()}));keepAwake()});
   peer.on('disconnected',()=>{try{peer.reconnect()}catch(e){}});
   peer.on('connection',c=>{
     c.on('data',d=>{c.seen=Date.now();if(d.t==='hb')return;if(d.t==='discard'){hostDiscard(c.cid,d.id);return}if(d.t==='act'){hostAct(c.cid,d);return}if(d.t==='react'){hostReact(c.cid,d.r);return}if(d.t!=='hello')return;
       const known=state.players.find(p=>p.cid===d.cid);
       if(!known&&(state.players.length>=4||game)){c.send({t:'full'});setTimeout(()=>c.close(),300);return}
-      if(known){known.name=d.name;known.avatar=d.avatar||known.avatar}else state.players.push({cid:d.cid,name:d.name,avatar:d.avatar||botAvatar()});
+      const back=!!(known&&known.away);if(known){known.name=d.name;known.avatar=d.avatar||known.avatar;known.away=false}else state.players.push({cid:d.cid,name:d.name,avatar:d.avatar||botAvatar()});
       c.cid=d.cid;c.seen=Date.now();const olds=conns.filter(x=>x.cid===d.cid&&x!==c);conns=conns.filter(x=>x.cid!==d.cid);conns.push(c);olds.forEach(o=>{try{o.close()}catch(e){}});
-      if(game){const back=known&&known.away;if(known)known.away=false;if(back)note(known.name+' is back.');sendGame()}else broadcast()});
+      if(game){if(back)note(known.name+' is back.');sendGame()}else broadcast()});
     c.on('close',()=>dropConn(c));
   });
   peer.on('error',e=>{
@@ -532,7 +563,7 @@ function dropConn(c){
 let saveT=0;
 function saveHost(){if(!isHost)return;clearTimeout(saveT);saveT=setTimeout(saveNow,400)}
 function saveNow(){if(!isHost)return;try{store.set('hostSave',JSON.stringify({code,cid,practice,state:{players:state.players,rules:state.rules,final:state.final},game,t:Date.now()}))}catch(e){}}
-function broadcast(){conns.forEach(c=>c.open&&c.send({t:'state',code,players:state.players,notice:state.notice||'',rules:state.rules,final:state.final||null}));render();saveHost()}
+function broadcast(){conns.forEach(c=>c.open&&c.send({t:'state',code,players:state.players,notice:state.notice||'',rules:state.rules,final:state.final||null,host:hostCid()}));render();saveHost()}
 
 let reT=0,tries=0,everOpen=false;
 function joinTable(name,c,isRejoin){
@@ -551,6 +582,7 @@ function connectHost(name,onOpen){
   hc.on('open',()=>{hc.seen=Date.now();everOpen=true;tries=0;netBar('');onOpen&&onOpen();hc.send({t:'hello',cid,name,avatar:myAvatar})});
   hc.on('data',d=>{hc.seen=Date.now();if(d.t==='hb')return;
     if(d.t==='full')leave('That table is full.');
+    if(d.t==='handover'){if(d.to===cid){takeOver(d);return}state.host=d.to;const np=state.players.find(x=>x.cid===d.to);netBar(`${np?np.name:'Another player'} is the new host. Reconnecting…`);render();return}
     if(d.t==='state'){state=d;gv=null;selected=null;show('table');keepAwake();render()}
     if(d.t==='game')showGame(d.v)});
   hc.on('close',()=>{if(peer&&hostConn===hc)scheduleRejoin(name)});
@@ -592,10 +624,17 @@ function render(){
   const seats=$('#seats');seats.replaceChildren(...WINDS.map(([glyph,en],i)=>{
     const p=state.players[i],li=el('li','seat tile'+(p?'':' open'));
     const who=el('span');
-    if(p){const tags=[en,i===0?'Host':null,p.bot?'Bot':null,p.cid===cid?'You':null].filter(Boolean).join(' · ');
-      who.append(el('b',null,(p.avatar?p.avatar+' ':'')+p.name+(p.away?' (away)':'')),el('small',null,tags))}
+    const extra=[];
+    if(p){const tags=[en,p.cid===hostCid()?'Host':null,p.bot?'Bot':null,p.cid===cid?'You':null].filter(Boolean).join(' · ');
+      who.append(el('b',null,(p.avatar?p.avatar+' ':'')+p.name+(p.away?' (away)':'')),el('small',null,tags));
+      if(p.bot){   // each bot's level: the host picks, everyone else sees it greyed out
+        const sel=el('select','lvl');sel.setAttribute('aria-label',p.name+' difficulty');
+        [['easy','Easy'],['normal','Normal'],['hard','Hard']].forEach(([v,t])=>{const o=el('option',null,t);o.value=v;if((p.level||'normal')===v)o.selected=true;sel.append(o)});
+        sel.disabled=!isHost;sel.onchange=()=>{p.level=sel.value;broadcast()};extra.push(sel)}
+      else if(isHost&&!practice&&p.cid!==cid&&!p.away){const b=el('button','link mkhost'+(armedHost===p.cid?' armed':''),armedHost===p.cid?'Tap to confirm':'Make host');b.onclick=()=>handOver(p);extra.push(b)}}
     else who.append(el('b',null,'Open seat'),el('small',null,en));
-    li.append(el('span','wind',glyph),who);return li}));
+    li.append(el('span','wind',glyph),who,...extra);return li}));
+  renderQuick();
   const n=state.players.length;
   $('#status').textContent=state.notice||(n<4?`Waiting for players (${n} of 4)`:(isHost?'Everyone is here.':'Waiting for the host to start.'));
   $('#rsum').textContent=rulesLine(state.rules);$('#rulesBtn').textContent=isHost?'Table rules':'View table rules';
@@ -604,13 +643,47 @@ function render(){
   $('#addBot').hidden=!(isHost&&n<4);$('#delBot').hidden=!(isHost&&nb>0);$('#share').hidden=practice;
 }
 
+// ---- quick settings in the lobby: everyone sees them, only the host can change them
+function renderQuick(){
+  const box=$('#quick'),R=Score.normRules(state.rules),ro=!isHost;box.classList.toggle('ro',ro);
+  const set=patch=>{if(ro)return;const nr=Score.normRules(Object.assign({},state.rules,patch));state.rules=nr;saveRules(nr);if(patch.botLevel)setAllBots(patch.botLevel);if(conns.length)broadcast();else render()};
+  const seg=(label,items,cur,fn)=>{const r=el('div','qr'),d=el('div','seg');items.forEach(([v,t])=>{const b=el('button',null,t);b.type='button';b.disabled=ro;b.setAttribute('aria-pressed',String(cur===v));b.onclick=()=>fn(v);d.append(b)});r.append(el('span',null,label),d);return r};
+  const h=el('h3');h.append('Quick settings',el('small',null,ro?'Only the host can change these':''));
+  box.replaceChildren(h,
+    seg('Game length',[['east','East'],['half','E + S'],['full','Full']],R.length,v=>set({length:v})),
+    seg('Bot difficulty',[['easy','Easy'],['normal','Normal'],['hard','Hard']],(()=>{const ls=[...new Set(state.players.filter(p=>p.bot).map(p=>p.level||R.botLevel))];return ls.length>1?'mixed':ls[0]||R.botLevel})(),v=>set({botLevel:v})),   // no level lit when the bots differ
+    seg('Min. faan',[[0,'Off'],[1,'1'],[3,'3'],[5,'5']],R.minOn?R.min:0,v=>set(v?{minOn:true,min:v}:{minOn:false})),
+    seg('Turn timer',[[0,'Off'],[10,'10s'],[20,'20s'],[30,'30s']],R.turnTimer,v=>set({turnTimer:v})),
+    seg('Call timer',[[0,'Off'],[5,'5s'],[10,'10s'],[15,'15s']],R.callTimer,v=>set({callTimer:v})));
+}
+const hostCid=()=>state.host||(state.players[0]&&state.players[0].cid);
+// ---- handing the table to another player (lobby only). The table code belongs to the host's connection, so the old host
+// lets it go, the new host takes it over, and everyone else (the old host included) reconnects to it automatically.
+let armedHost=null;
+function handOver(p){
+  if(!isHost||game)return;
+  if(armedHost!==p.cid){armedHost=p.cid;render();setTimeout(()=>{if(armedHost===p.cid){armedHost=null;render()}},3000);return}
+  armedHost=null;state.host=p.cid;
+  const snap={code,players:state.players.map(x=>Object.assign({},x)),rules:state.rules,host:p.cid};
+  conns.forEach(c=>{if(c.open)try{c.send({t:'handover',to:p.cid,state:snap})}catch(e){}});
+  store.set('hostSave','');netBar(`Handing the table to ${p.name}…`);
+  const nm=myName0();
+  setTimeout(()=>{const old=peer;peer=null;conns=[];isHost=false;try{old.destroy()}catch(e){}joinTable(nm,code,true)},900);
+}
+function takeOver(d){   // this phone becomes the host
+  netBar('You are now the host. Setting up the table…');clearTimeout(reT);
+  const nm=myName0(),old=peer;hostConn=null;peer=null;try{old.destroy()}catch(e){}
+  setTimeout(()=>createTable(nm,{code:d.state.code,cid,state:{players:d.state.players,rules:d.state.rules,host:cid},game:null}),1200);
+}
 $('#create').onclick=()=>{const n=myName();if(n)createTable(n)};
 $('#join').onclick=()=>{const n=myName();if(!n)return;const c=$('#code').value;if(c.length!==4){err('Enter the 4-letter table code.');return}joinTable(n,c)};
 $('#leave').onclick=()=>leave();
 $('#start').onclick=startGame;
 // ---- table rules (host edits, everyone can read) ----
 const RULE_KEY='rules1';
-function loadRules(){let r=null;try{r=JSON.parse(store.get(RULE_KEY)||'null')}catch(e){}return Score.normRules(r)}
+function loadRules(){let r=null;try{r=JSON.parse(store.get(RULE_KEY)||'null')}catch(e){}
+  if(r&&!store.get('rulesV2')){r.length='east';store.set('rulesV2','1');saveRules(r)}   // the default became East round only: move saved tables over once
+  return Score.normRules(r)}
 function saveRules(r){store.set(RULE_KEY,JSON.stringify(r))}
 function rulesLine(r){if(!r)return '';r=Score.normRules(r);
   const st=Score.STYLES[r.style].name,tb=r.table==='full'?'all doubles':r.table==='half'?'half doubles':'custom table';
@@ -625,6 +698,33 @@ function openRules(){
   const row=(...k)=>{const d=el('div','rl');k.forEach(x=>d.append(x));return d};
   const note=t=>el('small',null,t);
   const num=(v,fn,min,max)=>{const i=el('input');i.type='number';i.inputMode='numeric';i.value=v;if(min!=null)i.min=min;if(max!=null)i.max=max;i.onchange=()=>{fn(Math.max(min==null?-1e9:min,Math.min(max==null?1e9:max,+i.value||0)));commit();draw()};return i};
+  // every hand with a switch, its faan, which style it comes from, what it is and example tiles; searchable
+  let q='',openList=null;   // null: open for Custom, closed otherwise, until the player opens or closes it
+  function handList(){
+    const custom=R.style==='custom',det=el('details','hands');det.open=!!q||(openList===null?custom:openList);det.ontoggle=()=>{openList=det.open};
+    det.append(el('summary',null,custom?'Hands: switch on or off and set the faan':'Hands in this style'));
+    if(!custom)det.append(el('p','hnote','Pick Custom above to switch hands on or off and change their faan.'));
+    const find=el('input','hsearch');find.type='search';find.placeholder='Search hands';find.value=q;find.setAttribute('aria-label','Search hands');
+    const list=el('div','hlist');
+    const rows=Score.LIST.map(([id,en,zh])=>{
+      const h=Score.HANDS[id],[desc,eg]=Score.HELP[id]||['',null],on=custom?Score.customOn(R,id):Score.hv(R,id)>0||id==='chicken';
+      const r=el('div','hrow'+(on?'':' off'));r.dataset.q=(en+' '+zh+' '+desc+' '+Score.TIER_NAME[h.tier]).toLowerCase();
+      const top=el('div','htop'),l=el('label','switch'),i=el('input');i.type='checkbox';i.checked=on;i.disabled=ro||!custom;
+      i.onchange=()=>{R.customOn[id]=i.checked;if(i.checked&&!(+R.custom[id]>0)&&h.f>0)R.custom[id]=h.f;commit();draw()};
+      l.append(i,el('span','track'));
+      const nm=el('span','hname');nm.append(el('b',null,en));if(zh)nm.append(el('span','zh',zh));nm.append(el('span','tag t'+h.tier,Score.TIER_NAME[h.tier]));
+      const f=custom?num(Score.customVal(R,id),n=>{R.custom[id]=n;R.customOn[id]=true},0,50):el('span','hf',on?(h.limit?'limit':Score.hv(R,id)+' faan'):'off');
+      if(custom&&!on)f.disabled=true;if(ro&&custom)f.disabled=true;
+      top.append(l,nm,f);r.append(top);
+      if(desc)r.append(el('small','hdesc',desc));
+      if(eg){const t=el('div','heg');eg.forEach(kk=>t.append(Tiles.el({id:-1,k:kk})));r.append(t)}
+      return r});
+    const filter=()=>{const w=q.trim().toLowerCase();let n=0;rows.forEach(r=>{const show=!w||r.dataset.q.includes(w);r.hidden=!show;if(show)n++});empty.hidden=n>0};
+    const empty=el('p','hnote','No hands match.');
+    find.oninput=()=>{q=find.value;filter()};
+    list.append(...rows,empty);det.append(find,list);filter();
+    return det;
+  }
   function draw(){
     const k=[];
     k.push(el('h2',null,ro?'Table rules':'Table rules'));
@@ -632,13 +732,10 @@ function openRules(){
     k.push(el('h3',null,'Game'));
     k.push(row(el('label',null,'Game length'),seg([['east','East only'],['half','East + South'],['full','All four winds']],R.length,v=>{R.length=v;commit()}),note({east:'One round: the game ends after the East round (about 4 hands or more).',half:'Half game: East and South rounds (about 8 hands or more).',full:'Full game: East, South, West and North rounds (about 16 hands or more).'}[R.length]+' The dealer keeps the deal while winning, so games can run longer.')));
     k.push(row(sw('Dealer passes the deal when the wall runs out',R.dealerRotatesOnDraw,v=>{R.dealerRotatesOnDraw=v;commit()}),note(R.dealerRotatesOnDraw?'A hand with no winner moves the deal to the next player.':'A hand with no winner is replayed with the same dealer.')));
-    k.push(row(el('label',null,'Computer players'),seg([['easy','Easy'],['normal','Normal'],['hard','Hard']],R.botLevel,v=>{R.botLevel=v;commit()}),note({easy:'Relaxed. Calls a lot and discards loosely.',normal:'Plays sensibly with a little randomness.',hard:'Works toward the fastest win, calls only when it helps, and avoids feeding winning tiles late in the hand.'}[R.botLevel])));
+    k.push(row(el('label',null,'Bot Difficulty'),seg([['easy','Easy'],['normal','Normal'],['hard','Hard']],R.botLevel,v=>{R.botLevel=v;setAllBots(v);commit()}),note({easy:'Relaxed. Calls a lot and discards loosely.',normal:'Plays sensibly with a little randomness.',hard:'Works toward the fastest win, calls only when it helps, and avoids feeding winning tiles late in the hand.'}[R.botLevel]+' Sets every bot; change one bot next to its name in the lobby.')));
     k.push(el('h3',null,'Hands'));
     k.push(row(seg(Object.keys(Score.STYLES).map(id=>[id,Score.STYLES[id].name]),R.style,v=>{R.style=v;commit()}),note(Score.STYLES[R.style].note+(R.style==='new18'||R.style==='house'?'. The extra hands are our best match to the TileBuddy list, so check them against your app.':''))));
-    if(R.style==='custom'){
-      const g=el('div','hl');Score.LIST.forEach(([id,en,zh])=>{g.append(el('span',null,en),num(Score.hv(R,id),n=>{R.custom[id]=n},0,50))});
-      k.push(row(note('Faan for every hand. 0 turns a hand off.'),g));
-    }
+    k.push(handList());
     k.push(el('h3',null,'Faan and limits'));
     k.push(row(el('div','t')));k[k.length-1].firstChild.append(sw('Max faan',R.capOn,v=>{R.capOn=v;commit()}));
     if(R.capOn)k.push(row(seg([8,10,13,15,30,50].map(n=>[n,String(n)]),R.cap,v=>{R.cap=v;commit()}),note('A hand never scores more than this.')));
@@ -685,12 +782,12 @@ $('#rulesBtn').onclick=openRules;
 
 $('#addBot').onclick=()=>{if(!isHost||state.players.length>=4)return;
   const used=state.players.filter(p=>p.bot).map(p=>p.name),nm=BOTS.find(b=>!used.includes(b))||'Bot';
-  state.players.push({cid:'bot-'+nm,name:nm,bot:true,avatar:botAvatar()});broadcast()};
+  state.players.push({cid:'bot-'+nm,name:nm,bot:true,avatar:botAvatar(),level:(state.rules&&state.rules.botLevel)||'normal'});broadcast()};
 $('#delBot').onclick=()=>{if(!isHost)return;state.players=state.players.filter(p=>!p.bot);broadcast()};
 $('#practice').onclick=()=>{const n=myName();if(!n)return;
   reset();practice=true;isHost=true;code='SOLO';
   state={players:[{cid,name:n,avatar:myAvatar}],rules:loadRules()};
-  BOTS.forEach(b=>state.players.push({cid:'bot-'+b,name:b,bot:true,avatar:botAvatar()}));
+  BOTS.forEach(b=>state.players.push({cid:'bot-'+b,name:b,bot:true,avatar:botAvatar(),level:(state.rules&&state.rules.botLevel)||'normal'}));
   store.set('lastTable',JSON.stringify({code,cid,host:true,t:Date.now()}));
   keepAwake();show('table');render();saveHost()};
 $('#gLeave').onclick=()=>{if(practice||confirm('Leave the game? It ends for everyone.'))leave()};
@@ -759,7 +856,7 @@ function startGame(){
   if(!isHost||state.players.length<4)return;
   const cids=MJ.shuffle(state.players.map(p=>p.cid));   // random seats: first is East and deals
   const R=Score.normRules(state.rules||loadRules());
-  state.final=null;game={G:MJ.deal(0,Math.random,0,R,R.start),cids,log:[]};game.G.awaitRoll=true;selected=null;sendGame();
+  state.final=null;game={G:MJ.deal(0,Math.random,0,R,R.start),cids,log:[],botLevels:cids.map(c=>{const p=state.players.find(x=>x.cid===c);return p&&p.bot?p.level||R.botLevel:null})};game.G.awaitRoll=true;selected=null;sendGame();
 }
 const isBot=c=>{const p=state.players.find(x=>x.cid===c);return !!(p&&(p.bot||p.away))};   // away players are played for until they rejoin
 // Keeps tiles that pair up or sit next to each other in a suit; throws the loneliest one.
@@ -814,9 +911,11 @@ function afterCall(G,seat,take,k){   // best shanten after calling and discardin
   const c=Array(34).fill(0);G.hands[seat].filter(t=>t.k<34).forEach(t=>c[t.k]++);take.forEach(x=>c[x]--);
   const m=G.melds[seat].length+1;let b=9;for(let i=0;i<34;i++){if(!c[i])continue;c[i]--;b=Math.min(b,shanten(c,m));c[i]++}return b;
 }
-const botLevel=G=>(G.rules&&G.rules.botLevel)||'normal';
+// each bot plays at its own level (set next to its name in the lobby); players who stepped away get the table's level
+const botLevel=(G,seat)=>(typeof game!=='undefined'&&game&&game.botLevels&&seat!=null&&game.botLevels[seat])||(G.rules&&G.rules.botLevel)||'normal';
+function setAllBots(v){state.players.forEach(p=>{if(p.bot)p.level=v});if(game)game.botLevels=game.cids.map(c=>{const p=state.players.find(x=>x.cid===c);return p&&p.bot?p.level||v:null})}
 function botPick(G,seat){
-  const lv=botLevel(G);if(lv==='hard')return botPickHard(G,seat);
+  const lv=botLevel(G,seat);if(lv==='hard')return botPickHard(G,seat);
   const noise=lv==='easy'?5:.8;
   const h=G.hands[seat].filter(t=>t.k<34),cnt=Array(34).fill(0);h.forEach(t=>cnt[t.k]++);
   let best=h[0],bs=1e9;
@@ -828,7 +927,7 @@ function botPick(G,seat){
 }
 // How a bot answers a call on someone's discard.
 function botCall(G,o,seat){
-  const k=G.claim.tile.k,lv=botLevel(G);
+  const k=G.claim.tile.k,lv=botLevel(G,seat);
   if(o.win)return{act:'win'};
   if(lv==='hard'&&seat!=null){
     const c=Array(34).fill(0);G.hands[seat].filter(t=>t.k<34).forEach(t=>c[t.k]++);
