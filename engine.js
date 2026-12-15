@@ -176,6 +176,7 @@ const MJ = (() => {
     const o = C.opts[seat];
     if (!o) return 'You cannot call this tile.';
     if (C.resp[seat]) return 'You already answered.';
+    (C.order = C.order || []).push(seat);   // the order answers arrived in
     const act = r && r.act;
     if (act === 'pass') C.resp[seat] = { act: 'pass' };
     else if (act === 'win' && o.win) C.resp[seat] = { act };
@@ -194,6 +195,15 @@ const MJ = (() => {
   function settle(G) {
     const C = G.claim; if (!C) return;
     const pending = Object.keys(C.opts).map(Number).filter(s => !C.resp[s]);
+    const mode = (G.rules && G.rules.multiWin) || 'all';
+    const wins = (C.order || []).filter(s => C.resp[s] && C.resp[s].act === 'win');
+    if (!C.rob && wins.length) {
+      if (mode === 'first') { G.claim = null; execute(G, wins[0], C); return; }   // the first Sik Wu tapped takes it
+      if (pending.some(s => C.opts[s].win)) return;                              // others may still win on this tile
+      G.claim = null;
+      if (wins.length === 1) { execute(G, wins[0], C); return; }
+      multiWin(G, wins.sort((a, b) => ((a - C.from + 4) % 4) - ((b - C.from + 4) % 4)), C); return;   // the discarder pays every winner
+    }
     let best = null;   // highest rank, nearest the discarder on a tie
     for (const s of Object.keys(C.resp).map(Number)) {
       const rr = respRank(C.resp[s]); if (!rr) continue;
@@ -216,6 +226,19 @@ const MJ = (() => {
     }
     if (!best) { drawFor(G, G.turn); return; }    // everyone passed
     execute(G, best.s, C);
+  }
+
+  // Two or more players win on the same discard: each is scored on their own hand and the discarder pays each one.
+  function multiWin(G, seats, C) {
+    const t = C.tile, from = C.from, disc = G.discards[from], di = disc.findIndex(x => x.id === t.id);
+    const tile = di >= 0 ? disc.splice(di, 1)[0] : { id: t.id, k: t.k };
+    G.last = null;
+    const results = seats.map(s => { const sc = evalFor(G, s, tile); return { winner: s, score: sc, pay: SC.pay(G.rules, sc, s, from, false) }; });
+    const pay = [0, 0, 0, 0]; results.forEach(r => r.pay.forEach((d, i) => { pay[i] += d; }));
+    G.chips = G.chips.map((c, i) => c + pay[i]);
+    G.hands[seats[0]].push(tile);   // the tile itself sits in the nearest winner's hand
+    G.over = { type: 'win', winner: seats[0], winners: seats, multi: results, from, self: false, tile: t.id, tileK: t.k, score: results[0].score, pay };
+    say(G, seats[0], 'win');
   }
 
   function takeFromHand(G, seat, kind, n, id) {
@@ -245,7 +268,19 @@ const MJ = (() => {
     G.melds[seat].push(meld);
     G.turn = seat; G.drawn = null; G.kongRep = 0;
     say(G, seat, r.act);
-    if (r.act === 'kong') kongDraw(G, seat);
+    if (r.act === 'kong') { kongPay(G, seat, 'exposed', from); kongDraw(G, seat); }
+  }
+
+  // Kong payments (if the table plays them): a concealed kong is paid 2x by each other player,
+  // a kong claimed off a discard 3x by the discarder alone, a kong added to a shown pung 1x by each other player.
+  function kongPay(G, seat, how, from) {
+    const R = G.rules; if (!R || !R.kongPay || !R.kongAmt) return;
+    const A = R.kongAmt, d = [0, 0, 0, 0];
+    if (how === 'exposed' && from != null) { d[from] -= 3 * A; d[seat] += 3 * A; }
+    else for (let s = 0; s < 4; s++) if (s !== seat) { const p = (how === 'concealed' ? 2 : 1) * A; d[s] -= p; d[seat] += p; }
+    G.chips = G.chips.map((c, i) => c + d[i]);
+    G.kongPaid = (G.kongPaid || [0, 0, 0, 0]).map((c, i) => c + d[i]);
+    G.kongNote = { n: ((G.kongNote && G.kongNote.n) || 0) + 1, seat, how, d };
   }
 
   // after any kong the player takes a replacement from the far end of the wall
@@ -276,6 +311,7 @@ const MJ = (() => {
     const pm = G.melds[seat].find(m => m.type === 'pung' && m.k === k);
     pm.tiles.push(...takeFromHand(G, seat, k, 1)); pm.type = 'kong';
     G.drawn = null; say(G, seat, 'kong');
+    kongPay(G, seat, 'added');
     kongDraw(G, seat);
   }
   function declareKong(G, seat, k) {
@@ -291,6 +327,7 @@ const MJ = (() => {
     } else {
       G.melds[seat].push({ type: 'kong', k, tiles: takeFromHand(G, seat, k, 4), concealed: true });
       G.drawn = null; say(G, seat, 'kong');
+      kongPay(G, seat, 'concealed');
       kongDraw(G, seat);
     }
     return null;
@@ -299,10 +336,11 @@ const MJ = (() => {
   // The next hand. The dealer stays after winning (and after a draw unless the table rotates on a draw);
   // otherwise the deal passes on. Returns null once all four rounds have been played.
   function nextDeal(G, rnd = Math.random) {
-    const stay = !G.over ? true : G.over.type === 'draw' ? !G.rules.dealerRotatesOnDraw : G.over.winner === G.dealer;
+    const stay = !G.over ? true : G.over.type === 'draw' ? !G.rules.dealerRotatesOnDraw : (G.over.winners || [G.over.winner]).includes(G.dealer);
     let dealer = G.dealer, wind = G.wind;
     if (!stay) { dealer = NEXT(dealer); if (dealer === 0) wind++; }
-    if (wind > 3) return null;
+    const last = { east: 0, half: 1, full: 3 }[(G.rules && G.rules.length) || 'full'];   // East only, East and South, or all four winds
+    if (wind > last) return null;
     return deal(dealer, rnd, wind, G.rules, G.chips);
   }
 
@@ -326,7 +364,7 @@ const MJ = (() => {
       hand: mine, drawn, counts: G.hands.map(h => h.length),
       flowers: G.flowers, discards: G.discards,
       melds: G.melds.map((ms, s) => ms.map(m => (m.concealed && s !== seat && !G.over) ? { type: 'kong', concealed: true, k: null, tiles: m.tiles.map(t => ({ id: t.id, k: null })) } : m)),
-      last: G.last, over: G.over, evt: G.evt, chips: G.chips,
+      last: G.last, over: G.over, evt: G.evt, chips: G.chips, kongNote: G.kongNote || null, kongPaid: G.kongPaid || null,
       rules: { style: G.rules.style, table: G.rules.table, min: G.rules.minOn ? G.rules.min : 0, cap: G.rules.capOn ? G.rules.cap : 0 },
       canDiscard: canDiscard(G, seat), acts: turnActions(G, seat),
       claim: C ? { tile: C.tile, from: C.from, rob: !!C.rob, mine: C.opts[seat] && !C.resp[seat] ? C.opts[seat] : null, waiting: Object.keys(C.opts).map(Number).filter(s => !C.resp[s]) } : null,

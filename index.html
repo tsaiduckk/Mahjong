@@ -138,6 +138,7 @@ body.ingame{background:radial-gradient(120% 90% at 50% 38%,var(--bg1) 0%,var(--b
 .reveal .rs div{display:flex;justify-content:space-between;gap:10px}
 .reveal .rs .tot{border-top:1px solid rgba(255,255,255,.25);padding-top:4px;margin-top:2px;font-weight:700;color:#ffd878}
 .reveal .rs .lim{color:#ffd878;font-size:11px;margin-left:4px}
+.reveal .rs .who{font:700 13px system-ui,sans-serif;color:#f0c75e;margin:2px 0 4px}
 .reveal .pay{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;text-align:center;font:600 12px system-ui,sans-serif}
 .reveal .pay div{padding:5px 2px;border-radius:8px;background:rgba(255,255,255,.07)}
 .reveal .pay .p{color:#8ee6a8}.reveal .pay .m{color:#ff9d92}
@@ -208,6 +209,31 @@ body.ingame{background:radial-gradient(120% 90% at 50% 38%,var(--bg1) 0%,var(--b
 @media (max-aspect-ratio:1/1){.ready{bottom:auto;top:auto;left:10px;bottom:calc(var(--hh,70px) + 52px)}}
 .plate.away{opacity:.5}
 /* motion: the deal, a fresh draw, a called set */
+/* win celebration */
+#cele{position:fixed;inset:0;z-index:60;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;background:radial-gradient(ellipse at center,rgba(46,28,4,.93),rgba(4,6,14,.96));-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);animation:celeIn .25s ease-out;overflow:hidden;cursor:pointer}
+#cele.out{animation:celeOut .35s ease-in forwards}
+#cele .ct{font:800 clamp(56px,16vmin,120px)/1 var(--serif,serif);color:#ffd878;text-shadow:0 0 24px rgba(255,190,60,.75),0 4px 14px rgba(0,0,0,.8);animation:celePop .6s cubic-bezier(.2,1.6,.4,1) both}
+#cele .cs{font:700 clamp(18px,4.4vmin,26px) system-ui,sans-serif;color:#fff;text-shadow:0 2px 8px #000;animation:fadeUp .4s .25s both}
+#cele .ch{display:flex;gap:2px;flex-wrap:wrap;justify-content:center;max-width:94vw;padding:0 8px}
+#cele .ch .mt{width:min(38px,calc((100vw - 44px)/14.4),7vh);animation:dealIn .35s both;animation-delay:calc(.45s + var(--i)*45ms)}
+#cele .ch .gap{width:10px}
+#cele .cf{font:800 clamp(26px,7vmin,44px) system-ui,sans-serif;color:#ffe9a8;animation:fadeUp .4s 1s both;font-variant-numeric:tabular-nums}
+#cele .cf small{font-size:.5em;opacity:.8;margin-left:8px}
+#cele .tap{position:absolute;bottom:max(14px,env(safe-area-inset-bottom));font:500 12px system-ui;color:#fff;opacity:.5}
+#cele i{position:absolute;left:50%;top:42%;width:9px;height:14px;border-radius:2px;opacity:0;animation:conf 1.6s cubic-bezier(.15,.7,.4,1) forwards;animation-delay:var(--d)}
+@keyframes conf{0%{opacity:1;transform:translate(-50%,-50%) rotate(0)}100%{opacity:0;transform:translate(calc(-50% + var(--x)),calc(-50% + var(--y))) rotate(var(--r))}}
+@keyframes celeIn{from{opacity:0}to{opacity:1}}
+@keyframes celeOut{to{opacity:0}}
+@keyframes celePop{from{opacity:0;transform:scale(.3) rotate(-8deg)}to{opacity:1;transform:none}}
+@keyframes fadeUp{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+/* quick reactions */
+#reactTray{position:fixed;z-index:40;display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end;max-width:min(320px,92vw);padding:8px;background:rgba(12,20,44,.95);border:1px solid rgba(160,180,230,.3);border-radius:14px;box-shadow:0 8px 24px rgba(0,0,0,.5)}
+#reactTray button{background:rgba(255,255,255,.08);border:0;border-radius:10px;padding:7px 10px;color:#fff;font:600 14px system-ui,sans-serif;min-width:42px}
+#reactTray button.e{font-size:22px;padding:4px 8px}
+.bubble{position:fixed;z-index:45;pointer-events:none;padding:5px 11px;border-radius:14px;background:#fff;color:#14203f;font:700 14px system-ui,sans-serif;box-shadow:0 4px 14px rgba(0,0,0,.45);white-space:nowrap;animation:bub 2.4s ease-out forwards}
+.bubble.e{font-size:30px;padding:2px 8px;background:rgba(255,255,255,.92)}
+.bubble.hurry{background:#ffcf5a}
+@keyframes bub{0%{opacity:0;transform:translate(-50%,6px) scale(.6)}12%{opacity:1;transform:translate(-50%,0) scale(1.08)}20%{transform:translate(-50%,0) scale(1)}80%{opacity:1}100%{opacity:0;transform:translate(-50%,-14px)}}
 @keyframes dealIn{from{opacity:0;transform:translateY(-26px) scale(.85)}to{opacity:1;transform:none}}
 @keyframes drawIn{from{opacity:0;transform:translateY(-34px)}to{opacity:1;transform:none}}
 @keyframes setIn{from{opacity:0;transform:translateY(-14px) scale(.7)}to{opacity:1;transform:none}}
@@ -285,8 +311,8 @@ body.ingame{background:radial-gradient(120% 90% at 50% 38%,var(--bg1) 0%,var(--b
 <section id="game" hidden>
   <div class="board" id="board" aria-label="Table">
     <canvas id="cv"></canvas><div id="plates"></div>
-    <div class="gbar"><span id="gInfo"></span><span class="gtools"><button id="gMute" class="link mute" aria-label="Mute sounds"></button><button id="gMenu" class="link">Settings</button><button id="gLeave" class="link">Leave</button></span></div>
-    <div class="menu" id="menu" hidden><h3>Table</h3><div class="sw" id="swTable"></div><h3>Tile backs</h3><div class="sw" id="swBack"></div><h3>Tile faces</h3><div class="seg" id="faceSeg"></div><h3>Hand</h3><div class="sortrow"><label class="switch"><input type="checkbox" id="sortOn"><span class="track"></span>Sort my tiles</label></div><div class="sortrow"><label class="switch"><input type="checkbox" id="idxOn"><span class="track"></span>Corner numbers on tiles</label></div><div class="sortrow"><label class="switch"><input type="checkbox" id="readyOn"><span class="track"></span>Show tiles I am waiting on</label></div><h3 class="landOnly">Table angle (landscape)</h3><div class="seg landOnly" id="tiltSeg"></div><h3>Rules</h3><button id="gRules" class="alt" style="width:100%;padding:10px">Table rules</button><h3>Sound</h3><div class="sortrow"><label class="switch"><input type="checkbox" id="sfxOn"><span class="track"></span>Sound effects</label></div><small style="opacity:.55">App version 59</small><small id="sortHint" hidden>Sorting is off: drag tiles to rearrange them.</small></div>
+    <div class="gbar"><span id="gInfo"></span><span class="gtools"><button id="gReact" class="link" aria-label="Quick reaction">😀</button><button id="gMute" class="link mute" aria-label="Mute sounds"></button><button id="gMenu" class="link">Settings</button><button id="gLeave" class="link">Leave</button></span></div>
+    <div class="menu" id="menu" hidden><h3>Table</h3><div class="sw" id="swTable"></div><h3>Tile backs</h3><div class="sw" id="swBack"></div><h3>Tile faces</h3><div class="seg" id="faceSeg"></div><h3>Hand</h3><div class="sortrow"><label class="switch"><input type="checkbox" id="sortOn"><span class="track"></span>Sort my tiles</label></div><div class="sortrow"><label class="switch"><input type="checkbox" id="idxOn"><span class="track"></span>Corner numbers on tiles</label></div><div class="sortrow"><label class="switch"><input type="checkbox" id="readyOn"><span class="track"></span>Show tiles I am waiting on</label></div><div class="sortrow"><label class="switch"><input type="checkbox" id="dragOn"><span class="track"></span>Drag tiles to rearrange my hand</label></div><h3 class="landOnly">Table angle (landscape)</h3><div class="seg landOnly" id="tiltSeg"></div><h3>Rules</h3><button id="gRules" class="alt" style="width:100%;padding:10px">Table rules</button><h3>Sound</h3><div class="sortrow"><label class="switch"><input type="checkbox" id="sfxOn"><span class="track"></span>Sound effects</label></div><small style="opacity:.55">App version 60</small><small id="sortHint" hidden>Sorting is off: new tiles go on the end.</small></div>
     <div id="reveal" class="reveal" hidden></div><div id="myMelds" class="mymelds"></div><div id="ready" class="ready" hidden></div><div id="acts" class="acts" hidden></div><div id="call" class="call" hidden></div>
     <div class="side">
       <p class="status" id="gStatus" role="status"></p>
@@ -301,13 +327,13 @@ body.ingame{background:radial-gradient(120% 90% at 50% 38%,var(--bg1) 0%,var(--b
 </main>
 
 <script src="https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js"></script>
-<script src="three.min.js?v=59"></script>
-<script src="scoring.js?v=59"></script>
-<script src="engine.js?v=59"></script>
-<script src="glyphs.js?v=59"></script>
-<script src="tiles.js?v=59"></script>
-<script src="tiles_bold.js?v=59"></script>
-<script src="board.js?v=59"></script>
+<script src="three.min.js?v=60"></script>
+<script src="scoring.js?v=60"></script>
+<script src="engine.js?v=60"></script>
+<script src="glyphs.js?v=60"></script>
+<script src="tiles.js?v=60"></script>
+<script src="tiles_bold.js?v=60"></script>
+<script src="board.js?v=60"></script>
 <script>
 const $=s=>document.querySelector(s);
 const WINDS=[['東','East'],['南','South'],['西','West'],['北','North']];
@@ -316,6 +342,21 @@ const store={get(k){try{return localStorage.getItem(k)}catch(e){return null}},se
 let cid=(()=>{try{let v=sessionStorage.getItem('cid');if(!v){v=Math.random().toString(36).slice(2,10);sessionStorage.setItem('cid',v)}return v}catch(e){return Math.random().toString(36).slice(2,10)}})();
 const CFG={config:{iceServers:[{urls:'stun:stun.l.google.com:19302'},{urls:'stun:stun1.l.google.com:19302'},{urls:'stun:global.stun.twilio.com:3478'},{urls:'stun:stun.cloudflare.com:3478'}]}};
 if(window.PEER_CFG)Object.assign(CFG,window.PEER_CFG);   // lets a local test server stand in for the public one
+// Relay (TURN) for networks that block direct phone-to-phone links, such as some cellular carriers and VPNs.
+// Free Metered Open Relay account: put the app name (xxx in xxx.metered.live) and the API key here.
+const TURN={app:'',key:''};
+const relayReady=(async()=>{
+  const app=store.get('turnApp')||TURN.app,key=store.get('turnKey')||TURN.key;if(!app||!key)return false;
+  try{
+    let ice=null;const c=JSON.parse(store.get('turnIce')||'null');
+    if(c&&c.app===app&&Date.now()-c.t<6*3600e3)ice=c.ice;
+    else{const ac=new AbortController();setTimeout(()=>ac.abort(),4000);
+      const r=await fetch(`https://${app}.metered.live/api/v1/turn/credentials?apiKey=${encodeURIComponent(key)}`,{signal:ac.signal});
+      if(!r.ok)return false;ice=await r.json();store.set('turnIce',JSON.stringify({app,t:Date.now(),ice}))}
+    if(Array.isArray(ice)&&ice.length){CFG.config.iceServers=[...CFG.config.iceServers.filter(x=>!/^turns?:/.test([].concat(x.urls)[0])),...ice];return true}
+  }catch(e){}
+  return false;
+})();
 let peer,conns=[],hostConn,isHost=false,code='',state={players:[]},wake=null;
 let hostRules=null;
 let game=null,gv=null,selected=null,practice=false,botT=0;
@@ -356,7 +397,7 @@ function createTable(name,restore,tries=0){
     store.set('lastTable',JSON.stringify({code,cid,host:true,t:Date.now()}));keepAwake()});
   peer.on('disconnected',()=>{try{peer.reconnect()}catch(e){}});
   peer.on('connection',c=>{
-    c.on('data',d=>{c.seen=Date.now();if(d.t==='hb')return;if(d.t==='discard'){hostDiscard(c.cid,d.id);return}if(d.t==='act'){hostAct(c.cid,d);return}if(d.t!=='hello')return;
+    c.on('data',d=>{c.seen=Date.now();if(d.t==='hb')return;if(d.t==='discard'){hostDiscard(c.cid,d.id);return}if(d.t==='act'){hostAct(c.cid,d);return}if(d.t==='react'){hostReact(c.cid,d.r);return}if(d.t!=='hello')return;
       const known=state.players.find(p=>p.cid===d.cid);
       if(!known&&(state.players.length>=4||game)){c.send({t:'full'});setTimeout(()=>c.close(),300);return}
       if(known){known.name=d.name;known.avatar=d.avatar||known.avatar}else state.players.push({cid:d.cid,name:d.name,avatar:d.avatar||botAvatar()});
@@ -469,7 +510,7 @@ function loadRules(){let r=null;try{r=JSON.parse(store.get(RULE_KEY)||'null')}ca
 function saveRules(r){store.set(RULE_KEY,JSON.stringify(r))}
 function rulesLine(r){if(!r)return '';r=Score.normRules(r);
   const st=Score.STYLES[r.style].name,tb=r.table==='full'?'all doubles':r.table==='half'?'half doubles':'custom table';
-  return `${st} · ${tb} · ${r.minOn?r.min+' faan to win':'no minimum'} · ${r.capOn?'capped at '+r.cap:'no cap'} · ${r.callTimer?r.callTimer+' s to call':'no call timer'}`}
+  return `${st} · ${tb} · ${r.minOn?r.min+' faan to win':'no minimum'} · ${r.capOn?'capped at '+r.cap:'no cap'} · ${r.callTimer?r.callTimer+' s to call':'no call timer'} · ${{east:'East round only',half:'East + South',full:'all four winds'}[r.length]}${r.kongPay?' · kongs pay':''}`}
 function openRules(){
   const box=$('#rulesBox'),ro=!isHost;let R=Score.normRules(state.rules);box.className='rulesbox'+(ro?' ro':'');
   const inGame=!!game;
@@ -484,6 +525,10 @@ function openRules(){
     const k=[];
     k.push(el('h2',null,ro?'Table rules':'Table rules'));
     k.push(note(ro?'Set by the host. You can read them here.':inGame?'Changes take effect right away for scoring. Flowers and seasons apply from the next hand.':'Your changes apply to the next game you start. Everyone sees the same rules.'));
+    k.push(el('h3',null,'Game'));
+    k.push(row(el('label',null,'Game length'),seg([['east','East only'],['half','East + South'],['full','All four winds']],R.length,v=>{R.length=v;commit()}),note({east:'One round: the game ends after the East round (about 4 hands or more).',half:'Half game: East and South rounds (about 8 hands or more).',full:'Full game: East, South, West and North rounds (about 16 hands or more).'}[R.length]+' The dealer keeps the deal while winning, so games can run longer.')));
+    k.push(row(sw('Dealer passes the deal when the wall runs out',R.dealerRotatesOnDraw,v=>{R.dealerRotatesOnDraw=v;commit()}),note(R.dealerRotatesOnDraw?'A hand with no winner moves the deal to the next player.':'A hand with no winner is replayed with the same dealer.')));
+    k.push(row(el('label',null,'Computer players'),seg([['easy','Easy'],['normal','Normal'],['hard','Hard']],R.botLevel,v=>{R.botLevel=v;commit()}),note({easy:'Relaxed. Calls a lot and discards loosely.',normal:'Plays sensibly with a little randomness.',hard:'Works toward the fastest win, calls only when it helps, and avoids feeding winning tiles late in the hand.'}[R.botLevel])));
     k.push(el('h3',null,'Hands'));
     k.push(row(seg(Object.keys(Score.STYLES).map(id=>[id,Score.STYLES[id].name]),R.style,v=>{R.style=v;commit()}),note(Score.STYLES[R.style].note+(R.style==='new18'||R.style==='house'?'. The extra hands are our best match to the TileBuddy list, so check them against your app.':''))));
     if(R.style==='custom'){
@@ -499,6 +544,7 @@ function openRules(){
     k.push(row(sw('Flowers and seasons',R.flowers,v=>{R.flowers=v;commit()}),note('Off removes all 8 from the wall.')));
     k.push(el('h3',null,'Calls'));
     k.push(row(el('label',null,'Call timer'),seg([[0,'Off'],[5,'5 s'],[10,'10 s'],[15,'15 s'],[20,'20 s'],[30,'30 s']],R.callTimer,v=>{R.callTimer=v;commit()}),note(R.callTimer?'If nobody answers a Pung, Chi, Kong or Sik Wu prompt in time, it passes for them.':'Call prompts wait as long as it takes.')));
+    k.push(row(el('label',null,'Two or more Sik Wu on one discard'),seg([['all','Everyone wins'],['first','First to tap wins']],R.multiWin,v=>{R.multiWin=v;commit()}),note(R.multiWin==='all'?'Every player who calls Sik Wu wins, and the discarder pays each of them.':'Only the first player to tap Sik Wu wins. Speed counts.')));
     k.push(el('h3',null,'Payment'));
     k.push(row(el('label',null,'Who pays on a discard'),seg([['discarder','Discarder only'],['all','All pay']],R.discardPay,v=>{R.discardPay=v;commit()})));
     k.push(row(el('label',null,'Discarder pays'),seg([[.5,'×0.5'],[1,'×1'],[2,'×2']],R.discMult,v=>{R.discMult=v;commit()})));
@@ -508,8 +554,8 @@ function openRules(){
     const tb=R.table==='custom'?R.customTable:Score.TABLES[R.table];
     if(R.table==='custom'){const g=el('div','grid');tb.forEach((v,i)=>{const c=el('div');c.append(el('label',null,i+' faan'),num(v,n=>{R.customTable[i]=n},0,100000));g.append(c)});k.push(row(g))}
     else k.push(row(note(tb.map((v,i)=>`${i}f=${v}`).join('  '))));
-    k.push(row(note('Kongs earn no extra points. Dealer rotates after a draw: '+(R.dealerRotatesOnDraw?'yes':'no')+'.')));
-    k.push(row(sw('Dealer rotates on a draw',R.dealerRotatesOnDraw,v=>{R.dealerRotatesOnDraw=v;commit()})));
+    k.push(row(sw('Extra payments for kongs',R.kongPay,v=>{R.kongPay=v;if(v&&!R.kongAmt)R.kongAmt=8;commit()}),note(R.kongPay?'Paid the moment the kong is made, win or lose.':'Kongs earn nothing extra until the hand is won.')));
+    if(R.kongPay){const a=R.kongAmt;k.push(row(el('label',null,'Points per kong payment'),seg([[2,'2'],[4,'4'],[8,'8'],[16,'16']],a,v=>{R.kongAmt=v;commit()}),note(`Concealed kong: each other player pays ${2*a}. Kong off a discard: the discarder pays ${3*a}. Kong added to a shown pung: each other player pays ${a}.`)))}
     if(inGame&&game){
       k.push(el('h3',null,'Chips now'));
       const gc=el('div','grid');game.cids.forEach((c,i)=>{const nm=(state.players.find(p=>p.cid===c)||{}).name||('Seat '+(i+1));const cell=el('div');cell.append(el('label',null,nm),num(game.G.chips[i],n=>{game.G.chips[i]=n;sendGame()},-1000000,1000000));gc.append(cell)});
@@ -592,19 +638,78 @@ function startGame(){
 }
 const isBot=c=>{const p=state.players.find(x=>x.cid===c);return !!(p&&(p.bot||p.away))};   // away players are played for until they rejoin
 // Keeps tiles that pair up or sit next to each other in a suit; throws the loneliest one.
+// ---- Bot skill. Shanten = how many tiles a hand is from ready (-1 = complete). Hard bots use it.
+function shanten(c,m){
+  const need=4-m;let best=2*need;
+  (function rec(i,sets,parts,pair){
+    while(i<34&&!c[i])i++;
+    if(i>=34){const p=Math.min(parts,need-sets),v=2*(need-sets)-p-(pair?1:0);if(v<best)best=v;return}
+    const su=i<27,r=i%9;
+    if(c[i]>=3){c[i]-=3;rec(i,sets+1,parts,pair);c[i]+=3}
+    if(su&&r<=6&&c[i+1]&&c[i+2]){c[i]--;c[i+1]--;c[i+2]--;rec(i,sets+1,parts,pair);c[i]++;c[i+1]++;c[i+2]++}
+    if(c[i]>=2){c[i]-=2;if(!pair)rec(i,sets,parts,true);rec(i,sets,parts+1,pair);c[i]+=2}
+    if(su&&r<=7&&c[i+1]){c[i]--;c[i+1]--;rec(i,sets,parts+1,pair);c[i]++;c[i+1]++}
+    if(su&&r<=6&&c[i+2]){c[i]--;c[i+2]--;rec(i,sets,parts+1,pair);c[i]++;c[i+2]++}
+    c[i]--;rec(i,sets,parts,pair);c[i]++;
+  })(0,0,0,false);
+  return best;
+}
+function seen(G,seat){   // every tile this player can see: discards, shown sets, own hand
+  const v=Array(34).fill(0),add=t=>{if(t&&t.k!=null&&t.k<34)v[t.k]++};
+  G.discards.forEach(d=>d.forEach(add));G.melds.forEach((ms,s)=>ms.forEach(m=>{if(!m.concealed||s===seat)m.tiles.forEach(add)}));G.hands[seat].forEach(add);
+  return v;
+}
+const valueHonor=(G,seat,k)=>k>=31||k===27+G.wind||k===27+((seat-G.dealer+4)%4);   // dragons, round wind, own seat wind
+function ukeire(c,m,sh,vis){let n=0;for(let k=0;k<34;k++){const left=4-vis[k];if(left<=0)continue;c[k]++;if(shanten(c,m)<sh)n+=left;c[k]--}return n}
+function botPickHard(G,seat){
+  const h=G.hands[seat].filter(t=>t.k<34),c=Array(34).fill(0);h.forEach(t=>c[t.k]++);
+  const m=G.melds[seat].length,vis=seen(G,seat),late=G.live.length<24;
+  const threat=[0,1,2,3].some(s=>s!==seat&&G.melds[s].length>=3);
+  let best=null;
+  for(let k=0;k<34;k++){if(!c[k])continue;c[k]--;
+    const sh=shanten(c,m),uk=ukeire(c,m,sh,vis);
+    let score=-sh*1000+uk*10;
+    if(valueHonor(G,seat,k)&&c[k]>=1)score-=40;            // keep a pair of dragons or own winds: they score faan
+    if((late&&sh>=2)||threat)score+=vis[k]*25+(G.discards.some(d=>d.some(t=>t.k===k))?40:0);   // play safe late or against a big hand
+    c[k]++;
+    if(!best||score>best.score)best={k,score};
+  }
+  return h.find(t=>t.k===best.k).id;
+}
+function afterCall(G,seat,take,k){   // best shanten after calling and discarding
+  const c=Array(34).fill(0);G.hands[seat].filter(t=>t.k<34).forEach(t=>c[t.k]++);take.forEach(x=>c[x]--);
+  const m=G.melds[seat].length+1;let b=9;for(let i=0;i<34;i++){if(!c[i])continue;c[i]--;b=Math.min(b,shanten(c,m));c[i]++}return b;
+}
+const botLevel=G=>(G.rules&&G.rules.botLevel)||'normal';
 function botPick(G,seat){
+  const lv=botLevel(G);if(lv==='hard')return botPickHard(G,seat);
+  const noise=lv==='easy'?5:.8;
   const h=G.hands[seat].filter(t=>t.k<34),cnt=Array(34).fill(0);h.forEach(t=>cnt[t.k]++);
   let best=h[0],bs=1e9;
   for(const t of h){const k=t.k;let sc=(cnt[k]-1)*6;
     if(k<27){const r=k%9,b=k-r;for(const d of[-2,-1,1,2]){const q=r+d;if(q>=0&&q<9&&cnt[b+q])sc+=Math.abs(d)===1?3:1.5}if(r>0&&r<8)sc+=.5}
     else if(cnt[k]<2)sc-=1;
-    sc+=Math.random()*.8;if(sc<bs){bs=sc;best=t}}
+    sc+=Math.random()*noise;if(sc<bs){bs=sc;best=t}}
   return best.id;
 }
 // How a bot answers a call on someone's discard.
-function botCall(G,o){
-  const k=G.claim.tile.k;
+function botCall(G,o,seat){
+  const k=G.claim.tile.k,lv=botLevel(G);
   if(o.win)return{act:'win'};
+  if(lv==='hard'&&seat!=null){
+    const c=Array(34).fill(0);G.hands[seat].filter(t=>t.k<34).forEach(t=>c[t.k]++);
+    const now=shanten(c,G.melds[seat].length),val=valueHonor(G,seat,k);
+    if(o.kong&&(val||afterCall(G,seat,[k,k,k],k)<=now))return{act:'kong'};
+    if(o.pung&&(val||afterCall(G,seat,[k,k],k)<now))return{act:'pung'};
+    if(o.chi){let bp=null,bs=now;for(const p of o.chi){const a=afterCall(G,seat,p,k);if(a<bs){bs=a;bp=p}}if(bp&&now<=2)return{act:'chi',pair:bp}}
+    return{act:'pass'};
+  }
+  if(lv==='easy'){
+    if(o.kong)return{act:'kong'};
+    if(o.pung&&Math.random()<.6)return{act:'pung'};
+    if(o.chi&&Math.random()<.5)return{act:'chi',pair:o.chi[Math.random()*o.chi.length|0]};
+    return{act:'pass'};
+  }
   if(o.kong&&k>=27)return{act:'kong'};
   if(o.pung&&(k>=27||Math.random()<.35))return{act:'pung'};
   if(o.chi&&Math.random()<.25)return{act:'chi',pair:o.chi[Math.random()*o.chi.length|0]};
@@ -619,7 +724,7 @@ function botTick(){
     if(!bots.length)return;
     botT=setTimeout(()=>{
       if(!game||game.G.hid!==hid)return;
-      for(const s of bots){const C=game.G.claim;if(!C||C.resp[s])continue;MJ.respond(game.G,s,botCall(game.G,C.opts[s]))}
+      for(const s of bots){const C=game.G.claim;if(!C||C.resp[s])continue;MJ.respond(game.G,s,botCall(game.G,C.opts[s],s))}
       sendGame()},ms);
     return;
   }
@@ -642,10 +747,11 @@ function sendGame(){
       claimT=setTimeout(()=>{if(!game||game.G.claim!==C)return;Object.keys(C.opts).map(Number).forEach(st=>{if(!C.resp[st]&&game.G.claim===C)MJ.respond(game.G,st,{act:'pass'})});sendGame()},T*1000+250)}}
   else if(!C){claimRef=null;clearTimeout(claimT)}
   if(G.over&&game.logged!==G.hid){game.logged=G.hid;   // remember each hand for the final standings
-    const sc=G.over.score,top=sc&&sc.items&&sc.items.slice().sort((a,b)=>b.faan-a.faan)[0];
-    (game.log=game.log||[]).push({type:G.over.type,winner:G.over.type==='win'?G.over.winner:null,faan:sc?sc.faan:0,hand:top?top.en:''})}
+    const sc=G.over.score;
+    const one=(w,sc)=>{const top=sc&&sc.items&&sc.items.slice().sort((a,b)=>b.faan-a.faan)[0];(game.log=game.log||[]).push({type:G.over.type,winner:w,faan:sc?sc.faan:0,hand:top?top.en:''})};
+    if(G.over.multi)G.over.multi.forEach(m=>one(m.winner,m.score));else one(G.over.type==='win'?G.over.winner:null,sc)}
   game.cids.forEach((c,seat)=>{
-    const v=MJ.view(G,seat);v.players=names;v.avatars=avatars;v.away=away;v.fullRules=G.rules;v.note=game.note||null;
+    const v=MJ.view(G,seat);v.players=names;v.avatars=avatars;v.away=away;v.fullRules=G.rules;v.note=game.note||null;v.react=game.react||null;
     if(C&&C.ends&&T>0){v.claimLeft=Math.max(0,C.ends-Date.now());v.claimDur=T*1000}
     if(c===cid)showGame(v);
     else{const cn=conns.find(x=>x.cid===c);if(cn&&cn.open)cn.send({t:'game',v})}
@@ -665,7 +771,7 @@ function hostDiscard(c,id){
 }
 let dealAnim=false,lastDrawn=null,meldN=0;
 function showGame(v){
-  const prev=gv;gv=v;if(v.note&&(!prev||!prev.note||prev.note.n!==v.note.n)&&!isHost)toast(v.note.m);if(v.fullRules&&!isHost)state.rules=v.fullRules;try{sfxView(prev,v)}catch(_){}if(v.hid!==curHid){curHid=v.hid;handOrder=[];seenEvt=0;dealAnim=true}
+  const prev=gv;gv=v;if(v.note&&(!prev||!prev.note||prev.note.n!==v.note.n)&&!isHost)toast(v.note.m);if(v.fullRules&&!isHost)state.rules=v.fullRules;try{sfxView(prev,v)}catch(_){}try{celebrate(prev,v);showReact(v);kongToast(v)}catch(_){}if(v.hid!==curHid){curHid=v.hid;handOrder=[];seenEvt=0;dealAnim=true}
   const mine=[...v.hand,v.drawn].filter(Boolean);
   if(!v.canDiscard||!mine.some(t=>t.id===selected))selected=null;
   show('game');keepAwake();Board.fit();renderGame();
@@ -679,6 +785,7 @@ function orderedHand(v){
   tiles.forEach(t=>{if(!handOrder.includes(t.id))handOrder.push(t.id)});
   return handOrder.map(id=>byId.get(id));
 }
+let dragOn=store.get('drag')==='on';$('#dragOn').checked=dragOn;$('#dragOn').onchange=e=>{dragOn=e.target.checked;store.set('drag',dragOn?'on':'off')};
 let readyOn=store.get('ready')!=='off';$('#readyOn').checked=readyOn;$('#readyOn').onchange=e=>{readyOn=e.target.checked;store.set('ready',readyOn?'on':'off');if(gv)renderGame()};
 let idxOn=store.get('idx')==='on';Tiles.setIndex(idxOn);TilesBold.setIndex(idxOn);
 $('#idxOn').checked=idxOn;
@@ -689,11 +796,11 @@ $('#sortOn').onchange=e=>{
   if(!sortOn&&gv)handOrder=[...gv.hand,...(gv.drawn?[gv.drawn]:[])].map(t=>t.id);   // start from what you see now
   renderGame();
 };
-// Drag to rearrange (only when sorting is off)
+// Drag to rearrange (a setting). Dragging a sorted hand turns sorting off so the new order sticks.
 (()=>{
   const hand=$('#hand');
   hand.addEventListener('pointerdown',e=>{
-    if(sortOn)return;const b=e.target.closest('button.mt');if(!b)return;
+    if(!dragOn)return;const b=e.target.closest('button.mt');if(!b)return;
     drag={b,x:e.clientX,y:e.clientY,on:false,pid:e.pointerId};
   });
   hand.addEventListener('pointermove',e=>{
@@ -721,6 +828,7 @@ $('#sortOn').onchange=e=>{
       suppressClick=true;setTimeout(()=>suppressClick=false,150);
       drag.ghost.remove();drag.b.classList.remove('lifted');
       handOrder=[...hand.querySelectorAll('button.mt')].map(x=>+x.dataset.id);
+      if(sortOn){sortOn=false;store.set('sort','off');$('#sortOn').checked=false;toast('Sorting turned off so your order stays')}
       try{hand.releasePointerCapture(e.pointerId)}catch(_){}
     }
     drag=null;
@@ -880,26 +988,90 @@ function renderReveal(v){
   if(v.over.type==='draw'){box.className='reveal draw';box.replaceChildren(el('div','rw','Draw. The wall ran out, so nobody wins this hand.'));box.hidden=false;return}
   box.className='reveal';
   if(!v.hands){box.hidden=true;return}
-  const w=v.over.winner,rows=[el('div','rw',v.over.self?`${v.players[w]} wins by self-draw! 自摸`:`${v.players[w]} wins on ${v.players[v.over.from]}'s discard! 食糊`)];
+  const w=v.over.winner,ws=v.over.winners||[w];
+  const head=ws.length>1?`${ws.map(s=>v.players[s]).join(' and ')} ${ws.length===2?'both':'all'} win on ${v.players[v.over.from]}'s discard! 一炮多響`:v.over.self?`${v.players[w]} wins by self-draw! 自摸`:`${v.players[w]} wins on ${v.players[v.over.from]}'s discard! 食糊`;
+  const rows=[el('div','rw',head)];
   const sc=v.over.score;
-  if(sc){
-    const rs=el('div','rs');
+  const scoreBlock=(sc,who)=>{
+    const rs=el('div','rs');if(who)rs.append(el('div','who',who));
     sc.items.forEach(x=>{const d=el('div');const l=el('span',null,`${x.en} ${x.zh}${x.n>1?' ×'+x.n:''}`);if(x.limit)l.append(el('span','lim','limit'));d.append(l,el('span',null,x.faan+' faan'));rs.append(d)});
-    const t=el('div','tot');t.append(el('span',null,sc.limit?'Limit hand':'Total'),el('span',null,`${sc.faan} faan · ${sc.units} points`));rs.append(t);rows.push(rs);
+    const t=el('div','tot');t.append(el('span',null,sc.limit?'Limit hand':'Total'),el('span',null,`${sc.faan} faan · ${sc.units} points`));rs.append(t);return rs};
+  if(sc){
+    if(v.over.multi)v.over.multi.forEach(m=>rows.push(scoreBlock(m.score,v.players[m.winner])));else rows.push(scoreBlock(sc));
     if(v.over.pay){const p=el('div','pay');
       for(let r=0;r<4;r++){const s=(w+r)%4,d=v.over.pay[s],c=el('div',d>0?'p':d<0?'m':'');c.append(el('span',null,v.players[s]+(s===v.me?' (you)':'')),el('small',null,(d>0?'+':'')+d+' → '+(v.chips?v.chips[s]:'')));p.append(c)}
       rows.push(p)}
   }
-  for(let r=0;r<4;r++){const s=(w+r)%4,row=el('div','rr'+(s===w?' won':''));row.append(el('b',null,v.players[s]+(s===v.me?' (you)':'')));
+  const order=[...ws];for(let r=0;r<4;r++){const s=(w+r)%4;if(!order.includes(s))order.push(s)}
+  for(const s of order){const won=ws.includes(s),row=el('div','rr'+(won?' won':''));row.append(el('b',null,v.players[s]+(s===v.me?' (you)':'')));
     const hand=v.hands[s].filter(t=>t.k<34).sort((a,b)=>a.k-b.k||a.id-b.id),ht=el('div','rt');
-    hand.forEach(t=>{const x=Tiles.el(t);if(s===w&&t.id===v.over.tile)x.style.outline='2px solid #f0c75e';ht.append(x)});
+    if(won&&s!==w&&v.over.tileK!=null)hand.push({id:-1,k:v.over.tileK});   // the shared winning tile, shown in each winner's hand
+    hand.forEach(t=>{const x=Tiles.el(t);if(won&&(t.id===v.over.tile||t.id===-1))x.style.outline='2px solid #f0c75e';ht.append(x)});
     const mt=el('div','rt sp');v.melds[s].forEach(m=>m.tiles.forEach(t=>mt.append(Tiles.el(t))));
     row.append(ht);if(mt.children.length)row.append(mt);rows.push(row)}
   box.replaceChildren(...rows);box.hidden=false;
 }
+// ---- Win celebration: a short moment for the winning hand before the summary. Tap to skip.
+function celebrate(p,v){
+  if(!v.over||v.over.type!=='win'||(p&&p.over&&p.hid===v.hid)||!v.hands)return;
+  const o=v.over,w=o.winner,ws=o.winners||[w],sc=o.score;
+  $('#call').hidden=true;
+  const box=el('div');box.id='cele';
+  for(let i=0;i<34;i++){const c=el('i'),a=Math.random()*Math.PI*2,d=120+Math.random()*Math.min(innerWidth,innerHeight)*.55;
+    c.style.cssText=`--x:${Math.cos(a)*d}px;--y:${Math.sin(a)*d+60}px;--r:${(Math.random()*720-360)|0}deg;--d:${(Math.random()*.25).toFixed(2)}s;background:${['#ffd36a','#ff6b5a','#fff3c4','#5ad1a0','#ffa23a'][i%5]}`;box.append(c)}
+  const title=ws.length>1?'一炮多響':o.self?'自摸':'食糊';
+  const sub=ws.length>1?`${ws.map(s=>v.players[s]).join(' & ')} win!`:`${(v.avatars&&v.avatars[w])||''} ${v.players[w]}${w===v.me?' (you)':''} ${o.self?'wins by self-draw!':'wins!'}`;
+  box.append(el('div','ct',title),el('div','cs',sub.trim()));
+  const ch=el('div','ch');let i=0;
+  const add=t=>{const x=Tiles.el(t);x.style.setProperty('--i',i++);ch.append(x)};
+  v.hands[w].filter(t=>t.k<34).sort((a,b)=>a.k-b.k||a.id-b.id).forEach(add);
+  (v.melds[w]||[]).forEach(m=>{ch.append(el('span','gap'));m.tiles.forEach(add)});
+  box.append(ch);
+  if(sc){const f=el('div','cf');const n=el('span',null,'0');f.append(n,document.createTextNode(' faan'));if(sc.limit)f.append(el('small',null,'limit hand'));box.append(f);
+    const t0=performance.now()+1000,go=t=>{const k=Math.min(1,Math.max(0,(t-t0)/700));n.textContent=Math.round(sc.faan*k);if(k<1&&box.isConnected)requestAnimationFrame(go)};requestAnimationFrame(go)}
+  box.append(el('div','tap','Tap to see the scores'));
+  const end=()=>{if(!box.isConnected)return;box.classList.add('out');setTimeout(()=>box.remove(),350)};
+  box.onclick=end;setTimeout(end,3400);
+  const old=$('#cele');if(old)old.remove();document.body.append(box);
+}
+// ---- Quick reactions: anyone can send a short emoji or line that pops up over their name card.
+const REACTS=['👏','😂','😮','😭','🔥','Hurry up!','Nice hand!','Good game!'];
+let seenReact=null;
+function sendReact(r){
+  const now=Date.now();if(now-(sendReact.t||0)<1200)return;sendReact.t=now;
+  if(isHost)hostReact(cid,r);else if(hostConn)hostConn.send({t:'react',r});
+}
+function hostReact(c,r){
+  if(!game||!REACTS.includes(r))return;const seat=game.cids.indexOf(c);if(seat<0)return;
+  game.react={n:((game.react&&game.react.n)||0)+1,seat,r};sendGame();
+}
+function showReact(v){
+  const x=v.react;if(!x){if(seenReact===null)seenReact=0;return}if(seenReact===null){seenReact=x.n;return}
+  if(x.n===seenReact)return;seenReact=x.n;
+  const plate=$('#plates').children[(x.seat-v.me+4)%4],e=REACTS.indexOf(x.r)<5;
+  const onPlate=!!(plate&&plate.offsetWidth),b=el('div','bubble'+(e?' e':'')+(x.r==='Hurry up!'?' hurry':''),e||onPlate?x.r:`${v.players[x.seat]}: ${x.r}`);
+  let L=innerWidth/2,T=60;
+  if(plate&&plate.offsetWidth){const r=plate.getBoundingClientRect();L=r.left+r.width/2;T=r.top-(e?44:34);if(T<8)T=r.bottom+6}
+  else if(e)b.textContent=`${v.players[x.seat]} ${x.r}`;
+  b.style.left=Math.max(60,Math.min(innerWidth-60,L))+'px';b.style.top=T+'px';document.body.append(b);setTimeout(()=>b.remove(),2500);
+  if(x.r==='Hurry up!'&&x.seat!==v.me&&v.canDiscard&&navigator.vibrate)navigator.vibrate(60);
+}
+$('#gReact').onclick=e=>{
+  e.stopPropagation();let t=$('#reactTray');if(t){t.remove();return}
+  t=el('div');t.id='reactTray';
+  REACTS.forEach((r,i)=>{const b=el('button',i<5?'e':null,r);b.onclick=ev=>{ev.stopPropagation();sendReact(r);t.remove()};t.append(b)});
+  const rc=$('#gReact').getBoundingClientRect();t.style.top=(rc.bottom+6)+'px';t.style.right=Math.max(6,innerWidth-rc.right)+'px';document.body.append(t);
+  setTimeout(()=>document.addEventListener('click',function off(){const k=$('#reactTray');if(k)k.remove();document.removeEventListener('click',off)}),0);
+};
+// kong payments: a short note when one is paid
+let seenKong=null;
+function kongToast(v){
+  const k=v.kongNote;if(!k){seenKong=0;return}if(seenKong===null){seenKong=k.n;return}if(k.n===seenKong)return;seenKong=k.n;
+  const g=k.d[k.seat];toast(`${v.players[k.seat]} collects ${g} for the kong`+(k.how==='exposed'?` from ${v.players[k.d.findIndex(x=>x<0)]}`:' from everyone'));
+}
 let seenEvt=0;
 function showCall(v){
-  if(!v.evt)return;if(v.evt.n===seenEvt)return;
+  if(!v.evt)return;if($('#cele')){seenEvt=v.evt.n;return}if(v.evt.n===seenEvt)return;
   const first=seenEvt===0&&v.evt.n===0;seenEvt=v.evt.n;if(first||!v.evt.act||!ACT_TXT[v.evt.act])return;
   const c=$('#call');c.hidden=false;c.innerHTML='';const b=el('b',null,ACT_TXT[v.evt.act][0]),s=el('span',null,`${v.players[v.evt.seat]} · ${ACT_TXT[v.evt.act][1]}`);c.append(b,s);
   c.style.animation='none';void c.offsetWidth;c.style.animation='';clearTimeout(showCall.t);showCall.t=setTimeout(()=>{c.hidden=true},1400);
