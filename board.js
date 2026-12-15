@@ -5,6 +5,7 @@ const Board = (() => {
   const A = 1, B = 1.364, C = 0.74;      // tile width, height, thickness
   const H = 9 + B / 2;                    // outer half-size of the wall ring (walls lie in a pinwheel)
   const TH = 14;                          // half-size of the table top
+  let tiltWide = 38;                   // landscape screens: a lower camera, so the table spreads across the width like Mahjong Soul
   const TILT = 32;                        // camera angle from straight down; larger = lower camera
   const GAP = 1;                          // tiles in a row are drawn a touch narrower so the joins show
   const DS = 1.0;                         // discard tile scale
@@ -12,6 +13,9 @@ const Board = (() => {
   const ROW0 = 3.17;                      // first discard row sits right against the centre plaque (its edge is at 3.15)
   const BACK = ['#f4b64e', '#d98a2b'];    // tile backs, Mahjong Soul amber
   const WIND_CH = '東南西北';
+  const SHOW_WALL = false;
+  let wideMode = false;                   // landscape layout: side players sit further out, your flowers move beside your called sets
+  const sideOut = r => wideMode && (r === 1 || r === 3) ? 1.9 : 0;   // extra distance for the players on your left and right                // Mahjong Soul style: the wall is hidden, the tiles-left count is on the plaque
 
   let renderer, scene, camera, wrap, cv, dyn, plaqueTex, plaqueCv, plateBox;
   let curFrames = null, flats = [], hlK = null, hlMeshes = [];   // table tiles lying face up, and the kind to light up
@@ -173,6 +177,20 @@ const Board = (() => {
     buildAssets().then(() => {
      try {
       const top = new THREE.Mesh(new THREE.PlaneGeometry(240, 240), M.felt); scene.add(top);
+      { // Mahjong Soul style table: a wooden rim, dark floor beyond it, and a faint square with corner lines on the felt
+        const RIM = 15.4, RW = .9, wood = new THREE.MeshLambertMaterial({ color: 0x6b3a22 }), dark = new THREE.MeshBasicMaterial({ color: 0x06080f });
+        const line = new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: .13, depthWrite: false });
+        for (let i = 0; i < 4; i++) {
+          const g = new THREE.Group(); g.rotation.z = i * Math.PI / 2; scene.add(g);
+          const odd = i % 2 === 1, ry = odd ? RIM + 1.9 : RIM, rx = odd ? RIM : RIM + 1.9;   // wider than deep, like a real table seen from your seat
+          const rim = new THREE.Mesh(new THREE.BoxGeometry(2 * rx + 2 * RW, RW, .7), wood); rim.position.set(0, -(ry + RW / 2), .35); g.add(rim);
+          const fl = new THREE.Mesh(new THREE.PlaneGeometry(240, 120), dark); fl.position.set(0, -(ry + RW + 60), .01); g.add(fl);
+          const Ly = odd ? 12.2 : 10.4, Lx = odd ? 10.4 : 12.2, t = .07;
+          const edge = new THREE.Mesh(new THREE.PlaneGeometry(2 * Lx + t, t), line); edge.position.set(0, -Ly, .012); g.add(edge);
+          const dx = Lx - 3.3, dy = Ly - 3.3, diag = new THREE.Mesh(new THREE.PlaneGeometry(Math.hypot(dx, dy), t), line);
+          diag.position.set(-(Lx + 3.3) / 2, -(Ly + 3.3) / 2, .012); diag.rotation.z = Math.atan2(dy, dx); g.add(diag);
+        }
+      }
       { // a raised slab with softly rounded corners; the printed face is mapped onto its top
         const W = 6.2, R = .32, sh = new THREE.Shape(), a = W / 2;
         sh.moveTo(-a + R, -a); sh.lineTo(a - R, -a); sh.absarc(a - R, -a + R, R, -Math.PI / 2, 0); sh.lineTo(a, a - R); sh.absarc(a - R, a - R, R, 0, Math.PI / 2);
@@ -192,8 +210,10 @@ const Board = (() => {
   // Frame the table in the space the page leaves for it (overlays at the top and bottom take room).
   function reserves() {
     const bar = wrap.querySelector('.gbar'), side = wrap.querySelector('.side');
-    const top = bar ? bar.offsetHeight + 6 : 0;
-    const bot = side && side.offsetWidth > wrap.clientWidth * 0.7 ? side.offsetHeight + 8 : 0;
+    const hand = document.getElementById('hand'), overlay = !!hand && getComputedStyle(hand).position === 'absolute';
+    const top = overlay ? 4 : bar ? bar.offsetHeight + 6 : 0;          // landscape: the table runs right up to the top, the menu links sit in the corners
+    const bot = overlay ? Math.round(hand.offsetHeight)      // landscape: the hand floats over the table
+      : side && side.offsetWidth > wrap.clientWidth * 0.7 ? side.offsetHeight + 8 : 0;
     return [top, bot];
   }
   function fit() {
@@ -205,10 +225,15 @@ const Board = (() => {
     renderer.setPixelRatio(Math.max(2, Math.min(window.devicePixelRatio || 1, 2.5)));
     renderer.setSize(w, h, false);
     camera.clearViewOffset();
+    const hand = document.getElementById('hand'), wide = !!hand && getComputedStyle(hand).position === 'absolute';
+    if (wide !== wideMode) { wideMode = wide; if (last && ready) rebuild(last); }
+    camera.fov = wide ? 24 : 36;               // landscape: a longer lens, so the far side is not shrunk by perspective
     camera.aspect = w / eh;
-    const tilt = TILT * Math.PI / 180, dir = new THREE.Vector3(0, -Math.sin(tilt), Math.cos(tilt));
+    const tilt = (wide ? tiltWide : TILT) * Math.PI / 180, dir = new THREE.Vector3(0, -Math.sin(tilt), Math.cos(tilt));
     const hw = w / eh < 0.9 ? 11.8 : 13.6;       // narrow screens crop the side hands rather than shrink the table
-    const pts = [[-hw, -11.2, 0], [hw, -11.2, 0], [hw, 13.6, 1.4], [-hw, 13.6, 1.4]].map(p => new THREE.Vector3(...p));
+    const pts = (wide
+      ? [[-17.2, -7, 0], [17.2, -7, 0], [-17.2, 8, 0], [17.2, 8, 0], [-7.6, 13.6, 1.4], [7.6, 13.6, 1.4], [-5, -9.4, 0], [5, -9.4, 0]]   // the other three hands at the edges, your discards and flowers at the bottom
+      : [[-hw, -11.2, 0], [hw, -11.2, 0], [hw, 13.6, 1.4], [-hw, 13.6, 1.4]]).map(p => new THREE.Vector3(...p));
     const target = new THREE.Vector3(), q = new THREE.Vector3();
     let dist = 70;
     camera.up.set(0, 0, 1);
@@ -234,6 +259,23 @@ const Board = (() => {
   function layoutPlates() {
     if (failed) return;
     const side = wrap.querySelector('.side'), [rt, rb] = reserves();
+    const hand = document.getElementById('hand'), overlay = !!hand && getComputedStyle(hand).position === 'absolute';
+    if (overlay) {
+      // landscape, like Mahjong Soul: each name sits on the table beside that player's hand
+      const m = 8, bar = wrap.querySelector('.gbar'), bh = bar ? bar.offsetHeight : 0, q = new THREE.Vector3();
+      const at = (x, y, z) => { q.set(x, y, z).project(camera); return [(q.x + 1) / 2 * W, (1 - q.y) / 2 * HT]; };
+      plates.forEach((p, r) => {
+        const pw = p.offsetWidth, ph = p.offsetHeight;
+        let x, y, a;
+        if (r === 0) { a = at(-10.5, -10.4, 0); x = a[0] - pw / 2; y = a[1] - ph / 2; }       // you: above your hand, to the left
+        else if (r === 1) { a = at(15.9, 1.5, 0); x = a[0] + 4; y = a[1] - ph / 2; }          // right: outside their hand
+        else if (r === 3) { a = at(-15.9, 1.5, 0); x = a[0] - pw - 4; y = a[1] - ph / 2; }    // left: outside their hand
+        else { a = at(8.4, 12.9, 1); x = a[0] + 6; y = a[1] - ph / 2; }                       // across: past the end of their hand
+        x = Math.max(m, Math.min(W - pw - m, x)); y = Math.max(bh + 2, Math.min(HT - rb - ph - 4, y));
+        p.style.left = x.toFixed(1) + 'px'; p.style.top = y.toFixed(1) + 'px';
+      });
+      return;
+    }
     const sideRight = side && side.offsetWidth <= wrap.clientWidth * 0.7;
     plates.forEach((p, r) => {
       const pw = p.offsetWidth, ph = p.offsetHeight, m = 8;
@@ -284,7 +326,7 @@ const Board = (() => {
     curFrames = frames; flats = []; hlMeshes = [];
 
     // the four walls: two tiles high, face down, drawn from the break point clockwise, replacements from the far end
-    for (let p = 0; p < 144; p++) {
+    for (let p = 0; p < 144 && SHOW_WALL; p++) {
       if (v.wall[p] === '0') continue;
       const rel = (((p / 36) | 0) - v.me + 4) % 4, q = p % 36, j = q >> 1, upper = !(q & 1);
       const m = tileMesh(M.ivory); m.rotation.x = Math.PI; m.scale.x = GAP;
@@ -297,7 +339,7 @@ const Board = (() => {
       const s = (v.me + r) % 4, n = v.counts[s], drew = n % 3 === 2 && v.turn === s && !v.over;
       for (let i = 0; i < n; i++) {
         const m = tileMesh(M.ivory); m.rotation.x = Math.PI / 2; m.scale.x = GAP;
-        m.position.set(-7 + A * (i + .5) + (drew && i === n - 1 ? .5 : 0), -(TH - 1.3), B / 2);
+        m.position.set(-7 + A * (i + .5) + (drew && i === n - 1 ? .5 : 0), -(TH - 1.3 + sideOut(r)), B / 2);
         frames[r].add(m);
       }
     }
@@ -311,7 +353,7 @@ const Board = (() => {
         const m = t.k == null ? tileMesh(M.ivory) : tileMesh(FACE[t.k]);
         if (t.k == null) m.rotation.x = Math.PI;
         m.scale.setScalar(S);
-        m.position.set(7 - step * (off + .5), -13.0, C * S / 2);
+        m.position.set(7 - step * (off + .5), -(13.0 + sideOut(r)), C * S / 2);
         frames[r].add(m);
         if (t.k != null) flats.push({ r, x: m.position.x, y: m.position.y, s: S, k: t.k });
       });
@@ -320,9 +362,10 @@ const Board = (() => {
     // flowers and seasons set aside, face up, in front of each player's wall
     for (let r = 0; r < 4; r++) {
       const s = (v.me + r) % 4;
+      if (r === 0 && wideMode) continue;
       v.flowers[s].forEach((t, i) => {
         const m = tileMesh(FACE[t.k]); m.scale.setScalar(1);
-        m.position.set(-6.2 + 1.08 * i + .5, -(r === 0 ? H + 1.1 : H + 1.7), C / 2); frames[r].add(m);
+        m.position.set(-6.2 + 1.08 * i + .5, -(r === 0 ? H + 1.1 : H + 1.7 + sideOut(r)), C / 2); frames[r].add(m);
         flats.push({ r, x: m.position.x, y: m.position.y, s: 1, k: t.k });
       });
     }
@@ -391,6 +434,6 @@ const Board = (() => {
     raf = requestAnimationFrame(() => { raf = 0; renderer.render(scene, camera); });
   }
 
-  const api = { init, update, setTheme, refreshFaces, setHighlight, fit: () => { if (fit()) { layoutPlates(); render(); } }, get failed() { return failed; } };
+  const api = { init, update, setTilt(d) { tiltWide = d; if (fit()) { layoutPlates(); render(); } }, setTheme, refreshFaces, setHighlight, fit: () => { if (fit()) { layoutPlates(); render(); } }, get failed() { return failed; } };
   return api;
 })();

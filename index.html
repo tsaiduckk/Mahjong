@@ -13,6 +13,7 @@
 :root{--edge:#9a6420;--bg1:#1e3467;--bg2:#121f40;--bg3:#080f22;--felt:#14392e;--felt2:#0d261e;--ivory:#f4ecd8;--jade:#2a7d5f;--ink:#1d2a25;--red:#b8332a;--face:linear-gradient(158deg,#fcf7e8 0%,#f2e9cd 52%,#e4d8b4 100%);--serif:"Songti SC","STSong","Noto Serif CJK SC",Georgia,serif}
 *{box-sizing:border-box}
 html,body{min-height:100%;margin:0}
+html{background:#0a1226}
 body{background:radial-gradient(120% 80% at 50% 0%,var(--felt),var(--felt2)) fixed;color:var(--ivory);font:17px/1.4 system-ui,-apple-system,sans-serif;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
 main{max-width:440px;margin:0 auto;padding:28px 20px 40px}
 [hidden]{display:none!important}
@@ -150,14 +151,31 @@ body.ingame{background:radial-gradient(120% 90% at 50% 38%,var(--bg1) 0%,var(--b
 .hand .mt.drawn{outline:3px solid #f0c75e;outline-offset:1px}
 .hand.free .mt{touch-action:none}
 .hand .mt.lifted{opacity:.25}
+@media (max-aspect-ratio:1/1){
+  .mymelds{bottom:78px}   /* clear of the name card at the lower right */
+  .side:has(#overBox:not([hidden])){bottom:76px}   /* the end-of-hand buttons clear the name cards */
+}
+.landOnly{display:none}
+@media (min-aspect-ratio:1/1){.seg.landOnly{display:flex}h3.landOnly{display:block}}
+.reveal.draw{top:42%;transform:translate(-50%,-50%);text-align:center}
 @media (min-aspect-ratio:1/1){
-  .side{left:auto;right:14px;bottom:10px;width:196px;padding:8px;gap:6px;background:rgba(8,16,38,.7);border-radius:10px}
-  .side .status{font-size:13px;line-height:1.3}
-  .side button{padding:9px 12px}
-  .side .sortrow{flex-direction:column;gap:4px}
-  .hand{flex-wrap:nowrap;gap:3px;padding:6px 8px 10px}
-  .hand .mt{width:calc((100% - 16px - 13*3px - 12px)/14);max-width:62px}
+  /* landscape, Mahjong Soul style: the table fills the screen and your hand floats over its lower edge */
+  #game{position:relative;display:block}
+  .board{height:100%}
+  .hand{position:absolute;left:0;right:0;bottom:0;z-index:4;flex-wrap:nowrap;gap:3px;justify-content:center;padding:0 8px 6px;background:none;pointer-events:none}
+  .hand .mt{pointer-events:auto;flex:none;width:min(62px,10.5vh,calc((100vw - 60px)/17));max-width:none}
   .hand .mt.drawn{margin-left:12px}
+  .side{left:auto;right:12px;bottom:calc(var(--hh,70px) + 8px);width:150px;padding:6px 8px;gap:6px;background:rgba(8,16,38,.62);border-radius:10px}
+  .side .status{font-size:12px;line-height:1.3}
+  .side button{padding:8px 12px}
+  .side .sortrow{flex-direction:column;gap:4px}
+  .acts{bottom:calc(var(--hh,70px) + 12px)}
+  .mymelds{bottom:8px;right:12px;z-index:5;gap:6px}
+  .mymelds .mt{width:min(34px,7.4vh)}
+  .mymelds .fl .mt{width:min(24px,5.4vh)}
+  .hand{padding-right:var(--mw,8px)}
+  .plate{padding:4px 10px 4px 8px}
+  .plate .pw{font-size:22px}.plate b{font-size:14px}.plate i{font-size:12px}
 }
 .gtools{display:flex;gap:6px;align-items:center}
 .menu{position:absolute;z-index:6;top:40px;right:10px;width:min(260px,calc(100% - 20px));padding:12px 14px;background:rgba(8,16,38,.94);border:1px solid rgba(140,165,225,.3);border-radius:12px;display:grid;gap:8px}
@@ -206,7 +224,7 @@ body.ingame{background:radial-gradient(120% 90% at 50% 38%,var(--bg1) 0%,var(--b
   <div class="board" id="board" aria-label="Table">
     <canvas id="cv"></canvas><div id="plates"></div>
     <div class="gbar"><span id="gInfo"></span><span class="gtools"><button id="gMenu" class="link">Settings</button><button id="gLeave" class="link">Leave</button></span></div>
-    <div class="menu" id="menu" hidden><h3>Table</h3><div class="sw" id="swTable"></div><h3>Tile backs</h3><div class="sw" id="swBack"></div><h3>Hand</h3><div class="sortrow"><label class="switch"><input type="checkbox" id="sortOn"><span class="track"></span>Sort my tiles</label></div><div class="sortrow"><label class="switch"><input type="checkbox" id="idxOn"><span class="track"></span>Corner numbers on tiles</label></div><h3>Rules</h3><button id="gRules" class="alt" style="width:100%;padding:10px">Table rules</button><h3>Sound</h3><div class="sortrow"><label class="switch"><input type="checkbox" id="sfxOn"><span class="track"></span>Sound effects</label></div><small id="sortHint" hidden>Sorting is off: drag tiles to rearrange them.</small></div>
+    <div class="menu" id="menu" hidden><h3>Table</h3><div class="sw" id="swTable"></div><h3>Tile backs</h3><div class="sw" id="swBack"></div><h3>Hand</h3><div class="sortrow"><label class="switch"><input type="checkbox" id="sortOn"><span class="track"></span>Sort my tiles</label></div><div class="sortrow"><label class="switch"><input type="checkbox" id="idxOn"><span class="track"></span>Corner numbers on tiles</label></div><h3 class="landOnly">Table angle (landscape)</h3><div class="seg landOnly" id="tiltSeg"></div><h3>Rules</h3><button id="gRules" class="alt" style="width:100%;padding:10px">Table rules</button><h3>Sound</h3><div class="sortrow"><label class="switch"><input type="checkbox" id="sfxOn"><span class="track"></span>Sound effects</label></div><small id="sortHint" hidden>Sorting is off: drag tiles to rearrange them.</small></div>
     <div id="reveal" class="reveal" hidden></div><div id="myMelds" class="mymelds"></div><div id="acts" class="acts" hidden></div><div id="call" class="call" hidden></div>
     <div class="side">
       <p class="status" id="gStatus" role="status"></p>
@@ -221,12 +239,12 @@ body.ingame{background:radial-gradient(120% 90% at 50% 38%,var(--bg1) 0%,var(--b
 </main>
 
 <script src="https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js"></script>
-<script src="three.min.js?v=37"></script>
-<script src="scoring.js?v=37"></script>
-<script src="engine.js?v=37"></script>
-<script src="glyphs.js?v=37"></script>
-<script src="tiles.js?v=37"></script>
-<script src="board.js?v=37"></script>
+<script src="three.min.js?v=40"></script>
+<script src="scoring.js?v=40"></script>
+<script src="engine.js?v=40"></script>
+<script src="glyphs.js?v=40"></script>
+<script src="tiles.js?v=40"></script>
+<script src="board.js?v=40"></script>
 <script>
 const $=s=>document.querySelector(s);
 const WINDS=[['東','East'],['南','South'],['西','West'],['北','North']];
@@ -615,6 +633,7 @@ function sfxView(p,v){
   if(v.claim&&v.claim.mine&&!(p.claim&&p.claim.mine))setTimeout(Sfx.alert,150);
   else if(v.canDiscard&&!p.canDiscard&&v.drawn&&!e)setTimeout(Sfx.turn,120);
 }
+if(window.ResizeObserver)new ResizeObserver(()=>{const h=$('#hand').offsetHeight;$('#game').style.setProperty('--hh',h+'px');Board.fit()}).observe($('#hand'));
 $('#sfxOn').checked=Sfx.on;$('#sfxOn').onchange=e=>Sfx.set(e.target.checked);
 // ---- calls: Sik Wu / Pung / Kong / Chi prompts, shown sets, hand result ----
 const act=d=>{if(isHost)hostAct(cid,d);else if(hostConn)hostConn.send(Object.assign({t:'act'},d))};
@@ -640,12 +659,16 @@ function renderActs(v){
 }
 let lastKey='';
 function renderMyMelds(v){
-  $('#myMelds').replaceChildren(...(v.melds[v.me]||[]).map(m=>{const g=el('div','mg');m.tiles.forEach(t=>{const x=Tiles.el(t);x.dataset.k=t.k;g.append(x)});return g}));
+  const fl=matchMedia('(min-aspect-ratio:1/1)').matches?(v.flowers[v.me]||[]):[];
+  const fg=fl.length?[(()=>{const g=el('div','mg fl');fl.forEach(t=>{const x=Tiles.el(t);x.dataset.k=t.k;g.append(x)});return g})()]:[];
+  $('#myMelds').replaceChildren(...fg,...(v.melds[v.me]||[]).map(m=>{const g=el('div','mg');m.tiles.forEach(t=>{const x=Tiles.el(t);x.dataset.k=t.k;g.append(x)});return g}));
+  const mw=$('#myMelds').offsetWidth;$('#game').style.setProperty('--mw',(mw?mw+24:8)+'px');
 }
 function renderReveal(v){
   const box=$('#reveal');
   if(!v.over||(v.over.type!=='win'&&v.over.type!=='draw')){box.hidden=true;return}
-  if(v.over.type==='draw'){box.replaceChildren(el('div','rw','Draw. The wall ran out, so nobody wins this hand.'));box.hidden=false;return}
+  if(v.over.type==='draw'){box.className='reveal draw';box.replaceChildren(el('div','rw','Draw. The wall ran out, so nobody wins this hand.'));box.hidden=false;return}
+  box.className='reveal';
   if(!v.hands){box.hidden=true;return}
   const w=v.over.winner,rows=[el('div','rw',v.over.self?`${v.players[w]} wins by self-draw! 自摸`:`${v.players[w]} wins on ${v.players[v.over.from]}'s discard! 食糊`)];
   const sc=v.over.score;
@@ -704,6 +727,9 @@ function buildSwatches(){
   };
   mk($('#swTable'),TABLES,'table');mk($('#swBack'),BACKS,'back');
 }
+const TILTS=[['Top-down',30],['Balanced',38],['Low',48]];let tiltSel=+store.get('tiltL')||38;
+function drawTilt(){const d=$('#tiltSeg');d.replaceChildren(...TILTS.map(([n,v])=>{const b=el('button',null,n);b.setAttribute('aria-pressed',String(v===tiltSel));b.onclick=()=>{tiltSel=v;store.set('tiltL',String(v));Board.setTilt(v);drawTilt()};return b}))}
+drawTilt();Board.setTilt(tiltSel);
 $('#gRules').onclick=()=>{$('#menu').hidden=true;openRules()};
 $('#gMenu').onclick=e=>{e.stopPropagation();$('#menu').hidden=!$('#menu').hidden};
 $('#menu').onclick=e=>e.stopPropagation();
