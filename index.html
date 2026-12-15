@@ -152,6 +152,8 @@ body.ingame{background:radial-gradient(120% 90% at 50% 38%,var(--bg1) 0%,var(--b
 .hand .mt.drawn{margin-left:8px}
 .hand button.mt{border-radius:5px;box-shadow:inset 0 0 0 1px rgba(255,255,255,.55),inset 0 -2px 2px rgba(120,92,38,.22),0 0 0 1px rgba(40,30,10,.55),0 2px 0 1px var(--edge),0 5px 7px rgba(0,0,0,.4)}
 .hand .mt.sel{transform:translateY(-12px)}
+.musrow{display:flex;align-items:center;gap:8px;margin:4px 0 2px;font-size:14px}.musrow input{flex:1;accent-color:#f0c75e}
+.musnow{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:12.5px;opacity:.8;margin:0 0 8px}.musnow button{background:none;border:1px solid rgba(255,255,255,.3);color:inherit;border-radius:8px;padding:3px 10px;font:600 12px system-ui}
 .hand .mt{position:relative}.hand .mt .seen{position:absolute;bottom:calc(100% + 4px);left:50%;transform:translateX(-50%);white-space:nowrap;pointer-events:none;padding:2px 7px;border-radius:9px;background:rgba(8,14,32,.9);border:1px solid rgba(69,224,255,.6);color:#bfefff;font:700 11px/1.2 system-ui,sans-serif;z-index:3}
 .hand .mt.drawn{outline:3px solid #f0c75e;outline-offset:1px}
 .hand.free .mt{touch-action:none}
@@ -313,7 +315,7 @@ body.ingame{background:radial-gradient(120% 90% at 50% 38%,var(--bg1) 0%,var(--b
   <div class="board" id="board" aria-label="Table">
     <canvas id="cv"></canvas><div id="plates"></div>
     <div class="gbar"><span id="gInfo"></span><span class="gtools"><button id="gReact" class="link" aria-label="Quick reaction">😀</button><button id="gMute" class="link mute" aria-label="Mute sounds"></button><button id="gMenu" class="link">Settings</button><button id="gLeave" class="link">Leave</button></span></div>
-    <div class="menu" id="menu" hidden><h3>Table</h3><div class="sw" id="swTable"></div><h3>Tile backs</h3><div class="sw" id="swBack"></div><h3>Tile faces</h3><div class="seg" id="faceSeg"></div><h3>Hand</h3><div class="sortrow"><label class="switch"><input type="checkbox" id="sortOn"><span class="track"></span>Sort my tiles</label></div><div class="sortrow"><label class="switch"><input type="checkbox" id="idxOn"><span class="track"></span>Corner numbers on tiles</label></div><div class="sortrow"><label class="switch"><input type="checkbox" id="readyOn"><span class="track"></span>Show tiles I am waiting on</label></div><div class="sortrow"><label class="switch"><input type="checkbox" id="dragOn"><span class="track"></span>Drag tiles to rearrange my hand</label></div><h3 class="landOnly">Table angle (landscape)</h3><div class="seg landOnly" id="tiltSeg"></div><h3>Rules</h3><button id="gRules" class="alt" style="width:100%;padding:10px">Table rules</button><h3>Sound</h3><div class="sortrow"><label class="switch"><input type="checkbox" id="sfxOn"><span class="track"></span>Sound effects</label></div><small style="opacity:.55">App version 61</small><small id="sortHint" hidden>Sorting is off: new tiles go on the end.</small></div>
+    <div class="menu" id="menu" hidden><h3>Table</h3><div class="sw" id="swTable"></div><h3>Tile backs</h3><div class="sw" id="swBack"></div><h3>Tile faces</h3><div class="seg" id="faceSeg"></div><h3>Hand</h3><div class="sortrow"><label class="switch"><input type="checkbox" id="sortOn"><span class="track"></span>Sort my tiles</label></div><div class="sortrow"><label class="switch"><input type="checkbox" id="idxOn"><span class="track"></span>Corner numbers on tiles</label></div><div class="sortrow"><label class="switch"><input type="checkbox" id="readyOn"><span class="track"></span>Show tiles I am waiting on</label></div><div class="sortrow"><label class="switch"><input type="checkbox" id="dragOn"><span class="track"></span>Drag tiles to rearrange my hand</label></div><h3 class="landOnly">Table angle (landscape)</h3><div class="seg landOnly" id="tiltSeg"></div><h3>Rules</h3><button id="gRules" class="alt" style="width:100%;padding:10px">Table rules</button><h3>Sound</h3><div class="sortrow"><label class="switch"><input type="checkbox" id="sfxOn"><span class="track"></span>Sound effects</label></div><div class="sortrow"><label class="switch"><input type="checkbox" id="musOn"><span class="track"></span>Background music</label></div><div class="musrow" id="musRow"><span>🔈</span><input type="range" id="musVol" min="0" max="1" step="0.05"><span>🔊</span></div><div class="musnow" id="musNow"></div><small style="opacity:.55">App version 62</small><small id="sortHint" hidden>Sorting is off: new tiles go on the end.</small></div>
     <div id="reveal" class="reveal" hidden></div><div id="myMelds" class="mymelds"></div><div id="ready" class="ready" hidden></div><div id="acts" class="acts" hidden></div><div id="call" class="call" hidden></div>
     <div class="side">
       <p class="status" id="gStatus" role="status"></p>
@@ -328,13 +330,13 @@ body.ingame{background:radial-gradient(120% 90% at 50% 38%,var(--bg1) 0%,var(--b
 </main>
 
 <script src="https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js"></script>
-<script src="three.min.js?v=61"></script>
-<script src="scoring.js?v=61"></script>
-<script src="engine.js?v=61"></script>
-<script src="glyphs.js?v=61"></script>
-<script src="tiles.js?v=61"></script>
-<script src="tiles_bold.js?v=61"></script>
-<script src="board.js?v=61"></script>
+<script src="three.min.js?v=62"></script>
+<script src="scoring.js?v=62"></script>
+<script src="engine.js?v=62"></script>
+<script src="glyphs.js?v=62"></script>
+<script src="tiles.js?v=62"></script>
+<script src="tiles_bold.js?v=62"></script>
+<script src="board.js?v=62"></script>
 <script>
 const $=s=>document.querySelector(s);
 const WINDS=[['東','East'],['南','South'],['西','West'],['北','North']];
@@ -912,6 +914,7 @@ const Sfx=(()=>{
   const rnd=(a,b)=>a+Math.random()*(b-a);
   const clack=(at=0,v=1)=>{hit(.05,{f:rnd(1900,2500),q:1.6,v:.55*v,at});tone(rnd(150,190),.08,{v:.34*v,to:75,at})};
   return{
+    ctx:ensure,
     get on(){return on},
     set(v){on=v;store.set('sfx',v?'on':'off');if(v){unlock();setTimeout(()=>{if(ok())clack()},60)}},
     unlock,
@@ -946,8 +949,88 @@ function sfxView(p,v){
 }
 if(window.ResizeObserver)new ResizeObserver(()=>{const h=$('#hand').offsetHeight;$('#game').style.setProperty('--hh',h+'px');Board.fit()}).observe($('#hand'));
 // one-tap mute in the top bar; it and the Settings switch stay in step
-function drawMute(){const b=$('#gMute');b.textContent=Sfx.on?'🔊':'🔇';b.setAttribute('aria-label',Sfx.on?'Mute sounds':'Turn sounds on');b.setAttribute('aria-pressed',String(!Sfx.on));$('#sfxOn').checked=Sfx.on}
-$('#gMute').onclick=()=>{Sfx.set(!Sfx.on);drawMute()};
+// ---- Background music: CC0 chill tracks (see music/CREDITS.md), shuffled, each one fading into the next.
+// Two players take turns: as one song nears its end the other starts quietly and the two cross over.
+const Music=(()=>{
+  const TR=[['socks','Two Left Socks','congusbongus'],['elev2','Elevator Music 2','Pro Sensory'],['elev1','Elevator Music','Pro Sensory'],
+    ['somewhere','Somewhere in the Elevator','Peachtea',2],['mocha','Mocha Frapp','Pro Sensory'],['fever','A Chill Fever','Pro Sensory',2],
+    ['chilllofi','Chill Lofi','omfgdude'],['dayjobs','Day Jobs','HoliznaCC0'],['blueskies','Blue Skies','HoliznaCC0'],['bossa8','8-bit Bossa','Joth',2]]
+    .map(([f,t,a,loops])=>({f,t,a,loops:loops||1}));
+  const XF=6;   // seconds of cross-fade
+  let on=store.get('music')==='on',vol=store.get('musicVol')!=null?+store.get('musicVol'):.5,ctx=null,master=null,started=false,cur=0,bag=[],last=-1,tm=0;
+  const decks=[0,1].map(()=>({a:new Audio(),g:null,tr:null,left:0,handed:false}));
+  decks.forEach(d=>{d.a.preload='auto';d.a.addEventListener('ended',()=>{if(decks[cur]===d&&!d.handed)advance(1.2)})});
+  const level=()=>vol*vol*.9;   // a gentler curve than linear, so low settings stay usable
+  function wire(){
+    if(ctx)return true;ctx=Sfx.ctx();if(!ctx)return false;
+    try{master=ctx.createGain();master.gain.value=level();master.connect(ctx.destination);
+      decks.forEach(d=>{const src=ctx.createMediaElementSource(d.a);d.g=ctx.createGain();d.g.gain.value=0;src.connect(d.g).connect(master)})}
+    catch(e){ctx=null;master=null}
+    return !!ctx;
+  }
+  function ramp(d,to,sec){
+    if(d.g){const g=d.g.gain,t=ctx.currentTime;g.cancelScheduledValues(t);g.setValueAtTime(g.value,t);g.linearRampToValueAtTime(to,t+sec)}
+    else{const from=d.a.volume,t0=performance.now();const step=()=>{const k=Math.min(1,(performance.now()-t0)/(sec*1000));d.a.volume=Math.max(0,Math.min(1,(from+(to-from)*k)*level()/(level()||1)));if(k<1)requestAnimationFrame(step)};step()}
+  }
+  function pick(){
+    if(!bag.length){bag=TR.map((_,i)=>i);for(let i=bag.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[bag[i],bag[j]]=[bag[j],bag[i]]}if(bag[0]===last)bag.push(bag.shift())}
+    last=bag.shift();return TR[last];
+  }
+  function startDeck(d,tr,left,fadeIn){
+    d.tr=tr;d.left=left;d.handed=false;
+    if(!d.a.src.endsWith('music/'+tr.f+'.mp3'))d.a.src='music/'+tr.f+'.mp3';
+    try{d.a.currentTime=0}catch(e){}
+    if(d.g)d.g.gain.value=0;
+    const p=d.a.play();if(p&&p.catch)p.catch(()=>{});
+    ramp(d,1,fadeIn);drawNow();
+  }
+  // hand over to the other deck: the same short loop again, or the next song in the shuffle
+  function advance(fade){
+    const d=decks[cur];d.handed=true;
+    const n=decks[1-cur],again=d.tr&&d.left>1;
+    startDeck(n,again?d.tr:pick(),again?d.left-1:(0),fade);if(!again)n.left=n.tr.loops;
+    ramp(d,0,fade);setTimeout(()=>{if(decks[cur]!==d)d.a.pause()},fade*1000+200);
+    cur=1-cur;
+  }
+  function watch(){
+    clearInterval(tm);tm=setInterval(()=>{
+      const d=decks[cur];if(!on||d.a.paused||d.handed)return;
+      const rem=d.a.duration-d.a.currentTime;
+      if(isFinite(rem)&&rem<=XF+.25)advance(Math.max(1,Math.min(XF,rem)));
+    },250);
+  }
+  function start(){
+    if(!on||started)return;if(!wire()&&!window.AudioContext&&!window.webkitAudioContext)return;
+    started=true;const tr=pick();startDeck(decks[cur],tr,tr.loops,2.5);watch();
+    // let iOS know the second player is allowed to make sound too (it must be started from a tap once)
+    const o=decks[1-cur];if(!o.a.src){o.a.src='music/'+TR[(last+1)%TR.length].f+'.mp3';const p=o.a.play();if(p&&p.then)p.then(()=>{if(decks[cur]!==o)o.a.pause()}).catch(()=>{})}
+  }
+  function stop(){started=false;clearInterval(tm);decks.forEach(d=>{ramp(d,0,.6);setTimeout(()=>d.a.pause(),700)});drawNow()}
+  ['pointerdown','touchend','keydown'].forEach(e=>addEventListener(e,()=>{if(on&&!started)start()},{passive:true}));
+  document.addEventListener('visibilitychange',()=>{   // quiet while the app is in the background
+    if(!started)return;const d=decks[cur];
+    if(document.hidden)decks.forEach(x=>x.a.pause());else if(on){if(ctx&&ctx.state!=='running')ctx.resume().catch(()=>{});const p=d.a.play();if(p&&p.catch)p.catch(()=>{})}
+  });
+  function drawNow(){
+    const el2=document.getElementById('musNow');if(!el2)return;const d=decks[cur];
+    if(!on){el2.textContent='';return}
+    el2.replaceChildren(document.createTextNode(started&&d.tr?`♪ ${d.tr.t} · ${d.tr.a}`:'♪ Starts on your next tap'));
+    if(started){const b=document.createElement('button');b.textContent='Next song';b.onclick=e=>{e.stopPropagation();decks[cur].left=1;advance(2.5)};el2.append(b)}
+  }
+  return{
+    get on(){return on},
+    set(v){on=v;store.set('music',v?'on':'off');if(v)start();else stop();drawNow()},
+    get vol(){return vol},
+    setVol(v){vol=v;store.set('musicVol',String(v));if(master)master.gain.setTargetAtTime(level(),ctx.currentTime,.05);else decks.forEach(d=>{if(!d.g)d.a.volume=level()})},
+    drawNow,TR,_seek:s=>{const d=decks[cur];d.a.currentTime=Math.max(0,d.a.duration-s)},_d:()=>decks.map(d=>({t:d.tr&&d.tr.f,left:d.left,paused:d.a.paused,time:+d.a.currentTime.toFixed(1),g:d.g?+d.g.gain.value.toFixed(2):null}))
+  };
+})();
+function drawMute(){const loud=Sfx.on||Music.on,b=$('#gMute');b.textContent=loud?'🔊':'🔇';b.setAttribute('aria-label',loud?'Mute sounds and music':'Turn sounds on');b.setAttribute('aria-pressed',String(!loud));$('#sfxOn').checked=Sfx.on;$('#musOn').checked=Music.on;$('#musRow').hidden=!Music.on;Music.drawNow()}
+// the top-bar button silences everything at once, and brings back whatever was playing before
+$('#gMute').onclick=()=>{if(Sfx.on||Music.on){store.set('muteWas',JSON.stringify({s:Sfx.on,m:Music.on}));Sfx.set(false);Music.set(false)}
+  else{let w={s:true,m:false};try{w=JSON.parse(store.get('muteWas'))||w}catch(e){}Sfx.set(w.s||!w.m);if(w.m)Music.set(true)}drawMute()};
+$('#musOn').onchange=e=>{Music.set(e.target.checked);drawMute()};
+$('#musVol').value=Music.vol;$('#musVol').oninput=e=>Music.setVol(+e.target.value);
 $('#sfxOn').checked=Sfx.on;$('#sfxOn').onchange=e=>{Sfx.set(e.target.checked);drawMute()};drawMute();
 // ---- calls: Sik Wu / Pung / Kong / Chi prompts, shown sets, hand result ----
 const act=d=>{if(isHost)hostAct(cid,d);else if(hostConn)hostConn.send(Object.assign({t:'act'},d))};
