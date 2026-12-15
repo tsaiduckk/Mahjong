@@ -315,7 +315,7 @@ body.ingame{background:radial-gradient(120% 90% at 50% 38%,var(--bg1) 0%,var(--b
   <div class="board" id="board" aria-label="Table">
     <canvas id="cv"></canvas><div id="plates"></div>
     <div class="gbar"><span id="gInfo"></span><span class="gtools"><button id="gReact" class="link" aria-label="Quick reaction">😀</button><button id="gMute" class="link mute" aria-label="Mute sounds"></button><button id="gMenu" class="link">Settings</button><button id="gLeave" class="link">Leave</button></span></div>
-    <div class="menu" id="menu" hidden><h3>Table</h3><div class="sw" id="swTable"></div><h3>Tile backs</h3><div class="sw" id="swBack"></div><h3>Tile faces</h3><div class="seg" id="faceSeg"></div><h3>Hand</h3><div class="sortrow"><label class="switch"><input type="checkbox" id="sortOn"><span class="track"></span>Sort my tiles</label></div><div class="sortrow"><label class="switch"><input type="checkbox" id="idxOn"><span class="track"></span>Corner numbers on tiles</label></div><div class="sortrow"><label class="switch"><input type="checkbox" id="readyOn"><span class="track"></span>Show tiles I am waiting on</label></div><div class="sortrow"><label class="switch"><input type="checkbox" id="dragOn"><span class="track"></span>Drag tiles to rearrange my hand</label></div><h3 class="landOnly">Table angle (landscape)</h3><div class="seg landOnly" id="tiltSeg"></div><h3>Rules</h3><button id="gRules" class="alt" style="width:100%;padding:10px">Table rules</button><h3>Sound</h3><div class="sortrow"><label class="switch"><input type="checkbox" id="sfxOn"><span class="track"></span>Sound effects</label></div><div class="sortrow"><label class="switch"><input type="checkbox" id="musOn"><span class="track"></span>Background music</label></div><div class="musrow" id="musRow"><span>🔈</span><input type="range" id="musVol" min="0" max="1" step="0.05"><span>🔊</span></div><div class="musnow" id="musNow"></div><small style="opacity:.55">App version 62</small><small id="sortHint" hidden>Sorting is off: new tiles go on the end.</small></div>
+    <div class="menu" id="menu" hidden><h3>Table</h3><div class="sw" id="swTable"></div><h3>Tile backs</h3><div class="sw" id="swBack"></div><h3>Tile faces</h3><div class="seg" id="faceSeg"></div><h3>Hand</h3><div class="sortrow"><label class="switch"><input type="checkbox" id="sortOn"><span class="track"></span>Sort my tiles</label></div><div class="sortrow"><label class="switch"><input type="checkbox" id="idxOn"><span class="track"></span>Corner numbers on tiles</label></div><div class="sortrow"><label class="switch"><input type="checkbox" id="readyOn"><span class="track"></span>Show tiles I am waiting on</label></div><div class="sortrow"><label class="switch"><input type="checkbox" id="dragOn"><span class="track"></span>Drag tiles to rearrange my hand</label></div><h3 class="landOnly">Table angle (landscape)</h3><div class="seg landOnly" id="tiltSeg"></div><h3>Sound</h3><div class="sortrow"><label class="switch"><input type="checkbox" id="sfxOn"><span class="track"></span>Sound effects</label></div><div class="sortrow"><label class="switch"><input type="checkbox" id="musOn"><span class="track"></span>Background music</label></div><div class="musrow" id="musRow"><span>🔈</span><input type="range" id="musVol" min="0" max="1" step="0.05"><span>🔊</span></div><div class="musnow" id="musNow"></div><small style="opacity:.55">App version 63</small><small id="sortHint" hidden>Sorting is off: new tiles go on the end.</small></div>
     <div id="reveal" class="reveal" hidden></div><div id="myMelds" class="mymelds"></div><div id="ready" class="ready" hidden></div><div id="acts" class="acts" hidden></div><div id="call" class="call" hidden></div>
     <div class="side">
       <p class="status" id="gStatus" role="status"></p>
@@ -330,13 +330,13 @@ body.ingame{background:radial-gradient(120% 90% at 50% 38%,var(--bg1) 0%,var(--b
 </main>
 
 <script src="https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js"></script>
-<script src="three.min.js?v=62"></script>
-<script src="scoring.js?v=62"></script>
-<script src="engine.js?v=62"></script>
-<script src="glyphs.js?v=62"></script>
-<script src="tiles.js?v=62"></script>
-<script src="tiles_bold.js?v=62"></script>
-<script src="board.js?v=62"></script>
+<script src="three.min.js?v=63"></script>
+<script src="scoring.js?v=63"></script>
+<script src="engine.js?v=63"></script>
+<script src="glyphs.js?v=63"></script>
+<script src="tiles.js?v=63"></script>
+<script src="tiles_bold.js?v=63"></script>
+<script src="board.js?v=63"></script>
 <script>
 const $=s=>document.querySelector(s);
 const WINDS=[['東','East'],['南','South'],['西','West'],['北','North']];
@@ -622,22 +622,26 @@ function markSelected(){document.querySelectorAll('#hand button.mt').forEach(b=>
 // over the picked tile: how many copies are already out on the table, and how many could still come
 function seenTag(){
   document.querySelectorAll('#hand .seen').forEach(x=>x.remove());
-  if(!gv||selected==null||gv.over)return;
-  const t=[...gv.hand,gv.drawn].find(x=>x&&x.id===selected);if(!t||t.k>=34)return;
+  const f=focusId();if(!gv||f==null||gv.over)return;
+  const t=[...gv.hand,gv.drawn].find(x=>x&&x.id===f);if(!t||t.k>=34)return;
   let out=0,mine=0;gv.discards.forEach(d=>d.forEach(x=>{if(x.k===t.k)out++}));
   gv.melds.forEach(ms=>(ms||[]).forEach(m=>m.tiles.forEach(x=>{if(x.k===t.k)out++})));
   [...gv.hand,gv.drawn].forEach(x=>{if(x&&x.k===t.k)mine++});
-  const b=document.querySelector(`#hand button.mt[data-id="${selected}"]`);if(!b)return;
+  const b=document.querySelector(`#hand button.mt[data-id="${f}"]`);if(!b)return;
   b.append(el('span','seen',`${out} out · ${Math.max(0,4-out-mine)} left`));
 }
 // light up every revealed tile (discards, flowers, called sets) that matches the tile you have selected
+let hoverId=null;   // with a mouse, the tile under the pointer lights up its matches, like a picked tile
+const focusId=()=>hoverId!=null?hoverId:selected;
 function syncHL(){
-  const t=gv&&selected!=null?[...gv.hand,gv.drawn].find(x=>x&&x.id===selected):null,k=t?t.k:null;
+  const f=focusId(),t=gv&&f!=null?[...gv.hand,gv.drawn].find(x=>x&&x.id===f):null,k=t?t.k:null;
   document.querySelectorAll('#myMelds .mt,#reveal .mt').forEach(x=>x.classList.toggle('hl',k!=null&&+x.dataset.k===k));
   Board.setHighlight(k);
 }
 (()=>{const h=$('#hand');
   h.addEventListener('pointerdown',e=>{ptype=e.pointerType});
+  h.addEventListener('pointerover',e=>{if(e.pointerType!=='mouse'||drag&&drag.on)return;const b=e.target.closest('button.mt');const id=b?+b.dataset.id:null;if(id!==hoverId){hoverId=id;syncHL();seenTag()}});
+  h.addEventListener('pointerleave',e=>{if(hoverId!=null){hoverId=null;syncHL();seenTag()}});
   h.addEventListener('pointerover',e=>{
     if(e.pointerType!=='mouse'||!gv||!gv.canDiscard)return;
     const b=e.target.closest('button.mt');if(!b||drag&&drag.on)return;if(selected!==+b.dataset.id)Sfx.select();selected=+b.dataset.id;markSelected()});
@@ -1176,16 +1180,16 @@ function showCall(v){
   const c=$('#call');c.hidden=false;c.innerHTML='';const b=el('b',null,ACT_TXT[v.evt.act][0]),s=el('span',null,`${v.players[v.evt.seat]} · ${ACT_TXT[v.evt.act][1]}`);c.append(b,s);
   c.style.animation='none';void c.offsetWidth;c.style.animation='';clearTimeout(showCall.t);showCall.t=setTimeout(()=>{c.hidden=true},1400);
 }
+// ten felts you see on real mahjong tables, plus a custom colour
 const TABLES=[
-  ['navy','Navy','#1b2a4e'],['midnight','Midnight','#10162b'],['ink','Ink','#0b0d14'],['indigo','Indigo','#262455'],
-  ['royal','Royal','#20407c'],['ocean','Ocean','#0f3d57'],['teal','Teal','#14424a'],['emerald','Emerald','#0f4a3a'],
-  ['forest','Forest','#15382c'],['olive','Olive','#3a4020'],['wine','Wine','#43202c'],['plum','Plum','#3b2150'],
-  ['brown','Brown','#3b2a20'],['slate','Slate','#2b2f38'],['charcoal','Charcoal','#202226']].map(([id,name,c])=>({id,name,c}));
+  ['navy','Navy','#1b2a4e'],['royal','Royal blue','#20407c'],['midnight','Midnight','#10162b'],['green','Classic green','#1d5a3a'],
+  ['forest','Forest','#15382c'],['teal','Teal','#14424a'],['red','Mahjong red','#6a1f24'],['wine','Wine','#43202c'],
+  ['plum','Plum','#3b2150'],['charcoal','Charcoal','#202226']].map(([id,name,c])=>({id,name,c}));
+// ten common tile-back colours, plus a custom colour
 const BACKS=[
-  ['amber','Amber','#dba04a'],['gold','Gold','#c9a227'],['orange','Orange','#d9742b'],['crimson','Crimson','#b8433a'],
-  ['burgundy','Burgundy','#7a2233'],['pink','Rose','#c85b86'],['purple','Purple','#7a4aa6'],['indigo','Indigo','#473b94'],
-  ['navy','Blue','#2f4f92'],['sky','Sky','#4a86c8'],['teal','Teal','#1f7f86'],['jade','Jade','#2f8a68'],
-  ['emerald','Emerald','#1f6a46'],['graphite','Graphite','#4a4f5c'],['black','Black','#22242b'],['ivory','Ivory','#d9d0b8']].map(([id,name,c])=>({id,name,c}));
+  ['amber','Amber','#dba04a'],['gold','Yellow','#c9a227'],['jade','Jade','#2f8a68'],['emerald','Green','#1f6a46'],
+  ['sky','Sky blue','#4a86c8'],['navy','Blue','#2f4f92'],['crimson','Red','#b8433a'],['pink','Pink','#c85b86'],
+  ['purple','Purple','#7a4aa6'],['ivory','Ivory','#d9d0b8']].map(([id,name,c])=>({id,name,c}));
 // scale a #rrggbb colour brighter (>1) or darker (<1)
 const shade=(h,f)=>'#'+[1,3,5].map(i=>Math.max(0,Math.min(255,Math.round(parseInt(h.substr(i,2),16)*f))).toString(16).padStart(2,'0')).join('');
 let tableId=store.get('table')||'navy',backId=store.get('back')||'amber',tableC=store.get('tableC')||'#1b2a4e',backC=store.get('backC')||'#dba04a';
@@ -1216,7 +1220,6 @@ function buildSwatches(){
 const TILTS=[['Top-down',30],['Balanced',38],['Low',48]];let tiltSel=+store.get('tiltL')||38;
 function drawTilt(){const d=$('#tiltSeg');d.replaceChildren(...TILTS.map(([n,v])=>{const b=el('button',null,n);b.setAttribute('aria-pressed',String(v===tiltSel));b.onclick=()=>{tiltSel=v;store.set('tiltL',String(v));Board.setTilt(v);drawTilt()};return b}))}
 drawTilt();Board.setTilt(tiltSel);
-$('#gRules').onclick=()=>{$('#menu').hidden=true;openRules()};
 $('#gMenu').onclick=e=>{e.stopPropagation();$('#menu').hidden=!$('#menu').hidden};
 $('#menu').onclick=e=>e.stopPropagation();
 document.addEventListener('click',e=>{if(!$('#menu').hidden&&!e.target.closest('#menu'))$('#menu').hidden=true});
