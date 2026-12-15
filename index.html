@@ -127,6 +127,7 @@ body.ingame{background:radial-gradient(120% 90% at 50% 38%,var(--bg1) 0%,var(--b
 .rulesbox .rl small{opacity:.65;font-size:12px;line-height:1.35}
 .rulesbox .seg button{min-height:38px}
 .rulesbox input[type=number]{width:100%;font-size:16px;padding:8px 6px;text-align:center;border-radius:8px}
+.rulesbox .slide{display:flex;flex-direction:column;gap:6px;width:100%}.rulesbox .slide b{font:600 13px system-ui;color:#ffd878}.rulesbox .slide input{width:100%;accent-color:#f0c75e}
 .rulesbox .grid{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
 .rulesbox .grid label{margin:0;font-size:11px;opacity:.8;text-align:center}
 .rulesbox .hl{display:grid;grid-template-columns:1fr 64px;gap:6px 10px;align-items:center;font-size:14px}
@@ -152,6 +153,7 @@ body.ingame{background:radial-gradient(120% 90% at 50% 38%,var(--bg1) 0%,var(--b
 .hand .mt.drawn{margin-left:8px}
 .hand button.mt{border-radius:5px;box-shadow:inset 0 0 0 1px rgba(255,255,255,.55),inset 0 -2px 2px rgba(120,92,38,.22),0 0 0 1px rgba(40,30,10,.55),0 2px 0 1px var(--edge),0 5px 7px rgba(0,0,0,.4)}
 .hand .mt.sel{transform:translateY(-12px)}
+.acts button.fake{background:linear-gradient(#6b3a1f,#4a2412);border-color:#c98a4a}.acts button.fake.armed{background:linear-gradient(#b33a2a,#7a1f16);animation:pulse .6s ease-in-out infinite alternate}
 .musrow{display:flex;align-items:center;gap:8px;margin:4px 0 2px;font-size:14px}.musrow input{flex:1;accent-color:#f0c75e}
 .musnow{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:12.5px;opacity:.8;margin:0 0 8px}.musnow button{background:none;border:1px solid rgba(255,255,255,.3);color:inherit;border-radius:8px;padding:3px 10px;font:600 12px system-ui}
 .hand .mt{position:relative}.hand .mt .seen{position:absolute;bottom:calc(100% + 4px);left:50%;transform:translateX(-50%);white-space:nowrap;pointer-events:none;padding:2px 7px;border-radius:9px;background:rgba(8,14,32,.9);border:1px solid rgba(69,224,255,.6);color:#bfefff;font:700 11px/1.2 system-ui,sans-serif;z-index:3}
@@ -229,6 +231,14 @@ body.ingame{background:radial-gradient(120% 90% at 50% 38%,var(--bg1) 0%,var(--b
 @keyframes celeOut{to{opacity:0}}
 @keyframes celePop{from{opacity:0;transform:scale(.3) rotate(-8deg)}to{opacity:1;transform:none}}
 @keyframes fadeUp{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+/* dealer's dice */
+#dice{position:fixed;z-index:44;left:50%;top:40%;transform:translate(-50%,-50%);display:flex;flex-direction:column;align-items:center;gap:10px;pointer-events:none;transition:opacity .4s}
+#dice.out{opacity:0}
+#dice .dd{display:flex;gap:12px}
+#dice .die{width:44px;height:44px;border-radius:9px;background:linear-gradient(145deg,#fff,#e9e4d6);box-shadow:inset 0 -3px 0 rgba(0,0,0,.12),0 6px 14px rgba(0,0,0,.5);display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(3,1fr);padding:6px;box-sizing:border-box;animation:dieIn .75s cubic-bezier(.2,.9,.3,1.15) both}
+#dice .die i{border-radius:50%;margin:2px}#dice .die i.on{background:#1b2440}#dice .die i.on.red{background:#d23a2f}
+#dice .dc{font:700 15px system-ui,sans-serif;color:#fff;background:rgba(8,14,32,.75);padding:4px 12px;border-radius:12px;opacity:0;animation:fadeUp .3s .8s both}
+@keyframes dieIn{0%{opacity:0;transform:translate(var(--fx),var(--fy)) rotate(var(--sp)) scale(.6)}20%{opacity:1}70%{transform:translate(0,-10px) rotate(-8deg) scale(1.05)}85%{transform:translate(0,3px) rotate(3deg)}100%{transform:none}}
 /* quick reactions */
 #reactTray{position:fixed;z-index:40;display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end;max-width:min(320px,92vw);padding:8px;background:rgba(12,20,44,.95);border:1px solid rgba(160,180,230,.3);border-radius:14px;box-shadow:0 8px 24px rgba(0,0,0,.5)}
 #reactTray button{background:rgba(255,255,255,.08);border:0;border-radius:10px;padding:7px 10px;color:#fff;font:600 14px system-ui,sans-serif;min-width:42px}
@@ -315,7 +325,7 @@ body.ingame{background:radial-gradient(120% 90% at 50% 38%,var(--bg1) 0%,var(--b
   <div class="board" id="board" aria-label="Table">
     <canvas id="cv"></canvas><div id="plates"></div>
     <div class="gbar"><span id="gInfo"></span><span class="gtools"><button id="gReact" class="link" aria-label="Quick reaction">😀</button><button id="gMute" class="link mute" aria-label="Mute sounds"></button><button id="gMenu" class="link">Settings</button><button id="gLeave" class="link">Leave</button></span></div>
-    <div class="menu" id="menu" hidden><h3>Table</h3><div class="sw" id="swTable"></div><h3>Tile backs</h3><div class="sw" id="swBack"></div><h3>Tile faces</h3><div class="seg" id="faceSeg"></div><h3>Hand</h3><div class="sortrow"><label class="switch"><input type="checkbox" id="sortOn"><span class="track"></span>Sort my tiles</label></div><div class="sortrow"><label class="switch"><input type="checkbox" id="idxOn"><span class="track"></span>Corner numbers on tiles</label></div><div class="sortrow"><label class="switch"><input type="checkbox" id="readyOn"><span class="track"></span>Show tiles I am waiting on</label></div><div class="sortrow"><label class="switch"><input type="checkbox" id="dragOn"><span class="track"></span>Drag tiles to rearrange my hand</label></div><h3 class="landOnly">Table angle (landscape)</h3><div class="seg landOnly" id="tiltSeg"></div><h3>Sound</h3><div class="sortrow"><label class="switch"><input type="checkbox" id="sfxOn"><span class="track"></span>Sound effects</label></div><div class="sortrow"><label class="switch"><input type="checkbox" id="musOn"><span class="track"></span>Background music</label></div><div class="musrow" id="musRow"><span>🔈</span><input type="range" id="musVol" min="0" max="1" step="0.05"><span>🔊</span></div><div class="musnow" id="musNow"></div><small style="opacity:.55">App version 63</small><small id="sortHint" hidden>Sorting is off: new tiles go on the end.</small></div>
+    <div class="menu" id="menu" hidden><h3>Table</h3><div class="sw" id="swTable"></div><h3>Tile backs</h3><div class="sw" id="swBack"></div><h3>Tile faces</h3><div class="seg" id="faceSeg"></div><h3>Hand</h3><div class="sortrow"><label class="switch"><input type="checkbox" id="sortOn"><span class="track"></span>Sort my tiles</label></div><div class="sortrow"><label class="switch"><input type="checkbox" id="idxOn"><span class="track"></span>Corner numbers on tiles</label></div><div class="sortrow"><label class="switch"><input type="checkbox" id="readyOn"><span class="track"></span>Show tiles I am waiting on</label></div><div class="sortrow"><label class="switch"><input type="checkbox" id="dragOn"><span class="track"></span>Drag tiles to rearrange my hand</label></div><h3 class="landOnly">Table angle (landscape)</h3><div class="seg landOnly" id="tiltSeg"></div><h3>Sound</h3><div class="sortrow"><label class="switch"><input type="checkbox" id="sfxOn"><span class="track"></span>Sound effects</label></div><div class="sortrow"><label class="switch"><input type="checkbox" id="hapOn"><span class="track"></span>Vibration</label></div><div class="sortrow"><label class="switch"><input type="checkbox" id="musOn"><span class="track"></span>Background music</label></div><div class="musrow" id="musRow"><span>🔈</span><input type="range" id="musVol" min="0" max="1" step="0.05"><span>🔊</span></div><div class="musnow" id="musNow"></div><small style="opacity:.55">App version 64</small><small id="sortHint" hidden>Sorting is off: new tiles go on the end.</small></div>
     <div id="reveal" class="reveal" hidden></div><div id="myMelds" class="mymelds"></div><div id="ready" class="ready" hidden></div><div id="acts" class="acts" hidden></div><div id="call" class="call" hidden></div>
     <div class="side">
       <p class="status" id="gStatus" role="status"></p>
@@ -330,13 +340,13 @@ body.ingame{background:radial-gradient(120% 90% at 50% 38%,var(--bg1) 0%,var(--b
 </main>
 
 <script src="https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js"></script>
-<script src="three.min.js?v=63"></script>
-<script src="scoring.js?v=63"></script>
-<script src="engine.js?v=63"></script>
-<script src="glyphs.js?v=63"></script>
-<script src="tiles.js?v=63"></script>
-<script src="tiles_bold.js?v=63"></script>
-<script src="board.js?v=63"></script>
+<script src="three.min.js?v=64"></script>
+<script src="scoring.js?v=64"></script>
+<script src="engine.js?v=64"></script>
+<script src="glyphs.js?v=64"></script>
+<script src="tiles.js?v=64"></script>
+<script src="tiles_bold.js?v=64"></script>
+<script src="board.js?v=64"></script>
 <script>
 const $=s=>document.querySelector(s);
 const WINDS=[['東','East'],['南','South'],['西','West'],['北','North']];
@@ -548,6 +558,10 @@ function openRules(){
     k.push(el('h3',null,'Calls'));
     k.push(row(el('label',null,'Call timer'),seg([[0,'Off'],[5,'5 s'],[10,'10 s'],[15,'15 s'],[20,'20 s'],[30,'30 s']],R.callTimer,v=>{R.callTimer=v;commit()}),note(R.callTimer?'If nobody answers a Pung, Chi, Kong or Sik Wu prompt in time, it passes for them.':'Call prompts wait as long as it takes.')));
     k.push(row(el('label',null,'Two or more Sik Wu on one discard'),seg([['all','Everyone wins'],['first','First to tap wins']],R.multiWin,v=>{R.multiWin=v;commit()}),note(R.multiWin==='all'?'Every player who calls Sik Wu wins, and the discarder pays each of them.':'Only the first player to tap Sik Wu wins. Speed counts.')));
+    k.push(row(sw('False win penalty (詐糊)',R.falseWin,v=>{R.falseWin=v;commit()}),note(R.falseWin?'A player whose complete hand is short of the minimum may still call Sik Wu. The hand ends and they pay every other player.':'A hand below the minimum simply cannot be called.')));
+    if(R.falseWin){const box=el('div','slide'),rg=el('input'),out=el('b',null,'');rg.type='range';rg.min=8;rg.max=512;rg.step=8;rg.value=R.falsePay;
+      const show=()=>{out.textContent=`Pays ${rg.value} to each player (${rg.value*3} in all)`};show();
+      rg.oninput=show;rg.onchange=()=>{R.falsePay=+rg.value;commit()};if(ro)rg.disabled=true;box.append(out,rg);k.push(row(box))}
     k.push(el('h3',null,'Payment'));
     k.push(row(el('label',null,'Who pays on a discard'),seg([['discarder','Discarder only'],['all','All pay']],R.discardPay,v=>{R.discardPay=v;commit()})));
     k.push(row(el('label',null,'Discarder pays'),seg([[.5,'×0.5'],[1,'×1'],[2,'×2']],R.discMult,v=>{R.discMult=v;commit()})));
@@ -781,6 +795,7 @@ function hostAct(c,d){
   if(!game)return;const seat=game.cids.indexOf(c);if(seat<0)return;let err='x';
   if(d.a==='resp')err=MJ.respond(game.G,seat,d.r);
   else if(d.a==='win')err=MJ.selfWin(game.G,seat);
+  else if(d.a==='fake')err=MJ.falseWin(game.G,seat);
   else if(d.a==='kong')err=MJ.declareKong(game.G,seat,d.k);
   if(!err)sendGame();
 }
@@ -790,7 +805,7 @@ function hostDiscard(c,id){
 }
 let dealAnim=false,lastDrawn=null,meldN=0;
 function showGame(v){
-  const prev=gv;gv=v;if(v.note&&(!prev||!prev.note||prev.note.n!==v.note.n)&&!isHost)toast(v.note.m);if(v.fullRules&&!isHost)state.rules=v.fullRules;try{sfxView(prev,v)}catch(_){}try{celebrate(prev,v);showReact(v);kongToast(v)}catch(_){}if(v.hid!==curHid){curHid=v.hid;handOrder=[];seenEvt=0;dealAnim=true}
+  const prev=gv;gv=v;if(v.note&&(!prev||!prev.note||prev.note.n!==v.note.n)&&!isHost)toast(v.note.m);if(v.fullRules&&!isHost)state.rules=v.fullRules;try{sfxView(prev,v)}catch(_){}try{celebrate(prev,v);showReact(v);kongToast(v);hapView(prev,v)}catch(_){}if(v.hid!==curHid){try{diceRoll(v)}catch(_){}curHid=v.hid;handOrder=[];seenEvt=0;dealAnim=true}
   const mine=[...v.hand,v.drawn].filter(Boolean);
   if(!mine.some(t=>t.id===selected))selected=null;   // a tile picked out of turn stays picked
   if(v.canDiscard&&!(prev&&prev.canDiscard))earlyPick=selected;   // your turn began: the first tap on it will not throw it away
@@ -885,7 +900,7 @@ function renderGame(){
 
   const sel=[...v.hand,v.drawn].find(t=>t&&t.id===selected);
   const lp=v.last&&v.pile.find(t=>t.id===v.last.id),lastTxt=lp?`${lp.seat===v.me?'You':v.players[lp.seat]} discarded ${Tiles.NAMES[lp.k]}. `:'';
-  $('#gStatus').textContent=v.over?(v.over.type==='win'?'':'The wall is empty, so this hand is a draw.')
+  $('#gStatus').textContent=v.over?(v.over.type==='win'?'':v.over.type==='false'?'False win. This hand is over.':'The wall is empty, so this hand is a draw.')
     :myTurn?lastTxt+(hasMouse?'Your turn. Point at a tile and click it to discard.':sel?'Tap the raised tile again to discard it.':'Your turn. Tap a tile to select it, tap again to discard.')
     :lastTxt+`Waiting for ${v.players[v.turn]} to discard.`;
   renderActs(v);renderMyMelds(v);renderReveal(v);showCall(v);syncHL();seenTag();
@@ -953,6 +968,25 @@ function sfxView(p,v){
 }
 if(window.ResizeObserver)new ResizeObserver(()=>{const h=$('#hand').offsetHeight;$('#game').style.setProperty('--hh',h+'px');Board.fit()}).observe($('#hand'));
 // one-tap mute in the top bar; it and the Settings switch stay in step
+// ---- Haptics. Android: the vibration API. iPhone (iOS 18+): Safari gives a light tap when a switch control
+// is toggled, so a hidden switch is flipped. iPhones only allow this right after a touch, so some taps may not fire.
+const Haptic=(()=>{
+  let on=store.get('haptic')!=='off',lab=null;
+  function tapIOS(){
+    if(!lab){lab=document.createElement('label');const i=document.createElement('input');i.type='checkbox';i.setAttribute('switch','');lab.append(i);
+      lab.style.cssText='position:fixed;left:-200px;top:0;width:1px;height:1px;opacity:0;pointer-events:none';lab.setAttribute('aria-hidden','true');document.body.append(lab)}
+    lab.click();
+  }
+  // strength: 1 = a light tick, 2 = a double tap (you can call), 3 = a celebration
+  function buzz(n=1){
+    if(!on)return;
+    try{
+      if(navigator.vibrate){navigator.vibrate(n===3?[30,70,30,70,60]:n===2?[25,60,25]:18);return}
+      tapIOS();if(n>=2)setTimeout(tapIOS,110);if(n>=3)setTimeout(tapIOS,220);
+    }catch(e){}
+  }
+  return{get on(){return on},set(v){on=v;store.set('haptic',v?'on':'off');if(v)buzz(1)},buzz};
+})();
 // ---- Background music: CC0 chill tracks (see music/CREDITS.md), shuffled, each one fading into the next.
 // Two players take turns: as one song nears its end the other starts quietly and the two cross over.
 const Music=(()=>{
@@ -1034,6 +1068,7 @@ function drawMute(){const loud=Sfx.on||Music.on,b=$('#gMute');b.textContent=loud
 $('#gMute').onclick=()=>{if(Sfx.on||Music.on){store.set('muteWas',JSON.stringify({s:Sfx.on,m:Music.on}));Sfx.set(false);Music.set(false)}
   else{let w={s:true,m:false};try{w=JSON.parse(store.get('muteWas'))||w}catch(e){}Sfx.set(w.s||!w.m);if(w.m)Music.set(true)}drawMute()};
 $('#musOn').onchange=e=>{Music.set(e.target.checked);drawMute()};
+$('#hapOn').checked=Haptic.on;$('#hapOn').onchange=e=>Haptic.set(e.target.checked);
 $('#musVol').value=Music.vol;$('#musVol').oninput=e=>Music.setVol(+e.target.value);
 $('#sfxOn').checked=Sfx.on;$('#sfxOn').onchange=e=>{Sfx.set(e.target.checked);drawMute()};drawMute();
 // ---- calls: Sik Wu / Pung / Kong / Chi prompts, shown sets, hand result ----
@@ -1047,6 +1082,7 @@ function renderActs(v){
   if(!v.over&&v.claim&&v.claim.mine){
     const o=v.claim.mine,k=v.claim.tile.k,r=x=>act({a:'resp',r:x});
     if(o.win)mk('win','食糊','Sik Wu',()=>r({act:'win'}));
+    if(o.fake!=null)fakeBtn(v,()=>r({act:'fake'}));
     if(o.kong)mk('','槓','Kong',()=>r({act:'kong'}),[k,k,k,k]);   // every call shows the set it makes
     if(o.pung)mk('','碰','Pung',()=>r({act:'pung'}),[k,k,k]);
     (o.chi||[]).forEach(p=>mk('','上','Chi',()=>r({act:'chi',pair:p}),[...p,k].sort((x,y)=>x-y)));
@@ -1055,12 +1091,23 @@ function renderActs(v){
       i.style.width=(v.claimLeft/v.claimDur*100)+'%';requestAnimationFrame(()=>requestAnimationFrame(()=>{i.style.transition='width '+v.claimLeft+'ms linear';i.style.width='0%'}))}
   }else if(!v.over&&v.canDiscard&&v.acts){
     if(v.acts.win)mk('win','自摸','Sik Wu · self-draw',()=>act({a:'win'}));
+    if(!v.acts.win&&v.acts.short!=null&&v.fullRules&&v.fullRules.falseWin)fakeBtn(v,()=>act({a:'fake'}));
     [...new Set(v.acts.kongs)].forEach(k=>mk('','槓','Kong',()=>act({a:'kong',k}),[k,k,k,k]));
   }
-  if(!v.over&&v.canDiscard&&v.acts&&v.acts.short!=null&&!v.acts.win){const n=el('div','short',`Complete hand, but only ${v.acts.short} faan. This table needs ${v.rules&&v.rules.min||3}.`);n.style.cssText='color:#ffd878;font:600 13px system-ui;text-align:center;background:rgba(8,16,38,.85);padding:6px 10px;border-radius:8px';a.append(n)}
-  const had=!a.hidden;a.hidden=!a.children.length;if(a.hidden)lastKey='';else{const key=[...a.children].map(b=>b.textContent).join('|');if(key!==lastKey){lastKey=key;try{navigator.vibrate&&navigator.vibrate(40)}catch(_){}}}
+  if(!v.over&&v.canDiscard&&v.acts&&v.acts.short!=null&&!v.acts.win){const n=el('div','short',`Complete hand, but only ${v.acts.short} faan. This table needs ${v.rules&&v.rules.min||3}.`+(v.fullRules&&v.fullRules.falseWin?` Calling it anyway is a false win: you pay ${v.fullRules.falsePay} to each player.`:''));n.style.cssText='color:#ffd878;font:600 13px system-ui;text-align:center;background:rgba(8,16,38,.85);padding:6px 10px;border-radius:8px';a.append(n)}
+  const had=!a.hidden;a.hidden=!a.children.length;if(a.hidden)lastKey='';else{const key=[...a.children].map(b=>b.textContent).join('|');if(key!==lastKey){lastKey=key;Haptic.buzz(2)}}
 }
 let lastKey='';
+// 詐糊: calling Sik Wu on a hand below the minimum. The first tap arms it, the second calls it.
+let fakeArmed=0;
+function fakeBtn(v,fn){
+  const a=$('#acts'),b=el('button','fake');const amt=(v.fullRules&&v.fullRules.falsePay)||0;
+  const armed=()=>Date.now()-fakeArmed<3000,draw=()=>{b.classList.toggle('armed',armed());b.lastChild.textContent=armed()?`Tap again: pay ${amt} each`:'False win'};
+  b.append(el('span',null,'詐糊'),el('small',null,''));draw();
+  b.onclick=()=>{if(!armed()){fakeArmed=Date.now();draw();setTimeout(()=>{if(b.isConnected)draw()},3050);return}fakeArmed=0;a.hidden=true;fn()};
+  if(armed())setTimeout(()=>{if(b.isConnected)draw()},3050-(Date.now()-fakeArmed));
+  a.append(b);
+}
 // which tiles would complete your hand. With 13 tiles: right now. On your turn: after throwing the raised tile.
 function waitsOf(tiles,nm){const out=[];for(let k=0;k<34;k++)if(MJ.isWinning([...tiles,{id:-1,k}],nm))out.push(k);return out}
 function renderReady(v){
@@ -1088,6 +1135,11 @@ function renderMyMelds(v){
 }
 function renderReveal(v){
   const box=$('#reveal');
+  if(v.over&&v.over.type==='false'){const o=v.over,box2=box;box2.className='reveal draw';
+    const p=el('div','pay');for(let r=0;r<4;r++){const s=(o.seat+r)%4,d=o.pay[s],c=el('div',d>0?'p':d<0?'m':'');c.append(el('span',null,v.players[s]+(s===v.me?' (you)':'')),el('small',null,(d>0?'+':'')+d+' → '+(v.chips?v.chips[s]:'')));p.append(c)}
+    const rows=[el('div','rw',`False win 詐糊! ${v.players[o.seat]} called Sik Wu on a hand below the minimum and pays ${-o.pay[o.seat]/3} to each player.`),p];
+    if(v.hands){const row=el('div','rr');row.append(el('b',null,v.players[o.seat]));const ht=el('div','rt');v.hands[o.seat].filter(t=>t.k<34).sort((a,b)=>a.k-b.k).forEach(t=>ht.append(Tiles.el(t)));row.append(ht);rows.push(row)}
+    box2.replaceChildren(...rows);box2.hidden=false;return}
   if(!v.over||(v.over.type!=='win'&&v.over.type!=='draw')){box.hidden=true;return}
   if(v.over.type==='draw'){box.className='reveal draw';box.replaceChildren(el('div','rw','Draw. The wall ran out, so nobody wins this hand.'));box.hidden=false;return}
   box.className='reveal';
@@ -1138,6 +1190,28 @@ function celebrate(p,v){
   box.onclick=end;setTimeout(end,3400);
   const old=$('#cele');if(old)old.remove();document.body.append(box);
 }
+// ---- Dealer's dice roll at the start of each hand: three dice tumble in from the dealer's side and settle.
+const PIPS={1:[5],2:[1,9],3:[1,5,9],4:[1,3,7,9],5:[1,3,5,7,9],6:[1,3,4,6,7,9]};
+function dieFace(d,n){d.replaceChildren(...[1,2,3,4,5,6,7,8,9].map(i=>{const p=el('i');if(PIPS[n].includes(i))p.className='on';if(n===1)p.classList.add('red');if(n===4&&PIPS[n].includes(i))p.classList.add('red');return p}))}
+function diceRoll(v){
+  if(!v.dice||v.over||v.discards.some(d=>d.length))return;   // only at a fresh deal, not when rejoining mid-hand
+  const roll=v.dice[0],sum=roll.reduce((a,b)=>a+b,0),r=(v.dealer-v.me+4)%4;
+  const from=[[0,240],[260,0],[0,-240],[-260,0]][r];
+  const box=el('div');box.id='dice';const row=el('div','dd');
+  roll.forEach((n,i)=>{const d=el('div','die');d.style.setProperty('--fx',from[0]+(i-1)*30+'px');d.style.setProperty('--fy',from[1]+(i-1)*20+'px');d.style.setProperty('--sp',(540+i*200)*(i%2?-1:1)+'deg');d.style.animationDelay=i*60+'ms';
+    dieFace(d,1+(Math.random()*6|0));row.append(d);
+    let t=0;const spin=setInterval(()=>{if(++t>9){clearInterval(spin);dieFace(d,n);return}dieFace(d,1+(Math.random()*6|0))},70)});
+  const cap=el('div','dc',`${(v.avatars&&v.avatars[v.dealer])||''} ${v.players[v.dealer]}${v.dealer===v.me?' (you)':''} rolls ${sum}`.trim());
+  box.append(row,cap);const old=$('#dice');if(old)old.remove();document.body.append(box);
+  if(Sfx.on)setTimeout(()=>{try{Sfx.clack();setTimeout(()=>Sfx.clack(),90);setTimeout(()=>Sfx.clack(),170)}catch(_){}},420);
+  requestAnimationFrame(()=>requestAnimationFrame(()=>{setTimeout(()=>box.classList.add('out'),1900);setTimeout(()=>box.remove(),2300)}));   // timed from when it is actually on screen
+}
+// haptics for game moments that are not buttons: your turn, and your own win
+function hapView(p,v){
+  if(!p||p.hid!==v.hid)return;
+  if(v.over&&!p.over&&v.over.type==='win'&&(v.over.winners||[v.over.winner]).includes(v.me))Haptic.buzz(3);
+  else if(v.canDiscard&&!p.canDiscard&&!v.over)Haptic.buzz(1);
+}
 // ---- Quick reactions: anyone can send a short emoji or line that pops up over their name card.
 const REACTS=['👏','😂','😮','😭','🔥','Hurry up!','Nice hand!','Good game!'];
 let seenReact=null;
@@ -1158,7 +1232,7 @@ function showReact(v){
   if(plate&&plate.offsetWidth){const r=plate.getBoundingClientRect();L=r.left+r.width/2;T=r.top-(e?44:34);if(T<8)T=r.bottom+6}
   else if(e)b.textContent=`${v.players[x.seat]} ${x.r}`;
   b.style.left=Math.max(60,Math.min(innerWidth-60,L))+'px';b.style.top=T+'px';document.body.append(b);setTimeout(()=>b.remove(),2500);
-  if(x.r==='Hurry up!'&&x.seat!==v.me&&v.canDiscard&&navigator.vibrate)navigator.vibrate(60);
+  if(x.r==='Hurry up!'&&x.seat!==v.me&&v.canDiscard)Haptic.buzz(1);
 }
 $('#gReact').onclick=e=>{
   e.stopPropagation();let t=$('#reactTray');if(t){t.remove();return}

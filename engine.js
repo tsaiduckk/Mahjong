@@ -131,7 +131,9 @@ const MJ = (() => {
     for (let s = 0; s < 4; s++) {
       if (s === from) continue;
       const c = handKinds(G, s), o = {};
-      if (winOk(G, s, t)) o.win = true;
+      const sc = evalFor(G, s, t);
+      if (sc && SC.meetsMin(G.rules, sc)) o.win = true;
+      else if (sc && G.rules.falseWin) o.fake = sc.faan;   // complete but short: may still be called, as a false win
       if (c[t.k] >= 2) o.pung = true;
       if (c[t.k] >= 3) o.kong = true;
       if (s === NEXT(from) && t.k < 27) {
@@ -141,7 +143,7 @@ const MJ = (() => {
         if (r <= 6 && c[t.k + 1] && c[t.k + 2]) chi.push([t.k + 1, t.k + 2]);
         if (chi.length) o.chi = chi;
       }
-      if (o.win || o.pung || o.kong || o.chi) opts[s] = o;
+      if (o.win || o.pung || o.kong || o.chi || o.fake != null) opts[s] = o;
     }
     return opts;
   }
@@ -180,6 +182,7 @@ const MJ = (() => {
     const act = r && r.act;
     if (act === 'pass') C.resp[seat] = { act: 'pass' };
     else if (act === 'win' && o.win) C.resp[seat] = { act };
+    else if (act === 'fake' && o.fake != null) { G.claim = null; finishFalse(G, seat); return null; }
     else if (act === 'pung' && o.pung) C.resp[seat] = { act };
     else if (act === 'kong' && o.kong) C.resp[seat] = { act };
     else if (act === 'chi' && o.chi) {
@@ -307,6 +310,21 @@ const MJ = (() => {
     finishWin(G, seat, null, true, G.drawn, evalFor(G, seat, null));
     return null;
   }
+  // A false win (詐糊): a player calls Sik Wu on a hand that does not reach the table minimum.
+  // The hand ends and the caller pays the set amount to each other player.
+  function finishFalse(G, seat) {
+    const A = G.rules.falsePay || 0, d = [0, 0, 0, 0];
+    for (let s = 0; s < 4; s++) if (s !== seat) { d[s] += A; d[seat] -= A; }
+    G.chips = G.chips.map((c, i) => c + d[i]);
+    G.claim = null; G.drawn = null;
+    G.over = { type: 'false', seat, pay: d };
+  }
+  function falseWin(G, seat) {
+    if (!G.rules.falseWin) return 'False wins are off at this table.';
+    const a = turnActions(G, seat);
+    if (!a || a.short == null || a.win) return 'You cannot call Sik Wu now.';
+    finishFalse(G, seat); return null;
+  }
   function finishAddedKong(G, seat, k) {
     const pm = G.melds[seat].find(m => m.type === 'pung' && m.k === k);
     pm.tiles.push(...takeFromHand(G, seat, k, 1)); pm.type = 'kong';
@@ -336,7 +354,7 @@ const MJ = (() => {
   // The next hand. The dealer stays after winning (and after a draw unless the table rotates on a draw);
   // otherwise the deal passes on. Returns null once all four rounds have been played.
   function nextDeal(G, rnd = Math.random) {
-    const stay = !G.over ? true : G.over.type === 'draw' ? !G.rules.dealerRotatesOnDraw : (G.over.winners || [G.over.winner]).includes(G.dealer);
+    const stay = !G.over ? true : (G.over.type === 'draw' || G.over.type === 'false') ? !G.rules.dealerRotatesOnDraw : (G.over.winners || [G.over.winner]).includes(G.dealer);
     let dealer = G.dealer, wind = G.wind;
     if (!stay) { dealer = NEXT(dealer); if (dealer === 0) wind++; }
     const last = { east: 0, half: 1, full: 3 }[(G.rules && G.rules.length) || 'full'];   // East only, East and South, or all four winds
@@ -372,6 +390,6 @@ const MJ = (() => {
     };
   }
 
-  return { DEAD, deal, discard, respond, selfWin, declareKong, nextDeal, view, shuffle, isFlowerKind, isWinning, claimOptions, evalFor, Score: SC };
+  return { DEAD, deal, discard, respond, selfWin, falseWin, declareKong, nextDeal, view, shuffle, isFlowerKind, isWinning, claimOptions, evalFor, Score: SC };
 })();
 if (typeof module !== 'undefined') module.exports = MJ;

@@ -84,7 +84,7 @@ const Score = (() => {
     start: [500, 500, 500, 500], kongPay: false, dealerRotatesOnDraw: true,
     discardPay: 'discarder', discMult: 2, selfMult: 1, selfCap: 'hard',
     custom: {}, callTimer: 10,
-    length: 'full', multiWin: 'all', kongAmt: 8, botLevel: 'normal',
+    length: 'full', multiWin: 'all', kongAmt: 8, botLevel: 'normal', falseWin: false, falsePay: 64,
   };
   function normRules(r) {
     const o = Object.assign({}, DEFAULTS, r || {});
@@ -95,7 +95,8 @@ const Score = (() => {
     if (!['east', 'half', 'full'].includes(o.length)) o.length = 'full';          // how many wind rounds a game lasts
     if (!['all', 'first'].includes(o.multiWin)) o.multiWin = 'all';               // two or more Sik Wu on one discard
     o.kongAmt = Math.max(0, Math.min(10000, Math.round(+o.kongAmt || 0)));        // points per kong payment
-    if (!['easy', 'normal', 'hard'].includes(o.botLevel)) o.botLevel = 'normal';   // seconds to answer a call; 0 = no limit
+    if (!['easy', 'normal', 'hard'].includes(o.botLevel)) o.botLevel = 'normal';
+    o.falseWin = !!o.falseWin; o.falsePay = Math.max(0, Math.min(100000, Math.round(+o.falsePay || 0)));   // false win: caller pays this to each player   // seconds to answer a call; 0 = no limit
     if (!STYLES[o.style]) o.style = 'new6';
     if (!TABLES[o.table] && o.table !== 'custom') o.table = 'full';
     o.custom = o.custom || {};
