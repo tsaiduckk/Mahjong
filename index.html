@@ -152,6 +152,7 @@ body.ingame{background:radial-gradient(120% 90% at 50% 38%,var(--bg1) 0%,var(--b
 .hand .mt.drawn{margin-left:8px}
 .hand button.mt{border-radius:5px;box-shadow:inset 0 0 0 1px rgba(255,255,255,.55),inset 0 -2px 2px rgba(120,92,38,.22),0 0 0 1px rgba(40,30,10,.55),0 2px 0 1px var(--edge),0 5px 7px rgba(0,0,0,.4)}
 .hand .mt.sel{transform:translateY(-12px)}
+.hand .mt{position:relative}.hand .mt .seen{position:absolute;bottom:calc(100% + 4px);left:50%;transform:translateX(-50%);white-space:nowrap;pointer-events:none;padding:2px 7px;border-radius:9px;background:rgba(8,14,32,.9);border:1px solid rgba(69,224,255,.6);color:#bfefff;font:700 11px/1.2 system-ui,sans-serif;z-index:3}
 .hand .mt.drawn{outline:3px solid #f0c75e;outline-offset:1px}
 .hand.free .mt{touch-action:none}
 .hand .mt.lifted{opacity:.25}
@@ -312,7 +313,7 @@ body.ingame{background:radial-gradient(120% 90% at 50% 38%,var(--bg1) 0%,var(--b
   <div class="board" id="board" aria-label="Table">
     <canvas id="cv"></canvas><div id="plates"></div>
     <div class="gbar"><span id="gInfo"></span><span class="gtools"><button id="gReact" class="link" aria-label="Quick reaction">😀</button><button id="gMute" class="link mute" aria-label="Mute sounds"></button><button id="gMenu" class="link">Settings</button><button id="gLeave" class="link">Leave</button></span></div>
-    <div class="menu" id="menu" hidden><h3>Table</h3><div class="sw" id="swTable"></div><h3>Tile backs</h3><div class="sw" id="swBack"></div><h3>Tile faces</h3><div class="seg" id="faceSeg"></div><h3>Hand</h3><div class="sortrow"><label class="switch"><input type="checkbox" id="sortOn"><span class="track"></span>Sort my tiles</label></div><div class="sortrow"><label class="switch"><input type="checkbox" id="idxOn"><span class="track"></span>Corner numbers on tiles</label></div><div class="sortrow"><label class="switch"><input type="checkbox" id="readyOn"><span class="track"></span>Show tiles I am waiting on</label></div><div class="sortrow"><label class="switch"><input type="checkbox" id="dragOn"><span class="track"></span>Drag tiles to rearrange my hand</label></div><h3 class="landOnly">Table angle (landscape)</h3><div class="seg landOnly" id="tiltSeg"></div><h3>Rules</h3><button id="gRules" class="alt" style="width:100%;padding:10px">Table rules</button><h3>Sound</h3><div class="sortrow"><label class="switch"><input type="checkbox" id="sfxOn"><span class="track"></span>Sound effects</label></div><small style="opacity:.55">App version 60</small><small id="sortHint" hidden>Sorting is off: new tiles go on the end.</small></div>
+    <div class="menu" id="menu" hidden><h3>Table</h3><div class="sw" id="swTable"></div><h3>Tile backs</h3><div class="sw" id="swBack"></div><h3>Tile faces</h3><div class="seg" id="faceSeg"></div><h3>Hand</h3><div class="sortrow"><label class="switch"><input type="checkbox" id="sortOn"><span class="track"></span>Sort my tiles</label></div><div class="sortrow"><label class="switch"><input type="checkbox" id="idxOn"><span class="track"></span>Corner numbers on tiles</label></div><div class="sortrow"><label class="switch"><input type="checkbox" id="readyOn"><span class="track"></span>Show tiles I am waiting on</label></div><div class="sortrow"><label class="switch"><input type="checkbox" id="dragOn"><span class="track"></span>Drag tiles to rearrange my hand</label></div><h3 class="landOnly">Table angle (landscape)</h3><div class="seg landOnly" id="tiltSeg"></div><h3>Rules</h3><button id="gRules" class="alt" style="width:100%;padding:10px">Table rules</button><h3>Sound</h3><div class="sortrow"><label class="switch"><input type="checkbox" id="sfxOn"><span class="track"></span>Sound effects</label></div><small style="opacity:.55">App version 61</small><small id="sortHint" hidden>Sorting is off: new tiles go on the end.</small></div>
     <div id="reveal" class="reveal" hidden></div><div id="myMelds" class="mymelds"></div><div id="ready" class="ready" hidden></div><div id="acts" class="acts" hidden></div><div id="call" class="call" hidden></div>
     <div class="side">
       <p class="status" id="gStatus" role="status"></p>
@@ -327,13 +328,13 @@ body.ingame{background:radial-gradient(120% 90% at 50% 38%,var(--bg1) 0%,var(--b
 </main>
 
 <script src="https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js"></script>
-<script src="three.min.js?v=60"></script>
-<script src="scoring.js?v=60"></script>
-<script src="engine.js?v=60"></script>
-<script src="glyphs.js?v=60"></script>
-<script src="tiles.js?v=60"></script>
-<script src="tiles_bold.js?v=60"></script>
-<script src="board.js?v=60"></script>
+<script src="three.min.js?v=61"></script>
+<script src="scoring.js?v=61"></script>
+<script src="engine.js?v=61"></script>
+<script src="glyphs.js?v=61"></script>
+<script src="tiles.js?v=61"></script>
+<script src="tiles_bold.js?v=61"></script>
+<script src="board.js?v=61"></script>
 <script>
 const $=s=>document.querySelector(s);
 const WINDS=[['東','East'],['南','South'],['西','West'],['北','North']];
@@ -614,7 +615,19 @@ function doDiscard(id){
   if(!gv)return;selected=null;
   if(isHost)hostDiscard(cid,id);else{hostConn&&hostConn.send({t:'discard',id});renderGame()}
 }
-function markSelected(){document.querySelectorAll('#hand button.mt').forEach(b=>b.classList.toggle('sel',+b.dataset.id===selected));syncHL();if(gv)renderReady(gv)}
+let earlyPick=null;
+function markSelected(){document.querySelectorAll('#hand button.mt').forEach(b=>b.classList.toggle('sel',+b.dataset.id===selected));syncHL();seenTag();if(gv)renderReady(gv)}
+// over the picked tile: how many copies are already out on the table, and how many could still come
+function seenTag(){
+  document.querySelectorAll('#hand .seen').forEach(x=>x.remove());
+  if(!gv||selected==null||gv.over)return;
+  const t=[...gv.hand,gv.drawn].find(x=>x&&x.id===selected);if(!t||t.k>=34)return;
+  let out=0,mine=0;gv.discards.forEach(d=>d.forEach(x=>{if(x.k===t.k)out++}));
+  gv.melds.forEach(ms=>(ms||[]).forEach(m=>m.tiles.forEach(x=>{if(x.k===t.k)out++})));
+  [...gv.hand,gv.drawn].forEach(x=>{if(x&&x.k===t.k)mine++});
+  const b=document.querySelector(`#hand button.mt[data-id="${selected}"]`);if(!b)return;
+  b.append(el('span','seen',`${out} out · ${Math.max(0,4-out-mine)} left`));
+}
 // light up every revealed tile (discards, flowers, called sets) that matches the tile you have selected
 function syncHL(){
   const t=gv&&selected!=null?[...gv.hand,gv.drawn].find(x=>x&&x.id===selected):null,k=t?t.k:null;
@@ -773,7 +786,8 @@ let dealAnim=false,lastDrawn=null,meldN=0;
 function showGame(v){
   const prev=gv;gv=v;if(v.note&&(!prev||!prev.note||prev.note.n!==v.note.n)&&!isHost)toast(v.note.m);if(v.fullRules&&!isHost)state.rules=v.fullRules;try{sfxView(prev,v)}catch(_){}try{celebrate(prev,v);showReact(v);kongToast(v)}catch(_){}if(v.hid!==curHid){curHid=v.hid;handOrder=[];seenEvt=0;dealAnim=true}
   const mine=[...v.hand,v.drawn].filter(Boolean);
-  if(!v.canDiscard||!mine.some(t=>t.id===selected))selected=null;
+  if(!mine.some(t=>t.id===selected))selected=null;   // a tile picked out of turn stays picked
+  if(v.canDiscard&&!(prev&&prev.canDiscard))earlyPick=selected;   // your turn began: the first tap on it will not throw it away
   show('game');keepAwake();Board.fit();renderGame();
 }
 // Sorted: tiles in order with the new draw set apart at the end. Unsorted: your own order.
@@ -847,7 +861,10 @@ function renderGame(){
   // your hand: sorted, with the tile you just drew set apart at the end
   const btn=(t,drawn)=>{
     const b=Tiles.el(t,{tag:'button',cls:(drawn?'drawn ':'')+(selected===t.id?'sel':'')});
-    b.onclick=()=>{if(suppressClick||!v.canDiscard)return;if(ptype==='mouse'||selected===t.id)doDiscard(t.id);else{selected=t.id;Sfx.select();renderGame()}};   // a tap that raises a tile ticks too
+    b.onclick=()=>{if(suppressClick)return;
+      if(!v.canDiscard){selected=selected===t.id?null:t.id;Sfx.select();markSelected();return}   // out of turn: just look at it
+      if(earlyPick===t.id&&selected===t.id){earlyPick=null;Sfx.select();return}   // picked before your turn: tap again to discard
+      earlyPick=null;if(ptype==='mouse'||selected===t.id)doDiscard(t.id);else{selected=t.id;Sfx.select();renderGame()}};   // a tap that raises a tile ticks too
     return b;
   };
   if(drag&&drag.on&&drag.ghost)drag.ghost.remove();drag=null;
@@ -865,7 +882,7 @@ function renderGame(){
   $('#gStatus').textContent=v.over?(v.over.type==='win'?'':'The wall is empty, so this hand is a draw.')
     :myTurn?lastTxt+(hasMouse?'Your turn. Point at a tile and click it to discard.':sel?'Tap the raised tile again to discard it.':'Your turn. Tap a tile to select it, tap again to discard.')
     :lastTxt+`Waiting for ${v.players[v.turn]} to discard.`;
-  renderActs(v);renderMyMelds(v);renderReveal(v);showCall(v);syncHL();
+  renderActs(v);renderMyMelds(v);renderReveal(v);showCall(v);syncHL();seenTag();
   $('#overBox').hidden=!(v.over&&isHost);
   $('#game').classList.toggle('over',!!v.over);   // the result screen takes over: hand and buttons tidy away
   $('.side').hidden=!v.over;   // the hint box only shows when a hand has ended
@@ -902,7 +919,7 @@ const Sfx=(()=>{
     tick(){if(ok())hit(.03,{f:3600,q:.8,v:.16})},                       // a tile drawn
     select(){if(!ok())return;if(clickBuf)sample(clickBuf,.6,rnd(1,1.06));else hit(.02,{f:4300,q:2,v:.07})},   // pointing at or raising a tile
     turn(){if(ok()&&!play('turn',.9))tone(660,.14,{v:.13})},                // your turn: a light wood knock
-    alert(){if(!ok())return;tone(880,.2,{type:'triangle',v:.26});tone(1319,.32,{type:'triangle',v:.26,at:.13})},   // you may call
+    alert(){if(!ok())return;if(B.turn){play('turn',.9,1.26);play('turn',.7,1.68,.11);return}tone(880,.2,{type:'triangle',v:.26});tone(1319,.32,{type:'triangle',v:.26,at:.13})},   // you may call: the same soft chime as your turn, pitched up twice
     call(act){if(!ok())return;
       // the tiles moving (chips) under the call itself (a heavy impact)
       if(act==='kong'&&B.kongchip&&B.kong){play('kongchip',1);play('kong',.95,1,.03);return}
