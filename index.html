@@ -320,7 +320,9 @@ body.ingame{background:radial-gradient(120% 90% at 50% 38%,var(--bg1) 0%,var(--b
 .quick .qr{display:flex;align-items:center;justify-content:space-between;gap:10px}
 .quick .qr>span{font-size:14px;opacity:.9;white-space:nowrap}
 .quick .seg{flex-wrap:nowrap}.quick .seg button{padding:6px 9px;font-size:13px}
-.quick.ro .seg{opacity:.5;pointer-events:none}
+.quick.ro .seg,.quick .qr.off .seg{opacity:.45;pointer-events:none}
+.plate .tl{margin-left:6px;font:800 12px system-ui,sans-serif;color:#ffd878;white-space:nowrap}.plate .tl.pop{display:inline-block;animation:hop .6s cubic-bezier(.3,1.6,.5,1)}
+.reveal .goal{margin:6px 0 10px;padding:8px 12px;border-radius:10px;background:rgba(240,199,94,.18);border:1px solid rgba(240,199,94,.6);color:#ffe2a0;font-weight:700;text-align:center}
 /* ---- home screen ---- */
 body:not(.ingame){min-height:100vh;min-height:100dvh}
 html:has(body:not(.ingame)){background:var(--felt2)}
@@ -457,7 +459,7 @@ body.ingame #homeBg{display:none}
   <div class="board" id="board" aria-label="Table">
     <canvas id="cv"></canvas><div id="plates"></div>
     <div class="gbar"><span id="gInfo"></span><span class="gtools"><button id="gReact" class="link" aria-label="Quick reaction">😀</button><button id="gMute" class="link mute" aria-label="Mute sounds"></button><button id="gMenu" class="link">Settings</button><button id="gLeave" class="link">Leave</button></span></div>
-    <div class="menu" id="menu" hidden><h3>Table</h3><div class="sw" id="swTable"></div><h3>Tile backs</h3><div class="sw" id="swBack"></div><h3>Tile faces</h3><div class="seg" id="faceSeg"></div><h3>Hand</h3><div class="sortrow"><label class="switch"><input type="checkbox" id="sortOn"><span class="track"></span>Sort my tiles</label></div><div class="sortrow"><label class="switch"><input type="checkbox" id="idxOn"><span class="track"></span>Corner numbers on tiles</label></div><div class="sortrow"><label class="switch"><input type="checkbox" id="readyOn"><span class="track"></span>Show tiles I am waiting on</label></div><div class="sortrow"><label class="switch"><input type="checkbox" id="dragOn"><span class="track"></span>Drag tiles to rearrange my hand</label></div><h3 class="landOnly">Table angle (landscape)</h3><div class="seg landOnly" id="tiltSeg"></div><h3 class="hostOnly">Rules</h3><button id="gRules" class="alt hostOnly" style="width:100%;padding:10px">Table rules</button><h3>Sound</h3><div class="sortrow"><label class="switch"><input type="checkbox" id="sfxOn"><span class="track"></span>Sound effects</label></div><div class="sortrow"><label class="switch"><input type="checkbox" id="hapOn"><span class="track"></span>Vibration</label></div><div class="sortrow"><label class="switch"><input type="checkbox" id="musOn"><span class="track"></span>Background music</label></div><div class="musrow" id="musRow"><span>🔈</span><input type="range" id="musVol" min="0" max="1" step="0.05"><span>🔊</span></div><div class="musnow" id="musNow"></div><small style="opacity:.55">App version 78</small><small id="sortHint" hidden>Sorting is off: new tiles go on the end.</small></div>
+    <div class="menu" id="menu" hidden><h3>Table</h3><div class="sw" id="swTable"></div><h3>Tile backs</h3><div class="sw" id="swBack"></div><h3>Tile faces</h3><div class="seg" id="faceSeg"></div><h3>Hand</h3><div class="sortrow"><label class="switch"><input type="checkbox" id="sortOn"><span class="track"></span>Sort my tiles</label></div><div class="sortrow"><label class="switch"><input type="checkbox" id="idxOn"><span class="track"></span>Corner numbers on tiles</label></div><div class="sortrow"><label class="switch"><input type="checkbox" id="readyOn"><span class="track"></span>Show tiles I am waiting on</label></div><div class="sortrow"><label class="switch"><input type="checkbox" id="dragOn"><span class="track"></span>Drag tiles to rearrange my hand</label></div><h3 class="landOnly">Table angle (landscape)</h3><div class="seg landOnly" id="tiltSeg"></div><h3 class="hostOnly">Rules</h3><button id="gRules" class="alt hostOnly" style="width:100%;padding:10px">Table rules</button><h3>Sound</h3><div class="sortrow"><label class="switch"><input type="checkbox" id="sfxOn"><span class="track"></span>Sound effects</label></div><div class="sortrow"><label class="switch"><input type="checkbox" id="hapOn"><span class="track"></span>Vibration</label></div><div class="sortrow"><label class="switch"><input type="checkbox" id="musOn"><span class="track"></span>Background music</label></div><div class="musrow" id="musRow"><span>🔈</span><input type="range" id="musVol" min="0" max="1" step="0.05"><span>🔊</span></div><div class="musnow" id="musNow"></div><small style="opacity:.55">App version 79</small><small id="sortHint" hidden>Sorting is off: new tiles go on the end.</small></div>
     <div id="reveal" class="reveal" hidden></div><div id="myMelds" class="mymelds"></div><div id="ready" class="ready" hidden></div><div id="acts" class="acts" hidden></div><div id="rollBox" class="rollbox" hidden></div><div id="seenTag" class="seentag" hidden></div><div id="call" class="call" hidden></div>
     <div class="side">
       <p class="status" id="gStatus" role="status"></p>
@@ -472,13 +474,13 @@ body.ingame #homeBg{display:none}
 </main>
 
 <script src="https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js"></script>
-<script src="three.min.js?v=78"></script>
-<script src="scoring.js?v=78"></script>
-<script src="engine.js?v=78"></script>
-<script src="glyphs.js?v=78"></script>
-<script src="tiles.js?v=78"></script>
-<script src="tiles_bold.js?v=78"></script>
-<script src="board.js?v=78"></script>
+<script src="three.min.js?v=79"></script>
+<script src="scoring.js?v=79"></script>
+<script src="engine.js?v=79"></script>
+<script src="glyphs.js?v=79"></script>
+<script src="tiles.js?v=79"></script>
+<script src="tiles_bold.js?v=79"></script>
+<script src="board.js?v=79"></script>
 <script>
 const $=s=>document.querySelector(s);
 const WINDS=[['東','East'],['南','South'],['西','West'],['北','North']];
@@ -672,18 +674,30 @@ function render(){
   $('#addBot').hidden=!(isHost&&n<4);$('#delBot').hidden=!(isHost&&nb>0);$('#share').hidden=practice;
 }
 
+// ---- game modes. Chicken Hands (雞糊): any complete hand wins, first to 5 wins, win tally on, easy bots.
+// Switching keeps the table's Standard settings so they come back when you switch back.
+const MODE_KEYS=['minOn','min','firstTo','botLevel','tally','falseWin'];
+function withMode(r,mode){
+  r=Object.assign({},r);if(r.mode===mode)return r;
+  if(mode==='chicken'){r.saved={};MODE_KEYS.forEach(k=>r.saved[k]=r[k]);Object.assign(r,{mode,minOn:false,firstTo:5,botLevel:'easy',tally:true,falseWin:false})}
+  else{Object.assign(r,{minOn:true,min:3,firstTo:0,botLevel:'normal',tally:false,falseWin:false},r.saved||{},{mode});r.saved=null}
+  return r;
+}
 // ---- quick settings in the lobby: everyone sees them, only the host can change them
 function renderQuick(){
   const box=$('#quick'),R=Score.normRules(state.rules),ro=!isHost;box.classList.toggle('ro',ro);
-  const set=patch=>{if(ro)return;const nr=Score.normRules(Object.assign({},state.rules,patch));state.rules=nr;saveRules(nr);if(patch.botLevel)setAllBots(patch.botLevel);if(conns.length)broadcast();else render()};
-  const seg=(label,items,cur,fn)=>{const r=el('div','qr'),d=el('div','seg');items.forEach(([v,t])=>{const b=el('button',null,t);b.type='button';b.disabled=ro;b.setAttribute('aria-pressed',String(cur===v));b.onclick=()=>fn(v);d.append(b)});r.append(el('span',null,label),d);return r};
+  const set=patch=>{if(ro)return;const base=patch.mode?withMode(state.rules,patch.mode):state.rules;const nr=Score.normRules(Object.assign({},base,patch.mode?{}:patch));if(patch.mode)patch={botLevel:nr.botLevel};state.rules=nr;saveRules(nr);if(patch.botLevel)setAllBots(patch.botLevel);if(conns.length)broadcast();else render()};
+  const seg=(label,items,cur,fn,off)=>{const r=el('div','qr'+(off?' off':'')),d=el('div','seg');items.forEach(([v,t])=>{const b=el('button',null,t);b.type='button';b.disabled=ro||!!off;b.setAttribute('aria-pressed',String(cur===v));b.onclick=()=>fn(v);d.append(b)});r.append(el('span',null,label),d);return r};
   const h=el('h3');h.append('Quick settings',el('small',null,ro?'Only the host can change these':''));
   box.replaceChildren(h,
-    seg('Game length',[['east','East'],['half','E + S'],['full','Full']],R.length,v=>set({length:v})),
+    seg('Game mode',[['standard','Standard'],['chicken','Chicken Hands']],R.mode,v=>set({mode:v})),
+    seg('Game length',[['east','East'],['half','E + S'],['full','Full']],R.length,v=>set({length:v}),R.firstTo>0),
+    seg('First to … wins',[[0,'Off'],[3,'3'],[5,'5'],[10,'10']],R.firstTo,v=>set({firstTo:v})),
     seg('Bot difficulty',[['easy','Easy'],['normal','Normal'],['hard','Hard']],(()=>{const ls=[...new Set(state.players.filter(p=>p.bot).map(p=>p.level||R.botLevel))];return ls.length>1?'mixed':ls[0]||R.botLevel})(),v=>set({botLevel:v})),   // no level lit when the bots differ
-    seg('Min. faan',[[0,'Off'],[1,'1'],[3,'3'],[5,'5']],R.minOn?R.min:0,v=>set(v?{minOn:true,min:v}:{minOn:false})),
+    seg('Min. faan',[[0,'Off'],[1,'1'],[3,'3'],[5,'5']],R.minOn?R.min:0,v=>set(v?{minOn:true,min:v}:{minOn:false}),R.mode==='chicken'),
     seg('Turn timer',[[0,'Off'],[10,'10s'],[20,'20s'],[30,'30s']],R.turnTimer,v=>set({turnTimer:v})),
-    seg('Call timer',[[0,'Off'],[5,'5s'],[10,'10s'],[15,'15s']],R.callTimer,v=>set({callTimer:v})));
+    seg('Call timer',[[0,'Off'],[5,'5s'],[10,'10s'],[15,'15s']],R.callTimer,v=>set({callTimer:v})),
+    seg('Win tally',[[false,'Off'],[true,'On']],R.tally,v=>set({tally:v})));
 }
 const hostCid=()=>state.host||(state.players[0]&&state.players[0].cid);
 // ---- handing the table to another player (lobby only). The table code belongs to the host's connection, so the old host
@@ -727,7 +741,10 @@ function loadRules(){let r=null;try{r=JSON.parse(store.get(RULE_KEY)||'null')}ca
 function saveRules(r){store.set(RULE_KEY,JSON.stringify(r))}
 function rulesLine(r){if(!r)return '';r=Score.normRules(r);
   const st=Score.STYLES[r.style].name,tb=r.table==='full'?'all doubles':r.table==='half'?'half doubles':'custom table';
-  return `${st} · ${tb} · ${r.minOn?r.min+' faan to win':'no minimum'} · ${r.capOn?'capped at '+r.cap:'no cap'} · ${r.callTimer?r.callTimer+' s to call':'no call timer'} · ${r.turnTimer?r.turnTimer+' s per turn':'no turn timer'} · ${{east:'East round only',half:'East + South',full:'all four winds'}[r.length]}${r.kongPay?' · kongs pay':''}`}
+  const parts=[r.mode==='chicken'?'Chicken Hands (any hand wins)':null,st,tb,r.mode==='chicken'?null:r.minOn?r.min+' faan to win':'no minimum',r.capOn?'capped at '+r.cap:'no cap',
+    r.callTimer?r.callTimer+' s to call':'no call timer',r.turnTimer?r.turnTimer+' s per turn':'no turn timer',
+    r.firstTo?'first to '+r.firstTo+' wins':{east:'East round only',half:'East + South',full:'all four winds'}[r.length],r.kongPay?'kongs pay':null,r.tally?'win tally':null];
+  return parts.filter(Boolean).join(' · ')}
 function openRules(){
   const box=$('#rulesBox'),ro=!isHost;let R=Score.normRules(state.rules);box.className='rulesbox'+(ro?' ro':'');
   const inGame=!!game;
@@ -770,7 +787,13 @@ function openRules(){
     k.push(el('h2',null,ro?'Table rules':'Table rules'));
     k.push(note(ro?'Set by the host. You can read them here.':inGame?'Changes take effect right away for scoring. Flowers and seasons apply from the next hand.':'Your changes apply to the next game you start. Everyone sees the same rules.'));
     k.push(el('h3',null,'Game'));
-    k.push(row(el('label',null,'Game length'),seg([['east','East only'],['half','East + South'],['full','All four winds']],R.length,v=>{R.length=v;commit()}),note({east:'One round: the game ends after the East round (about 4 hands or more).',half:'Half game: East and South rounds (about 8 hands or more).',full:'Full game: East, South, West and North rounds (about 16 hands or more).'}[R.length]+' The dealer keeps the deal while winning, so games can run longer.')));
+    k.push(row(el('label',null,'Game mode'),seg([['standard','Standard'],['chicken','Chicken Hands 雞糊']],R.mode,v=>{const nr=withMode(R,v);Object.keys(R).forEach(x=>delete R[x]);Object.assign(R,nr);setAllBots(R.botLevel);commit()}),
+      note(R.mode==='chicken'?'Any complete hand wins, even with no faan. Bigger hands still score more. First to 5 wins, win tally on, easy bots: change any of them below.':'The full game with a minimum faan to win.')));
+    k.push(row(el('label',null,'First to'),seg([[0,'Off'],[3,'3 wins'],[5,'5 wins'],[7,'7 wins'],[10,'10 wins']],R.firstTo,v=>{R.firstTo=v;commit()}),
+      note(R.firstTo?`The game ends after the hand in which someone reaches ${R.firstTo} wins, however many rounds that takes. Most wins takes first place.`:'The game ends after the wind rounds below.')));
+    k.push(row(sw('Win tally on the name cards',R.tally,v=>{R.tally=v;commit()}),note('A 🏆 count of the hands each player has won this game.')));
+    if(R.firstTo)k.push(row(note('Game length is not used while First to is on.')));
+    else k.push(row(el('label',null,'Game length'),seg([['east','East only'],['half','East + South'],['full','All four winds']],R.length,v=>{R.length=v;commit()}),note({east:'One round: the game ends after the East round (about 4 hands or more).',half:'Half game: East and South rounds (about 8 hands or more).',full:'Full game: East, South, West and North rounds (about 16 hands or more).'}[R.length]+' The dealer keeps the deal while winning, so games can run longer.')));
     k.push(row(sw('Dealer passes the deal when the wall runs out',R.dealerRotatesOnDraw,v=>{R.dealerRotatesOnDraw=v;commit()}),note(R.dealerRotatesOnDraw?'A hand with no winner moves the deal to the next player.':'A hand with no winner is replayed with the same dealer.')));
     k.push(row(el('label',null,'Bot Difficulty'),seg([['easy','Easy'],['normal','Normal'],['hard','Hard']],R.botLevel,v=>{R.botLevel=v;setAllBots(v);commit()}),note({easy:'Relaxed. Calls a lot and discards loosely.',normal:'Plays sensibly with a little randomness.',hard:'Works toward the fastest win, calls only when it helps, and avoids feeding winning tiles late in the hand.'}[R.botLevel]+' Sets every bot; change one bot next to its name in the lobby.')));
     k.push(el('h3',null,'Hands'));
@@ -780,14 +803,15 @@ function openRules(){
     k.push(row(el('div','t')));k[k.length-1].firstChild.append(sw('Max faan',R.capOn,v=>{R.capOn=v;commit()}));
     if(R.capOn)k.push(row(seg([8,10,13,15,30,50].map(n=>[n,String(n)]),R.cap,v=>{R.cap=v;commit()}),note('A hand never scores more than this.')));
     k.push(row(sw('Limit hands',R.limitHands,v=>{R.limitHands=v;commit()}),note('Big hands such as Thirteen Orphans pay the full limit.')));
-    k.push(row(sw('Minimum faan to win',R.minOn,v=>{R.minOn=v;commit()})));
-    if(R.minOn)k.push(row(seg([1,3,5,8,13,50].map(n=>[n,String(n)]),R.min,v=>{R.min=v;commit()}),note('A hand below this can not win.')));
+    if(R.mode==='chicken')k.push(row(note('Minimum faan: none. In Chicken Hands any complete hand wins.')));
+    else k.push(row(sw('Minimum faan to win',R.minOn,v=>{R.minOn=v;commit()})));
+    if(R.minOn&&R.mode!=='chicken')k.push(row(seg([1,3,5,8,13,50].map(n=>[n,String(n)]),R.min,v=>{R.min=v;commit()}),note('A hand below this can not win.')));
     k.push(row(sw('Flowers and seasons',R.flowers,v=>{R.flowers=v;commit()}),note('Off removes all 8 from the wall.')));
     k.push(el('h3',null,'Calls'));
     k.push(row(el('label',null,'Call timer'),seg([[0,'Off'],[5,'5 s'],[10,'10 s'],[15,'15 s'],[20,'20 s'],[30,'30 s']],R.callTimer,v=>{R.callTimer=v;commit()}),note(R.callTimer?'An unanswered Pung, Chi, Kong or Sik Wu prompt passes when time runs out.':'Call prompts wait as long as it takes.')));
     k.push(row(el('label',null,'Turn timer'),seg([[0,'Off'],[10,'10 s'],[15,'15 s'],[20,'20 s'],[30,'30 s'],[45,'45 s'],[60,'60 s']],R.turnTimer,v=>{R.turnTimer=v;commit()}),note(R.turnTimer?'If you have not discarded in time, the tile you just drew is thrown for you. A win is never declared for you.':'Turns wait as long as it takes.')));
     k.push(row(el('label',null,'Two or more Sik Wu on one discard'),seg([['all','Everyone wins'],['first','First to tap wins']],R.multiWin,v=>{R.multiWin=v;commit()}),note(R.multiWin==='all'?'Every player who calls Sik Wu wins, and the discarder pays each of them.':'Only the first player to tap Sik Wu wins. Speed counts.')));
-    k.push(row(sw('False win penalty (詐糊)',R.falseWin,v=>{R.falseWin=v;commit()}),note(R.falseWin?'A player whose complete hand is short of the minimum may still call Sik Wu. The hand ends and they pay every other player.':'A hand below the minimum simply cannot be called.')));
+    if(R.mode!=='chicken')k.push(row(sw('False win penalty (詐糊)',R.falseWin,v=>{R.falseWin=v;commit()}),note(R.falseWin?'A player whose complete hand is short of the minimum may still call Sik Wu. The hand ends and they pay every other player.':'A hand below the minimum simply cannot be called.')));
     if(R.falseWin){const box=el('div','slide'),rg=el('input'),out=el('b',null,'');rg.type='range';rg.min=8;rg.max=512;rg.step=8;rg.value=R.falsePay;
       const show=()=>{out.textContent=`Pays ${rg.value} to each player (${rg.value*3} in all)`};show();
       rg.oninput=show;rg.onchange=()=>{R.falsePay=+rg.value;commit()};if(ro)rg.disabled=true;box.append(out,rg);k.push(row(box))}
@@ -831,7 +855,10 @@ $('#practice').onclick=()=>{const n=myName();if(!n)return;
   store.set('lastTable',JSON.stringify({code,cid,host:true,t:Date.now()}));
   keepAwake();show('table');render();saveHost()};
 $('#gLeave').onclick=()=>{if(practice||confirm('Leave the game? It ends for everyone.'))leave()};
-$('#again').onclick=()=>{if(!game)return;const N=MJ.nextDeal(game.G);
+const reachedGoal=(r,w)=>r&&r.firstTo>0&&Math.max(...w)>=r.firstTo;
+$('#again').onclick=()=>{if(!game)return;
+  if(reachedGoal(game.G.rules,winsOf())){finishGame(false);return}   // someone has reached the target number of wins
+  const N=MJ.nextDeal(game.G);
   if(!N){finishGame(false);return}
   N.awaitRoll=true;game.G=N;selected=null;sendGame()};   // each hand waits for the dealer to roll
 $('#endGame').onclick=()=>{if(!isHost)return;finishGame(true)};
@@ -840,7 +867,7 @@ function finishGame(early){
   const G=game.G,log=game.log||[],start=G.rules.start||[500,500,500,500];
   const rows=game.cids.map((c,i)=>{const p=state.players.find(x=>x.cid===c)||{};const mine=log.filter(h=>h.winner===i);
     const best=mine.reduce((a,h)=>!a||h.faan>a.faan?h:a,null);
-    return {name:p.name||'?',avatar:p.avatar||'',chips:G.chips[i],change:G.chips[i]-(start[i]||0),wins:mine.length,best:best?best.hand+' · '+best.faan+' faan':''}}).sort((a,b)=>b.chips-a.chips);
+    return {name:p.name||'?',avatar:p.avatar||'',chips:G.chips[i],change:G.chips[i]-(start[i]||0),wins:mine.length,best:best?best.hand+' · '+best.faan+' faan':''}}).sort((a,b)=>G.rules.firstTo>0?(b.wins-a.wins)||(b.chips-a.chips):b.chips-a.chips);   // first to N wins: most wins first
   state.final=log.length?{early,hands:log.length,rows}:null;
   game=gv=selected=null;state.notice='';show('table');broadcast();
 }
@@ -1014,6 +1041,8 @@ function botTick(){
     hostDiscard(c,botPick(game.G,seat))},ms);
 }
 let claimRef=null,claimT=0,turnKey=null,turnT=0,turnEnds=0;
+// hands won by each seat so far this game (a shared discard win counts for every winner)
+const winsOf=()=>{const w=[0,0,0,0];(game&&game.log||[]).forEach(h=>{if(h.type==='win'&&h.winner!=null)w[h.winner]++});return w};
 function sendGame(){
   const G=game.G,names=game.cids.map(id=>(state.players.find(p=>p.cid===id)||{}).name||'?');
   const avatars=game.cids.map(id=>(state.players.find(p=>p.cid===id)||{}).avatar||'');
@@ -1035,8 +1064,9 @@ function sendGame(){
     const sc=G.over.score;
     const one=(w,sc)=>{const top=sc&&sc.items&&sc.items.slice().sort((a,b)=>b.faan-a.faan)[0];(game.log=game.log||[]).push({type:G.over.type,winner:w,faan:sc?sc.faan:0,hand:top?top.en:''})};
     if(G.over.multi)G.over.multi.forEach(m=>one(m.winner,m.score));else one(G.over.type==='win'?G.over.winner:null,sc)}
+  const wins=winsOf();
   game.cids.forEach((c,seat)=>{
-    const v=MJ.view(G,seat);v.players=names;v.avatars=avatars;v.away=away;v.fullRules=G.rules;v.note=game.note||null;v.react=game.react||null;
+    const v=MJ.view(G,seat);v.players=names;v.avatars=avatars;v.away=away;v.fullRules=G.rules;v.note=game.note||null;v.react=game.react||null;v.wins=wins;v.tally=!!G.rules.tally;
     if(C&&C.ends&&T>0){v.claimLeft=Math.max(0,C.ends-Date.now());v.claimDur=T*1000}
     if(tOn){v.turnLeft=Math.max(0,turnEnds-Date.now());v.turnDur=TT*1000}
     if(c===cid)showGame(JSON.parse(JSON.stringify(v)));   // a copy, like the one the guests receive: the engine reuses its arrays, so comparing with the last view needs a snapshot
@@ -1078,7 +1108,10 @@ function orderedHand(v){
   return handOrder.map(id=>byId.get(id));
 }
 let dragOn=store.get('drag')==='on';$('#dragOn').checked=dragOn;$('#dragOn').onchange=e=>{dragOn=e.target.checked;store.set('drag',dragOn?'on':'off')};
-let readyOn=store.get('ready')!=='off';$('#readyOn').checked=readyOn;$('#readyOn').onchange=e=>{readyOn=e.target.checked;store.set('ready',readyOn?'on':'off');if(gv)renderGame()};
+// the waiting-tiles helper is remembered per game mode: on by default in Chicken Hands, off in Standard
+const curMode=()=>(gv&&gv.fullRules&&gv.fullRules.mode)||(state.rules&&state.rules.mode)||'standard';
+const readyOn=()=>{const m=curMode(),v=store.get('ready_'+m);return v?v==='on':m==='chicken'};
+$('#readyOn').checked=readyOn();$('#readyOn').onchange=e=>{store.set('ready_'+curMode(),e.target.checked?'on':'off');if(gv)renderGame()};
 let idxOn=store.get('idx')==='on';Tiles.setIndex(idxOn);TilesBold.setIndex(idxOn);
 $('#idxOn').checked=idxOn;
 $('#idxOn').onchange=e=>{idxOn=e.target.checked;store.set('idx',idxOn?'on':'off');Tiles.setIndex(idxOn);TilesBold.setIndex(idxOn);if(gv)renderGame();Board.refreshFaces()};
@@ -1164,6 +1197,7 @@ function renderGame(){
     :lastTxt+`Waiting for ${v.players[v.turn]} to discard.`;
   renderRoll(v);renderActs(v);renderMyMelds(v);renderReveal(v);showCall(v);syncHL();seenTag();
   $('#overBox').hidden=!(v.over&&isHost);
+  $('#again').textContent=v.over&&reachedGoal(v.fullRules,v.wins||[0])?'See final standings':'Deal again';
   $('#game').classList.toggle('over',!!v.over);   // the result screen takes over: hand and buttons tidy away
   $('.side').hidden=!v.over;   // the hint box only shows when a hand has ended
   Board.fit();
@@ -1374,7 +1408,7 @@ function fakeBtn(v,fn){
 function waitsOf(tiles,nm){const out=[];for(let k=0;k<34;k++)if(MJ.isWinning([...tiles,{id:-1,k}],nm))out.push(k);return out}
 function renderReady(v){
   const box=$('#ready');
-  if(!readyOn||v.over||(v.claim&&v.claim.mine)){box.hidden=true;return}
+  if(!readyOn()||v.over||(v.claim&&v.claim.mine)){box.hidden=true;return}
   const mine=[...v.hand,...(v.drawn?[v.drawn]:[])].filter(t=>t.k<34),nm=(v.melds[v.me]||[]).length;
   let base=null;
   if(mine.length%3===1)base=mine;
@@ -1409,6 +1443,7 @@ function renderReveal(v){
   const w=v.over.winner,ws=v.over.winners||[w];
   const head=ws.length>1?`${ws.map(s=>v.players[s]).join(' and ')} ${ws.length===2?'both':'all'} win on ${v.players[v.over.from]}'s discard! 一炮多響`:v.over.self?`${v.players[w]} wins by self-draw! 自摸`:`${v.players[w]} wins on ${v.players[v.over.from]}'s discard! 食糊`;
   const rows=[el('div','rw',head)];
+  if(reachedGoal(v.fullRules,v.wins||[0])){const top=Math.max(...v.wins),who=v.wins.map((n,i)=>n===top?v.players[i]:null).filter(Boolean);rows.push(el('div','goal',`🏆 ${who.join(' and ')} reached ${v.fullRules.firstTo} wins. That's the game!`))}
   const sc=v.over.score;
   const scoreBlock=(sc,who)=>{
     const rs=el('div','rs');if(who)rs.append(el('div','who',who));
@@ -1651,7 +1686,7 @@ function buildSwatches(){
 const TILTS=[['Top-down',30],['Balanced',38],['Low',48]];let tiltSel=+store.get('tiltL')||38;
 function drawTilt(){const d=$('#tiltSeg');d.replaceChildren(...TILTS.map(([n,v])=>{const b=el('button',null,n);b.setAttribute('aria-pressed',String(v===tiltSel));b.onclick=()=>{tiltSel=v;store.set('tiltL',String(v));Board.setTilt(v);drawTilt()};return b}))}
 drawTilt();Board.setTilt(tiltSel);
-$('#gMenu').onclick=e=>{e.stopPropagation();document.querySelectorAll('#menu .hostOnly').forEach(x=>x.hidden=!isHost);$('#menu').hidden=!$('#menu').hidden};
+$('#gMenu').onclick=e=>{e.stopPropagation();$('#readyOn').checked=readyOn();document.querySelectorAll('#menu .hostOnly').forEach(x=>x.hidden=!isHost);$('#menu').hidden=!$('#menu').hidden};
 $('#gRules').onclick=()=>{$('#menu').hidden=true;openRules()};   // only the host sees this in a game
 $('#menu').onclick=e=>e.stopPropagation();
 document.addEventListener('click',e=>{if(!$('#menu').hidden&&!e.target.closest('#menu'))$('#menu').hidden=true});

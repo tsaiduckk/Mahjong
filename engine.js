@@ -365,8 +365,11 @@ const MJ = (() => {
     const stay = !G.over ? true : (G.over.type === 'draw' || G.over.type === 'false') ? !G.rules.dealerRotatesOnDraw : (G.over.winners || [G.over.winner]).includes(G.dealer);
     let dealer = G.dealer, wind = G.wind;
     if (!stay) { dealer = NEXT(dealer); if (dealer === 0) wind++; }
-    const last = { east: 0, half: 1, full: 3 }[(G.rules && G.rules.length) || 'full'];   // East only, East and South, or all four winds
-    if (wind > last) return null;
+    if (G.rules && G.rules.firstTo > 0) wind %= 4;   // first to N wins: the winds go round again until someone gets there
+    else {
+      const last = { east: 0, half: 1, full: 3 }[(G.rules && G.rules.length) || 'full'];   // East only, East and South, or all four winds
+      if (wind > last) return null;
+    }
     return deal(dealer, rnd, wind, G.rules, G.chips);
   }
 

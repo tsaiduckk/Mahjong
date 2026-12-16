@@ -175,7 +175,7 @@ const Board = (() => {
 
     for (let r = 0; r < 4; r++) {
       const p = document.createElement('div'); p.className = 'plate';
-      p.innerHTML = '<span class="pa"></span><span class="pw"></span><span class="pn"><b></b><i></i></span>';
+      p.innerHTML = '<span class="pa"></span><span class="pw"></span><span class="pn"><b></b><i></i></span><span class="tl"></span>';
       plateBox.appendChild(p); plates.push(p);
     }
     new ResizeObserver(() => { if (fit()) { layoutPlates(); render(); } }).observe(wrap);
@@ -551,6 +551,10 @@ const Board = (() => {
       p.classList.toggle('away', !!(v.away && v.away[s]));
       p.querySelector('b').textContent = v.players[s] + (r === 0 ? ' (you)' : '');
       p.querySelector('i').textContent = (v.chips ? v.chips[s] : 500) + ' chips';
+      // win tally: hands won this game, with a little pop when it goes up
+      const tl = p.querySelector('.tl'), n = v.tally && v.wins ? v.wins[s] || 0 : 0, was = +(tl.dataset.n || 0);
+      tl.textContent = n ? '🏆 ' + n : ''; tl.hidden = !n; tl.dataset.n = n;
+      if (n > was) { tl.classList.remove('pop'); void tl.offsetWidth; tl.classList.add('pop'); }
     });
   }
 
