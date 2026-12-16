@@ -487,7 +487,7 @@ body.ingame #homeBg{display:none}
   <div class="board" id="board" aria-label="Table">
     <canvas id="cv"></canvas><div id="plates"></div>
     <div class="gbar"><span id="gInfo"></span><span class="gtools"><button id="gReact" class="link" aria-label="Quick reaction">😀</button><button id="gMute" class="link mute" aria-label="Mute sounds"></button><button id="gMenu" class="link">Settings</button><button id="gLeave" class="link">Leave</button></span></div>
-    <div class="menu" id="menu" hidden><h3>Table</h3><div class="sw" id="swTable"></div><h3>Tile backs</h3><div class="sw" id="swBack"></div><h3>Tile faces</h3><div class="seg" id="faceSeg"></div><h3>Hand</h3><div class="sortrow"><label class="switch"><input type="checkbox" id="sortOn"><span class="track"></span>Sort my tiles</label></div><div class="sortrow"><label class="switch"><input type="checkbox" id="idxOn"><span class="track"></span>Corner numbers on tiles</label></div><div class="sortrow"><label class="switch"><input type="checkbox" id="readyOn"><span class="track"></span>Show tiles I am waiting on</label></div><div class="sortrow"><label class="switch"><input type="checkbox" id="dragOn"><span class="track"></span>Drag tiles to rearrange my hand</label></div><h3 class="landOnly">Table angle (landscape)</h3><div class="seg landOnly" id="tiltSeg"></div><h3 class="hostOnly">Rules</h3><button id="gRules" class="alt hostOnly" style="width:100%;padding:10px">Table rules</button><h3 id="gPlayersH" hidden>Players</h3><div id="gPlayers" class="plist" hidden></div><h3>Sound</h3><div class="sortrow"><label class="switch"><input type="checkbox" id="sfxOn"><span class="track"></span>Sound effects</label></div><div class="sortrow"><label class="switch"><input type="checkbox" id="hapOn"><span class="track"></span>Vibration</label></div><div class="sortrow"><label class="switch"><input type="checkbox" id="musOn"><span class="track"></span>Background music</label></div><div class="musrow" id="musRow"><span>🔈</span><input type="range" id="musVol" min="0" max="1" step="0.05"><span>🔊</span></div><div class="musnow" id="musNow"></div><small style="opacity:.55">App version 91</small><small id="sortHint" hidden>Sorting is off: new tiles go on the end.</small></div>
+    <div class="menu" id="menu" hidden><h3>Table</h3><div class="sw" id="swTable"></div><h3>Tile backs</h3><div class="sw" id="swBack"></div><h3>Tile faces</h3><div class="seg" id="faceSeg"></div><h3>Hand</h3><div class="sortrow"><label class="switch"><input type="checkbox" id="sortOn"><span class="track"></span>Sort my tiles</label></div><div class="sortrow"><label class="switch"><input type="checkbox" id="idxOn"><span class="track"></span>Corner numbers on tiles</label></div><div class="sortrow"><label class="switch"><input type="checkbox" id="readyOn"><span class="track"></span>Show tiles I am waiting on</label></div><div class="sortrow"><label class="switch"><input type="checkbox" id="dragOn"><span class="track"></span>Drag tiles to rearrange my hand</label></div><h3 class="landOnly">Table angle (landscape)</h3><div class="seg landOnly" id="tiltSeg"></div><h3 class="hostOnly">Rules</h3><button id="gRules" class="alt hostOnly" style="width:100%;padding:10px">Table rules</button><h3 id="gPlayersH" hidden>Players</h3><div id="gPlayers" class="plist" hidden></div><h3>Sound</h3><div class="sortrow"><label class="switch"><input type="checkbox" id="sfxOn"><span class="track"></span>Sound effects</label></div><div class="sortrow"><label class="switch"><input type="checkbox" id="musOn"><span class="track"></span>Background music</label></div><div class="musrow" id="musRow"><span>🔈</span><input type="range" id="musVol" min="0" max="1" step="0.05"><span>🔊</span></div><div class="musnow" id="musNow"></div><small style="opacity:.55">App version 92</small><small id="sortHint" hidden>Sorting is off: new tiles go on the end.</small></div>
     <div id="reveal" class="reveal" hidden></div><div id="myMelds" class="mymelds"></div><div id="ready" class="ready" hidden></div><div id="acts" class="acts" hidden></div><div id="rollBox" class="rollbox" hidden></div><div id="sideMelds" class="sidemelds" hidden aria-label="Other players' sets"></div><div id="seenTag" class="seentag" hidden></div><div id="call" class="call" hidden></div>
     <div class="side">
       <p class="status" id="gStatus" role="status"></p>
@@ -502,13 +502,13 @@ body.ingame #homeBg{display:none}
 </main>
 
 <script src="https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js"></script>
-<script src="three.min.js?v=91"></script>
-<script src="scoring.js?v=91"></script>
-<script src="engine.js?v=91"></script>
-<script src="glyphs.js?v=91"></script>
-<script src="tiles.js?v=91"></script>
-<script src="tiles_bold.js?v=91"></script>
-<script src="board.js?v=91"></script>
+<script src="three.min.js?v=92"></script>
+<script src="scoring.js?v=92"></script>
+<script src="engine.js?v=92"></script>
+<script src="glyphs.js?v=92"></script>
+<script src="tiles.js?v=92"></script>
+<script src="tiles_bold.js?v=92"></script>
+<script src="board.js?v=92"></script>
 <script>
 const $=s=>document.querySelector(s);
 const WINDS=[['東','East'],['南','South'],['西','West'],['北','North']];
@@ -1166,7 +1166,7 @@ function hostDiscard(c,id){
 let dealAnim=false,lastDrawn=null,meldN=0;
 function showGame(v){
   v.turnAt=v.turnLeft!=null?Date.now()+v.turnLeft:0;v.claimAt=v.claimLeft!=null?Date.now()+v.claimLeft:0;
-  const prev=gv;gv=v;if(v.note&&(!prev||!prev.note||prev.note.n!==v.note.n)&&!isHost)toast(v.note.m);if(v.fullRules&&!isHost)state.rules=v.fullRules;try{sfxView(prev,v)}catch(_){}try{celebrate(prev,v);showReact(v);kongToast(v);hapView(prev,v)}catch(_){}try{fxView(prev,v)}catch(e){console.warn(e)}const rolled=prev&&prev.hid===v.hid&&prev.awaitRoll&&!v.awaitRoll;
+  const prev=gv;gv=v;if(v.note&&(!prev||!prev.note||prev.note.n!==v.note.n)&&!isHost)toast(v.note.m);if(v.fullRules&&!isHost)state.rules=v.fullRules;try{sfxView(prev,v)}catch(_){}try{celebrate(prev,v);showReact(v);kongToast(v)}catch(_){}try{fxView(prev,v)}catch(e){console.warn(e)}const rolled=prev&&prev.hid===v.hid&&prev.awaitRoll&&!v.awaitRoll;
   if(v.hid!==curHid){curHid=v.hid;handOrder=[];seenEvt=0;if(!v.awaitRoll){try{diceRoll(v)}catch(_){}dealAnim=true}}
   if(rolled){try{diceRoll(v)}catch(_){}dealAnim=true}
   const mine=[...v.hand,v.drawn].filter(Boolean);
@@ -1366,25 +1366,6 @@ function sfxView(p,v){
 }
 if(window.ResizeObserver)new ResizeObserver(()=>{const h=$('#hand').offsetHeight;$('#game').style.setProperty('--hh',h+'px');Board.fit()}).observe($('#hand'));
 // one-tap mute in the top bar; it and the Settings switch stay in step
-// ---- Haptics. Android: the vibration API. iPhone (iOS 18+): Safari gives a light tap when a switch control
-// is toggled, so a hidden switch is flipped. iPhones only allow this right after a touch, so some taps may not fire.
-const Haptic=(()=>{
-  let on=store.get('haptic')!=='off',lab=null;
-  function tapIOS(){
-    if(!lab){lab=document.createElement('label');const i=document.createElement('input');i.type='checkbox';i.setAttribute('switch','');lab.append(i);
-      lab.style.cssText='position:fixed;left:-200px;top:0;width:1px;height:1px;opacity:0;pointer-events:none';lab.setAttribute('aria-hidden','true');lab.addEventListener('click',e=>e.stopPropagation());document.body.append(lab)}
-    lab.click();
-  }
-  // strength: 1 = a light tick, 2 = a double tap (you can call), 3 = a celebration
-  function buzz(n=1){
-    if(!on)return;
-    try{
-      if(navigator.vibrate){navigator.vibrate(n===3?[30,70,30,70,60]:n===2?[25,60,25]:18);return}
-      tapIOS();if(n>=2)setTimeout(tapIOS,110);if(n>=3)setTimeout(tapIOS,220);
-    }catch(e){}
-  }
-  return{get on(){return on},set(v){on=v;store.set('haptic',v?'on':'off');if(v)buzz(1)},buzz};
-})();
 // ---- Background music: CC0 chill tracks (see music/CREDITS.md), shuffled, each one fading into the next.
 // Two players take turns: as one song nears its end the other starts quietly and the two cross over.
 const Music=(()=>{
@@ -1466,7 +1447,7 @@ function drawMute(){const loud=Sfx.on||Music.on,b=$('#gMute');b.textContent=loud
 $('#gMute').onclick=()=>{if(Sfx.on||Music.on){store.set('muteWas',JSON.stringify({s:Sfx.on,m:Music.on}));Sfx.set(false);Music.set(false)}
   else{let w={s:true,m:false};try{w=JSON.parse(store.get('muteWas'))||w}catch(e){}Sfx.set(w.s||!w.m);if(w.m)Music.set(true)}drawMute()};
 $('#musOn').onchange=e=>{Music.set(e.target.checked);drawMute()};
-$('#hapOn').checked=Haptic.on;$('#hapOn').onchange=e=>Haptic.set(e.target.checked);
+
 $('#musVol').value=Music.vol;$('#musVol').oninput=e=>Music.setVol(+e.target.value);
 $('#sfxOn').checked=Sfx.on;$('#sfxOn').onchange=e=>{Sfx.set(e.target.checked);drawMute()};drawMute();
 // ---- calls: Sik Wu / Pung / Kong / Chi prompts, shown sets, hand result ----
@@ -1494,9 +1475,9 @@ function renderActs(v){
     [...new Set(v.acts.kongs)].forEach(k=>mk('','槓','Kong',()=>act({a:'kong',k}),[k,k,k,k]));
   }
   if(!v.over&&v.canDiscard&&v.acts&&v.acts.short!=null&&!v.acts.win){const n=el('div','short',`Complete hand, but only ${v.acts.short} faan. This table needs ${v.rules&&v.rules.min||3}.`+(v.fullRules&&v.fullRules.falseWin?` Calling it anyway is a false win: you pay ${v.fullRules.falsePay} to each player.`:''));n.style.cssText='color:#ffd878;font:600 13px system-ui;text-align:center;background:rgba(8,16,38,.85);padding:6px 10px;border-radius:8px';a.append(n)}
-  a.hidden=!a.children.length;if(a.hidden)lastKey='';else{const key=[...a.children].map(b=>b.textContent).join('|');if(key!==lastKey){lastKey=key;Haptic.buzz(2)}}
+  a.hidden=!a.children.length;
 }
-let lastKey='';
+
 // 詐糊: calling Sik Wu on a hand below the minimum. The first tap arms it, the second calls it.
 let fakeArmed=0;
 function fakeBtn(v,fn){
@@ -1682,7 +1663,7 @@ function renderRoll(v){
   if(v.me===v.dealer){
     const b0=box.querySelector('button');
     if(!b0||b0.dataset.hid!==String(v.hid)){const b=el('button','rollbtn');b.dataset.hid=v.hid;b.append(el('span','dz','🎲'),el('b',null,'Roll the dice'),el('small',null,'You are the dealer'));   // a fresh button for every hand
-      b.onclick=()=>{b.disabled=true;Haptic.buzz(1);act({a:'roll'});setTimeout(()=>{b.disabled=false},3000)};box.replaceChildren(b)}
+      b.onclick=()=>{b.disabled=true;act({a:'roll'});setTimeout(()=>{b.disabled=false},3000)};box.replaceChildren(b)}
   }else box.replaceChildren(el('div','rollwait',`${(v.avatars&&v.avatars[v.dealer])||''} Waiting for ${v.players[v.dealer]} to roll the dice…`.trim()));
 }
 // ---- Dealer's dice roll at the start of each hand: three dice tumble in from the dealer's side and settle.
@@ -1700,12 +1681,6 @@ function diceRoll(v){
   box.append(row,cap);const old=$('#dice');if(old)old.remove();document.body.append(box);
   if(Sfx.on)setTimeout(()=>{try{Sfx.clack();setTimeout(()=>Sfx.clack(),90);setTimeout(()=>Sfx.clack(),170)}catch(_){}},420);
   requestAnimationFrame(()=>requestAnimationFrame(()=>{setTimeout(()=>box.classList.add('out'),1900);setTimeout(()=>box.remove(),2300)}));   // timed from when it is actually on screen
-}
-// haptics for game moments that are not buttons: your turn, and your own win
-function hapView(p,v){
-  if(!p||p.hid!==v.hid)return;
-  if(v.over&&!p.over&&v.over.type==='win'&&(v.over.winners||[v.over.winner]).includes(v.me))Haptic.buzz(3);
-  else if(v.canDiscard&&!p.canDiscard&&!v.over)Haptic.buzz(1);
 }
 // ---- Quick reactions: anyone can send a short emoji or line that pops up over their name card.
 const REACTS=['👏','😂','😮','😭','🔥','Hurry up!','Nice hand!','Good game!'];
@@ -1728,7 +1703,6 @@ function showReact(v){
   else if(e)b.textContent=`${v.players[x.seat]} ${x.r}`;
   if(onPlate)hop(plate.querySelector('.pa'),'wig');
   b.style.left=Math.max(60,Math.min(innerWidth-60,L))+'px';b.style.top=T+'px';document.body.append(b);setTimeout(()=>b.remove(),2500);
-  if(x.r==='Hurry up!'&&x.seat!==v.me&&v.canDiscard)Haptic.buzz(1);
 }
 $('#gReact').onclick=e=>{
   e.stopPropagation();let t=$('#reactTray');if(t){t.remove();return}
