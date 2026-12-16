@@ -189,6 +189,8 @@ body.ingame{background:radial-gradient(120% 90% at 50% 38%,var(--bg1) 0%,var(--b
 .hand{display:flex;flex-wrap:nowrap;gap:2px;justify-content:center;padding:8px 6px 12px;background:linear-gradient(rgba(6,14,34,.1),rgba(6,14,34,.78))}
 .hand .mt{flex:none;width:calc((100% - 12px - 13*2px - 8px)/14);max-width:52px}
 .hand .mt.drawn{margin-left:8px}
+@media (orientation:portrait) and (max-width:500px){   /* phones upright: the status line always takes two lines' room, so the bar (and the table under it) never changes height between turns */
+ .gbar #gInfo{line-height:1.25;height:2.5em;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;align-content:center}}
 @media (orientation:portrait) and (max-width:500px){   /* phones upright: your hand in two rows of 7, 40px tiles */
  .hand{flex-wrap:wrap;justify-content:flex-start;gap:5px 3px;padding:6px calc((100vw - 298px)/2) 10px}
  .hand .mt{width:40px;max-width:none}.hand .mt.drawn{margin-left:0}}
@@ -485,7 +487,7 @@ body.ingame #homeBg{display:none}
   <div class="board" id="board" aria-label="Table">
     <canvas id="cv"></canvas><div id="plates"></div>
     <div class="gbar"><span id="gInfo"></span><span class="gtools"><button id="gReact" class="link" aria-label="Quick reaction">😀</button><button id="gMute" class="link mute" aria-label="Mute sounds"></button><button id="gMenu" class="link">Settings</button><button id="gLeave" class="link">Leave</button></span></div>
-    <div class="menu" id="menu" hidden><h3>Table</h3><div class="sw" id="swTable"></div><h3>Tile backs</h3><div class="sw" id="swBack"></div><h3>Tile faces</h3><div class="seg" id="faceSeg"></div><h3>Hand</h3><div class="sortrow"><label class="switch"><input type="checkbox" id="sortOn"><span class="track"></span>Sort my tiles</label></div><div class="sortrow"><label class="switch"><input type="checkbox" id="idxOn"><span class="track"></span>Corner numbers on tiles</label></div><div class="sortrow"><label class="switch"><input type="checkbox" id="readyOn"><span class="track"></span>Show tiles I am waiting on</label></div><div class="sortrow"><label class="switch"><input type="checkbox" id="dragOn"><span class="track"></span>Drag tiles to rearrange my hand</label></div><h3 class="landOnly">Table angle (landscape)</h3><div class="seg landOnly" id="tiltSeg"></div><h3 class="hostOnly">Rules</h3><button id="gRules" class="alt hostOnly" style="width:100%;padding:10px">Table rules</button><h3 id="gPlayersH" hidden>Players</h3><div id="gPlayers" class="plist" hidden></div><h3>Sound</h3><div class="sortrow"><label class="switch"><input type="checkbox" id="sfxOn"><span class="track"></span>Sound effects</label></div><div class="sortrow"><label class="switch"><input type="checkbox" id="hapOn"><span class="track"></span>Vibration</label></div><div class="sortrow"><label class="switch"><input type="checkbox" id="musOn"><span class="track"></span>Background music</label></div><div class="musrow" id="musRow"><span>🔈</span><input type="range" id="musVol" min="0" max="1" step="0.05"><span>🔊</span></div><div class="musnow" id="musNow"></div><small style="opacity:.55">App version 90</small><small id="sortHint" hidden>Sorting is off: new tiles go on the end.</small></div>
+    <div class="menu" id="menu" hidden><h3>Table</h3><div class="sw" id="swTable"></div><h3>Tile backs</h3><div class="sw" id="swBack"></div><h3>Tile faces</h3><div class="seg" id="faceSeg"></div><h3>Hand</h3><div class="sortrow"><label class="switch"><input type="checkbox" id="sortOn"><span class="track"></span>Sort my tiles</label></div><div class="sortrow"><label class="switch"><input type="checkbox" id="idxOn"><span class="track"></span>Corner numbers on tiles</label></div><div class="sortrow"><label class="switch"><input type="checkbox" id="readyOn"><span class="track"></span>Show tiles I am waiting on</label></div><div class="sortrow"><label class="switch"><input type="checkbox" id="dragOn"><span class="track"></span>Drag tiles to rearrange my hand</label></div><h3 class="landOnly">Table angle (landscape)</h3><div class="seg landOnly" id="tiltSeg"></div><h3 class="hostOnly">Rules</h3><button id="gRules" class="alt hostOnly" style="width:100%;padding:10px">Table rules</button><h3 id="gPlayersH" hidden>Players</h3><div id="gPlayers" class="plist" hidden></div><h3>Sound</h3><div class="sortrow"><label class="switch"><input type="checkbox" id="sfxOn"><span class="track"></span>Sound effects</label></div><div class="sortrow"><label class="switch"><input type="checkbox" id="hapOn"><span class="track"></span>Vibration</label></div><div class="sortrow"><label class="switch"><input type="checkbox" id="musOn"><span class="track"></span>Background music</label></div><div class="musrow" id="musRow"><span>🔈</span><input type="range" id="musVol" min="0" max="1" step="0.05"><span>🔊</span></div><div class="musnow" id="musNow"></div><small style="opacity:.55">App version 91</small><small id="sortHint" hidden>Sorting is off: new tiles go on the end.</small></div>
     <div id="reveal" class="reveal" hidden></div><div id="myMelds" class="mymelds"></div><div id="ready" class="ready" hidden></div><div id="acts" class="acts" hidden></div><div id="rollBox" class="rollbox" hidden></div><div id="sideMelds" class="sidemelds" hidden aria-label="Other players' sets"></div><div id="seenTag" class="seentag" hidden></div><div id="call" class="call" hidden></div>
     <div class="side">
       <p class="status" id="gStatus" role="status"></p>
@@ -500,13 +502,13 @@ body.ingame #homeBg{display:none}
 </main>
 
 <script src="https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js"></script>
-<script src="three.min.js?v=90"></script>
-<script src="scoring.js?v=90"></script>
-<script src="engine.js?v=90"></script>
-<script src="glyphs.js?v=90"></script>
-<script src="tiles.js?v=90"></script>
-<script src="tiles_bold.js?v=90"></script>
-<script src="board.js?v=90"></script>
+<script src="three.min.js?v=91"></script>
+<script src="scoring.js?v=91"></script>
+<script src="engine.js?v=91"></script>
+<script src="glyphs.js?v=91"></script>
+<script src="tiles.js?v=91"></script>
+<script src="tiles_bold.js?v=91"></script>
+<script src="board.js?v=91"></script>
 <script>
 const $=s=>document.querySelector(s);
 const WINDS=[['東','East'],['南','South'],['西','West'],['北','North']];
