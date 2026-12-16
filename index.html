@@ -459,7 +459,7 @@ body.ingame #homeBg{display:none}
   <div class="board" id="board" aria-label="Table">
     <canvas id="cv"></canvas><div id="plates"></div>
     <div class="gbar"><span id="gInfo"></span><span class="gtools"><button id="gReact" class="link" aria-label="Quick reaction">😀</button><button id="gMute" class="link mute" aria-label="Mute sounds"></button><button id="gMenu" class="link">Settings</button><button id="gLeave" class="link">Leave</button></span></div>
-    <div class="menu" id="menu" hidden><h3>Table</h3><div class="sw" id="swTable"></div><h3>Tile backs</h3><div class="sw" id="swBack"></div><h3>Tile faces</h3><div class="seg" id="faceSeg"></div><h3>Hand</h3><div class="sortrow"><label class="switch"><input type="checkbox" id="sortOn"><span class="track"></span>Sort my tiles</label></div><div class="sortrow"><label class="switch"><input type="checkbox" id="idxOn"><span class="track"></span>Corner numbers on tiles</label></div><div class="sortrow"><label class="switch"><input type="checkbox" id="readyOn"><span class="track"></span>Show tiles I am waiting on</label></div><div class="sortrow"><label class="switch"><input type="checkbox" id="dragOn"><span class="track"></span>Drag tiles to rearrange my hand</label></div><h3 class="landOnly">Table angle (landscape)</h3><div class="seg landOnly" id="tiltSeg"></div><h3 class="hostOnly">Rules</h3><button id="gRules" class="alt hostOnly" style="width:100%;padding:10px">Table rules</button><h3>Sound</h3><div class="sortrow"><label class="switch"><input type="checkbox" id="sfxOn"><span class="track"></span>Sound effects</label></div><div class="sortrow"><label class="switch"><input type="checkbox" id="hapOn"><span class="track"></span>Vibration</label></div><div class="sortrow"><label class="switch"><input type="checkbox" id="musOn"><span class="track"></span>Background music</label></div><div class="musrow" id="musRow"><span>🔈</span><input type="range" id="musVol" min="0" max="1" step="0.05"><span>🔊</span></div><div class="musnow" id="musNow"></div><small style="opacity:.55">App version 79</small><small id="sortHint" hidden>Sorting is off: new tiles go on the end.</small></div>
+    <div class="menu" id="menu" hidden><h3>Table</h3><div class="sw" id="swTable"></div><h3>Tile backs</h3><div class="sw" id="swBack"></div><h3>Tile faces</h3><div class="seg" id="faceSeg"></div><h3>Hand</h3><div class="sortrow"><label class="switch"><input type="checkbox" id="sortOn"><span class="track"></span>Sort my tiles</label></div><div class="sortrow"><label class="switch"><input type="checkbox" id="idxOn"><span class="track"></span>Corner numbers on tiles</label></div><div class="sortrow"><label class="switch"><input type="checkbox" id="readyOn"><span class="track"></span>Show tiles I am waiting on</label></div><div class="sortrow"><label class="switch"><input type="checkbox" id="dragOn"><span class="track"></span>Drag tiles to rearrange my hand</label></div><h3 class="landOnly">Table angle (landscape)</h3><div class="seg landOnly" id="tiltSeg"></div><h3 class="hostOnly">Rules</h3><button id="gRules" class="alt hostOnly" style="width:100%;padding:10px">Table rules</button><h3>Sound</h3><div class="sortrow"><label class="switch"><input type="checkbox" id="sfxOn"><span class="track"></span>Sound effects</label></div><div class="sortrow"><label class="switch"><input type="checkbox" id="hapOn"><span class="track"></span>Vibration</label></div><div class="sortrow"><label class="switch"><input type="checkbox" id="musOn"><span class="track"></span>Background music</label></div><div class="musrow" id="musRow"><span>🔈</span><input type="range" id="musVol" min="0" max="1" step="0.05"><span>🔊</span></div><div class="musnow" id="musNow"></div><small style="opacity:.55">App version 80</small><small id="sortHint" hidden>Sorting is off: new tiles go on the end.</small></div>
     <div id="reveal" class="reveal" hidden></div><div id="myMelds" class="mymelds"></div><div id="ready" class="ready" hidden></div><div id="acts" class="acts" hidden></div><div id="rollBox" class="rollbox" hidden></div><div id="seenTag" class="seentag" hidden></div><div id="call" class="call" hidden></div>
     <div class="side">
       <p class="status" id="gStatus" role="status"></p>
@@ -474,13 +474,13 @@ body.ingame #homeBg{display:none}
 </main>
 
 <script src="https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js"></script>
-<script src="three.min.js?v=79"></script>
-<script src="scoring.js?v=79"></script>
-<script src="engine.js?v=79"></script>
-<script src="glyphs.js?v=79"></script>
-<script src="tiles.js?v=79"></script>
-<script src="tiles_bold.js?v=79"></script>
-<script src="board.js?v=79"></script>
+<script src="three.min.js?v=80"></script>
+<script src="scoring.js?v=80"></script>
+<script src="engine.js?v=80"></script>
+<script src="glyphs.js?v=80"></script>
+<script src="tiles.js?v=80"></script>
+<script src="tiles_bold.js?v=80"></script>
+<script src="board.js?v=80"></script>
 <script>
 const $=s=>document.querySelector(s);
 const WINDS=[['東','East'],['南','South'],['西','West'],['北','North']];
@@ -1112,9 +1112,12 @@ let dragOn=store.get('drag')==='on';$('#dragOn').checked=dragOn;$('#dragOn').onc
 const curMode=()=>(gv&&gv.fullRules&&gv.fullRules.mode)||(state.rules&&state.rules.mode)||'standard';
 const readyOn=()=>{const m=curMode(),v=store.get('ready_'+m);return v?v==='on':m==='chicken'};
 $('#readyOn').checked=readyOn();$('#readyOn').onchange=e=>{store.set('ready_'+curMode(),e.target.checked?'on':'off');if(gv)renderGame()};
-let idxOn=store.get('idx')==='on';Tiles.setIndex(idxOn);TilesBold.setIndex(idxOn);
+// corner numbers are remembered per game mode too: on by default in Chicken Hands (Standard keeps the old saved choice)
+const idxWant=()=>{const m=curMode(),v=store.get('idx_'+m)||(m==='standard'?store.get('idx'):null);return v?v==='on':m==='chicken'};
+let idxOn=idxWant();Tiles.setIndex(idxOn);TilesBold.setIndex(idxOn);
 $('#idxOn').checked=idxOn;
-$('#idxOn').onchange=e=>{idxOn=e.target.checked;store.set('idx',idxOn?'on':'off');Tiles.setIndex(idxOn);TilesBold.setIndex(idxOn);if(gv)renderGame();Board.refreshFaces()};
+const syncIdx=()=>{const w=idxWant();$('#idxOn').checked=w;if(w===idxOn)return false;idxOn=w;Tiles.setIndex(w);TilesBold.setIndex(w);Board.refreshFaces();return true};
+$('#idxOn').onchange=e=>{store.set('idx_'+curMode(),e.target.checked?'on':'off');syncIdx();if(gv)renderGame()};
 $('#sortOn').checked=sortOn;
 $('#sortOn').onchange=e=>{
   sortOn=e.target.checked;store.set('sort',sortOn?'on':'off');
@@ -1161,7 +1164,7 @@ $('#sortOn').onchange=e=>{
   hand.addEventListener('pointerup',end);hand.addEventListener('pointercancel',end);
 })();
 
-function renderGame(){
+function renderGame(){syncIdx();
   const v=gv;if(!v)return;
   const myTurn=v.canDiscard;
   const wt=v.claim?v.claim.waiting.filter(s=>s!==v.me).map(s=>v.players[s]):[];
@@ -1686,7 +1689,7 @@ function buildSwatches(){
 const TILTS=[['Top-down',30],['Balanced',38],['Low',48]];let tiltSel=+store.get('tiltL')||38;
 function drawTilt(){const d=$('#tiltSeg');d.replaceChildren(...TILTS.map(([n,v])=>{const b=el('button',null,n);b.setAttribute('aria-pressed',String(v===tiltSel));b.onclick=()=>{tiltSel=v;store.set('tiltL',String(v));Board.setTilt(v);drawTilt()};return b}))}
 drawTilt();Board.setTilt(tiltSel);
-$('#gMenu').onclick=e=>{e.stopPropagation();$('#readyOn').checked=readyOn();document.querySelectorAll('#menu .hostOnly').forEach(x=>x.hidden=!isHost);$('#menu').hidden=!$('#menu').hidden};
+$('#gMenu').onclick=e=>{e.stopPropagation();$('#readyOn').checked=readyOn();syncIdx();document.querySelectorAll('#menu .hostOnly').forEach(x=>x.hidden=!isHost);$('#menu').hidden=!$('#menu').hidden};
 $('#gRules').onclick=()=>{$('#menu').hidden=true;openRules()};   // only the host sees this in a game
 $('#menu').onclick=e=>e.stopPropagation();
 document.addEventListener('click',e=>{if(!$('#menu').hidden&&!e.target.closest('#menu'))$('#menu').hidden=true});
