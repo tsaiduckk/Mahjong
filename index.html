@@ -126,6 +126,10 @@ body.ingame{background:radial-gradient(120% 90% at 50% 38%,var(--bg1) 0%,var(--b
 .rulesbox .rl>.t{display:flex;justify-content:space-between;align-items:center;gap:10px}
 .rulesbox .rl small{opacity:.65;font-size:12px;line-height:1.35}
 .rulesbox .seg button{min-height:38px}
+.seat .sacts{margin-left:auto;display:flex;flex-direction:column;align-items:flex-end;gap:2px}.seat .sacts .link{padding:2px 0;color:#2f5a44}.seat .sacts .link.kick{color:#8a4a45}
+.seat .kick{font-size:13px;white-space:nowrap;color:#8a5a55}.seat .kick.armed{color:#b8433a;font-weight:700}.plist .armed{color:#fff;background:#b03a3a}
+.plist{display:grid;gap:6px}.plist .prow{display:flex;align-items:center;justify-content:space-between;gap:8px}.plist .prow button{padding:6px 10px;font-size:13px}
+.seatpick{width:100%;padding:14px;font-size:17px;text-align:left}
 .rulesbox input[type=number]{width:100%;font-size:16px;padding:8px 6px;text-align:center;border-radius:8px}
 .rulesbox .slide{display:flex;flex-direction:column;gap:6px;width:100%}.rulesbox .slide b{font:600 13px system-ui;color:#ffd878}.rulesbox .slide input{width:100%;accent-color:#f0c75e}
 .rulesbox .grid{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
@@ -459,7 +463,7 @@ body.ingame #homeBg{display:none}
   <div class="board" id="board" aria-label="Table">
     <canvas id="cv"></canvas><div id="plates"></div>
     <div class="gbar"><span id="gInfo"></span><span class="gtools"><button id="gReact" class="link" aria-label="Quick reaction">😀</button><button id="gMute" class="link mute" aria-label="Mute sounds"></button><button id="gMenu" class="link">Settings</button><button id="gLeave" class="link">Leave</button></span></div>
-    <div class="menu" id="menu" hidden><h3>Table</h3><div class="sw" id="swTable"></div><h3>Tile backs</h3><div class="sw" id="swBack"></div><h3>Tile faces</h3><div class="seg" id="faceSeg"></div><h3>Hand</h3><div class="sortrow"><label class="switch"><input type="checkbox" id="sortOn"><span class="track"></span>Sort my tiles</label></div><div class="sortrow"><label class="switch"><input type="checkbox" id="idxOn"><span class="track"></span>Corner numbers on tiles</label></div><div class="sortrow"><label class="switch"><input type="checkbox" id="readyOn"><span class="track"></span>Show tiles I am waiting on</label></div><div class="sortrow"><label class="switch"><input type="checkbox" id="dragOn"><span class="track"></span>Drag tiles to rearrange my hand</label></div><h3 class="landOnly">Table angle (landscape)</h3><div class="seg landOnly" id="tiltSeg"></div><h3 class="hostOnly">Rules</h3><button id="gRules" class="alt hostOnly" style="width:100%;padding:10px">Table rules</button><h3>Sound</h3><div class="sortrow"><label class="switch"><input type="checkbox" id="sfxOn"><span class="track"></span>Sound effects</label></div><div class="sortrow"><label class="switch"><input type="checkbox" id="hapOn"><span class="track"></span>Vibration</label></div><div class="sortrow"><label class="switch"><input type="checkbox" id="musOn"><span class="track"></span>Background music</label></div><div class="musrow" id="musRow"><span>🔈</span><input type="range" id="musVol" min="0" max="1" step="0.05"><span>🔊</span></div><div class="musnow" id="musNow"></div><small style="opacity:.55">App version 80</small><small id="sortHint" hidden>Sorting is off: new tiles go on the end.</small></div>
+    <div class="menu" id="menu" hidden><h3>Table</h3><div class="sw" id="swTable"></div><h3>Tile backs</h3><div class="sw" id="swBack"></div><h3>Tile faces</h3><div class="seg" id="faceSeg"></div><h3>Hand</h3><div class="sortrow"><label class="switch"><input type="checkbox" id="sortOn"><span class="track"></span>Sort my tiles</label></div><div class="sortrow"><label class="switch"><input type="checkbox" id="idxOn"><span class="track"></span>Corner numbers on tiles</label></div><div class="sortrow"><label class="switch"><input type="checkbox" id="readyOn"><span class="track"></span>Show tiles I am waiting on</label></div><div class="sortrow"><label class="switch"><input type="checkbox" id="dragOn"><span class="track"></span>Drag tiles to rearrange my hand</label></div><h3 class="landOnly">Table angle (landscape)</h3><div class="seg landOnly" id="tiltSeg"></div><h3 class="hostOnly">Rules</h3><button id="gRules" class="alt hostOnly" style="width:100%;padding:10px">Table rules</button><h3 id="gPlayersH" hidden>Players</h3><div id="gPlayers" class="plist" hidden></div><h3>Sound</h3><div class="sortrow"><label class="switch"><input type="checkbox" id="sfxOn"><span class="track"></span>Sound effects</label></div><div class="sortrow"><label class="switch"><input type="checkbox" id="hapOn"><span class="track"></span>Vibration</label></div><div class="sortrow"><label class="switch"><input type="checkbox" id="musOn"><span class="track"></span>Background music</label></div><div class="musrow" id="musRow"><span>🔈</span><input type="range" id="musVol" min="0" max="1" step="0.05"><span>🔊</span></div><div class="musnow" id="musNow"></div><small style="opacity:.55">App version 81</small><small id="sortHint" hidden>Sorting is off: new tiles go on the end.</small></div>
     <div id="reveal" class="reveal" hidden></div><div id="myMelds" class="mymelds"></div><div id="ready" class="ready" hidden></div><div id="acts" class="acts" hidden></div><div id="rollBox" class="rollbox" hidden></div><div id="seenTag" class="seentag" hidden></div><div id="call" class="call" hidden></div>
     <div class="side">
       <p class="status" id="gStatus" role="status"></p>
@@ -474,19 +478,23 @@ body.ingame #homeBg{display:none}
 </main>
 
 <script src="https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js"></script>
-<script src="three.min.js?v=80"></script>
-<script src="scoring.js?v=80"></script>
-<script src="engine.js?v=80"></script>
-<script src="glyphs.js?v=80"></script>
-<script src="tiles.js?v=80"></script>
-<script src="tiles_bold.js?v=80"></script>
-<script src="board.js?v=80"></script>
+<script src="three.min.js?v=81"></script>
+<script src="scoring.js?v=81"></script>
+<script src="engine.js?v=81"></script>
+<script src="glyphs.js?v=81"></script>
+<script src="tiles.js?v=81"></script>
+<script src="tiles_bold.js?v=81"></script>
+<script src="board.js?v=81"></script>
 <script>
 const $=s=>document.querySelector(s);
 const WINDS=[['東','East'],['南','South'],['西','West'],['北','North']];
 const LETTERS='ABCDEFGHJKMNPQRSTUVWXYZ', PREFIX='hkmj-';
 const store={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
 let cid=(()=>{try{let v=sessionStorage.getItem('cid');if(!v){v=Math.random().toString(36).slice(2,10);sessionStorage.setItem('cid',v)}return v}catch(e){return Math.random().toString(36).slice(2,10)}})();
+const OWN=cid;   // this tab's own id; cid may switch to a seat this phone held at a table before
+// the seat this phone had at each table, for 12 hours, so opening the invite link again puts you back in it
+const seatMem={get(c){try{const m=JSON.parse(store.get('seatMem')||'{}')[c];return m&&Date.now()-m.t<12*3600e3?m.cid:null}catch(e){return null}},
+  set(c,v){try{const m=JSON.parse(store.get('seatMem')||'{}');for(const k in m)if(Date.now()-m[k].t>12*3600e3)delete m[k];if(v)m[c]={cid:v,t:Date.now()};else delete m[c];store.set('seatMem',JSON.stringify(m))}catch(e){}}};
 const CFG={config:{iceServers:[{urls:'stun:stun.l.google.com:19302'},{urls:'stun:stun1.l.google.com:19302'},{urls:'stun:global.stun.twilio.com:3478'},{urls:'stun:stun.cloudflare.com:3478'}]}};
 if(window.PEER_CFG)Object.assign(CFG,window.PEER_CFG);   // lets a local test server stand in for the public one
 // Relay (TURN) for networks that block direct phone-to-phone links, such as some cellular carriers and VPNs.
@@ -542,8 +550,8 @@ async function keepAwake(){if(wake&&!wake.released)return;try{wake=await navigat
 document.addEventListener('visibilitychange',()=>{if($('#home').hidden&&document.visibilityState==='visible')keepAwake();if(document.hidden&&isHost){clearTimeout(saveT);saveNow()}});
 addEventListener('pagehide',()=>{if(isHost){clearTimeout(saveT);saveNow()}});
 
-function reset(){try{peer&&peer.destroy()}catch(e){}peer=hostConn=null;conns=[];isHost=false;practice=false;clearTimeout(botT);clearTimeout(claimT);clearTimeout(turnT);clearTimeout(saveT);state={players:[]};game=gv=selected=null;curHid=null;claimRef=turnKey=null;seenEvt=0;seenReact=null;seenKong=null;handOrder=[];earlyPick=null;try{wake&&wake.release()}catch(e){}}
-function leave(m){clearTimeout(reT);netBar('');reset();show('home');err(m||'');store.set('lastTable','');showRejoin()}
+function reset(){const p0=peer;peer=hostConn=null;try{p0&&p0.destroy()}catch(e){}conns=[];isHost=false;practice=false;clearTimeout(botT);clearTimeout(claimT);clearTimeout(turnT);clearTimeout(saveT);state={players:[]};game=gv=selected=null;curHid=null;claimRef=turnKey=null;seenEvt=0;seenReact=null;seenKong=null;handOrder=[];earlyPick=null;try{wake&&wake.release()}catch(e){}}
+function leave(m){reset();clearTimeout(reT);netBar('');show('home');err(m||'');store.set('lastTable','');showRejoin()}
 
 function createTable(name,restore,tries=0){
   err('');code=restore?restore.code:Array.from({length:4},()=>LETTERS[Math.random()*LETTERS.length|0]).join('');
@@ -559,11 +567,20 @@ function createTable(name,restore,tries=0){
   peer.on('disconnected',()=>{try{peer.reconnect()}catch(e){}});
   peer.on('connection',c=>{
     c.on('data',d=>{c.seen=Date.now();if(d.t==='hb')return;if(d.t==='discard'){hostDiscard(c.cid,d.id);return}if(d.t==='act'){hostAct(c.cid,d);return}if(d.t==='react'){hostReact(c.cid,d.r);return}if(d.t!=='hello')return;
-      const known=state.players.find(p=>p.cid===d.cid);
-      if(!known&&(state.players.length>=4||game)){c.send({t:'full'});setTimeout(()=>c.close(),300);return}
-      const back=!!(known&&known.away);if(known){known.name=d.name;known.avatar=d.avatar||known.avatar;known.away=false}else state.players.push({cid:d.cid,name:d.name,avatar:d.avatar||botAvatar()});
+      if(banned.has(d.cid)){c.send({t:'kicked'});setTimeout(()=>c.close(),300);return}
+      let known=state.players.find(p=>p.cid===d.cid&&!p.bot);
+      if(known&&!known.away){const live=conns.find(x=>x!==c&&x.cid===d.cid&&x.open&&Date.now()-(x.seen||0)<6000);
+        if(live&&live.own&&d.own&&live.own!==d.own){c.send({t:'busy'});return}}   // another tab or phone is using that seat right now
+      if(!known&&game){   // a game is on: offer the seats being played for someone who dropped
+        const away=state.players.filter(p=>p.away&&!p.bot),nm=String(d.name||'').trim().toLowerCase(),same=away.filter(p=>p.name.trim().toLowerCase()===nm);
+        if(!away.length)c.send({t:'inprogress'});
+        else if(same.length===1)c.send({t:'seat',cid:same[0].cid});
+        else c.send({t:'pick',seats:away.map(p=>({cid:p.cid,name:p.name,avatar:p.avatar||''}))});
+        return}
+      if(!known&&state.players.length>=4){c.send({t:'full'});setTimeout(()=>c.close(),300);return}
+      const back=!!(known&&known.away),was=known&&known.name;c.own=d.own;if(known){known.name=d.name;known.avatar=d.avatar||known.avatar;known.away=false}else state.players.push({cid:d.cid,name:d.name,avatar:d.avatar||botAvatar()});
       c.cid=d.cid;c.seen=Date.now();const olds=conns.filter(x=>x.cid===d.cid&&x!==c);conns=conns.filter(x=>x.cid!==d.cid);conns.push(c);olds.forEach(o=>{try{o.close()}catch(e){}});
-      if(game){if(back)note(known.name+' is back.');sendGame()}else broadcast()});
+      if(game){if(back)note(was&&was!==known.name?known.name+' took over '+was+'’s seat.':known.name+' is back.');sendGame()}else broadcast()});
     c.on('close',()=>dropConn(c));
   });
   peer.on('error',e=>{
@@ -579,7 +596,7 @@ setInterval(()=>{
     conns.slice().forEach(c=>{if(c.open)try{c.send({t:'hb'})}catch(e){}
       if(c.cid&&c.seen&&now-c.seen>9000){try{c.close()}catch(e){}dropConn(c)}})}
   else if(hostConn&&hostConn.open){try{hostConn.send({t:'hb'})}catch(e){}
-    if(hostConn.seen&&Date.now()-hostConn.seen>9000){const hc=hostConn;hostConn=null;try{hc.close()}catch(e){}scheduleRejoin(myName0())}}
+    if(hostConn.seen&&!hostConn.wait&&Date.now()-hostConn.seen>9000){const hc=hostConn;hostConn=null;try{hc.close()}catch(e){}scheduleRejoin(myName0())}}
 },2500);
 // a short message every player sees on the table
 function note(m){if(game){game.note={n:((game.note&&game.note.n)||0)+1,m}}toast(m)}
@@ -596,9 +613,9 @@ function saveHost(){if(!isHost)return;clearTimeout(saveT);saveT=setTimeout(saveN
 function saveNow(){if(!isHost)return;try{store.set('hostSave',JSON.stringify({code,cid,practice,state:{players:state.players,rules:state.rules,final:state.final},game,t:Date.now()}))}catch(e){}}
 function broadcast(){conns.forEach(c=>c.open&&c.send({t:'state',code,players:state.players,notice:state.notice||'',rules:state.rules,final:state.final||null,host:hostCid()}));render();saveHost()}
 
-let reT=0,tries=0,everOpen=false;
+let reT=0,tries=0,everOpen=false,ipTries=0;
 function joinTable(name,c,isRejoin){
-  err('');code=c;everOpen=false;tries=0;peer=new Peer(undefined,CFG);let brokerOk=false;
+  err('');code=c;if(!isRejoin){const m=seatMem.get(c);cid=m||OWN}ipTries=0;everOpen=false;tries=0;peer=new Peer(undefined,CFG);let brokerOk=false;
   store.set('lastTable',JSON.stringify({code:c,cid,host:false,t:Date.now()}));
   const timer=setTimeout(()=>{if(!everOpen&&!isRejoin)leave(brokerOk?"Found the table but couldn't connect to it directly. Try turning off any VPN, or switch between Wi-Fi and cellular.":"Couldn't reach the connection service. Check your internet and try again.")},12000);
   if(isRejoin)netBar('Rejoining table '+c+'…');
@@ -610,9 +627,17 @@ function joinTable(name,c,isRejoin){
 }
 function connectHost(name,onOpen){
   const hc=peer.connect(PREFIX+code,{reliable:true});hostConn=hc;
-  hc.on('open',()=>{hc.seen=Date.now();everOpen=true;tries=0;netBar('');onOpen&&onOpen();hc.send({t:'hello',cid,name,avatar:myAvatar})});
+  const hello=()=>{if(hostConn===hc&&hc.open)hc.send({t:'hello',cid,own:OWN,name,avatar:myAvatar})};
+  hc.on('open',()=>{hc.seen=Date.now();everOpen=true;tries=0;netBar('');onOpen&&onOpen();hello()});
   hc.on('data',d=>{hc.seen=Date.now();if(d.t==='hb')return;
-    if(d.t==='full')leave('That table is full.');
+    if(d.t==='full'){leave('That table is full.');return}
+    if(d.t==='kicked'){seatMem.set(code,null);leave('The host removed you from this table.');return}
+    if(d.t==='busy'){cid=OWN;hello();return}   // that seat is in use on another phone or tab: join as yourself
+    if(d.t==='seat'){cid=d.cid;hc.wait=false;hello();return}   // your seat, found by your name
+    if(d.t==='pick'){hc.wait=true;netBar('');pickSeat(d.seats,s=>{cid=s;hc.wait=false;hello()});return}
+    if(d.t==='inprogress'){hc.wait=true;if(++ipTries>5){leave('This game is in progress and every seat is taken. Ask the host to let you in when the game ends.');return}
+      netBar('This game is in progress. Waiting for a seat to free up…');setTimeout(hello,3000);return}
+    if((d.t==='state'||d.t==='game')&&hc.wait!==0){hc.wait=0;seatMem.set(code,cid);store.set('lastTable',JSON.stringify({code,cid,host:false,t:Date.now()}));netBar('')}
     if(d.t==='handover'){if(d.to===cid){takeOver(d);return}state.host=d.to;const np=state.players.find(x=>x.cid===d.to);netBar(`${np?np.name:'Another player'} is the new host. Reconnecting…`);render();return}
     if(d.t==='state'){state=d;gv=null;selected=null;show('table');keepAwake();render()}
     if(d.t==='game')showGame(d.v)});
@@ -662,7 +687,9 @@ function render(){
         const sel=el('select','lvl');sel.setAttribute('aria-label',p.name+' difficulty');
         [['easy','Easy'],['normal','Normal'],['hard','Hard']].forEach(([v,t])=>{const o=el('option',null,t);o.value=v;if((p.level||'normal')===v)o.selected=true;sel.append(o)});
         sel.disabled=!isHost;sel.onchange=()=>{p.level=sel.value;broadcast()};extra.push(sel)}
-      else if(isHost&&!practice&&p.cid!==cid&&!p.away){const b=el('button','link mkhost'+(armedHost===p.cid?' armed':''),armedHost===p.cid?'Tap to confirm':'Make host');b.onclick=()=>handOver(p);extra.push(b)}}
+      else if(isHost&&!practice&&p.cid!==cid){const acts=el('div','sacts');
+        if(!p.away){const b=el('button','link mkhost'+(armedHost===p.cid?' armed':''),armedHost===p.cid?'Tap to confirm':'Make host');b.onclick=()=>handOver(p);acts.append(b)}
+        const k=el('button','link kick'+(armedKick===p.cid?' armed':''),armedKick===p.cid?'Tap to confirm':'Remove');k.onclick=()=>kick(p);acts.append(k);extra.push(acts)}}
     else who.append(el('b',null,'Open seat'),el('small',null,en));
     li.append(el('span','wind',glyph),who,...extra);return li}));
   renderQuick();
@@ -702,7 +729,32 @@ function renderQuick(){
 const hostCid=()=>state.host||(state.players[0]&&state.players[0].cid);
 // ---- handing the table to another player (lobby only). The table code belongs to the host's connection, so the old host
 // lets it go, the new host takes it over, and everyone else (the old host included) reconnects to it automatically.
-let armedHost=null;
+let armedHost=null,armedKick=null;const banned=new Set();
+// removing a player: in the lobby they leave the table; in a game their seat goes to a bot (chips stay with the seat)
+function kick(p){
+  if(!isHost||!p||p.bot||p.cid===cid)return;
+  if(armedKick!==p.cid){armedKick=p.cid;render();if(gv)fillPlayers();setTimeout(()=>{if(armedKick===p.cid){armedKick=null;render();if(gv)fillPlayers()}},3000);return}
+  armedKick=null;banned.add(p.cid);
+  conns.filter(x=>x.cid===p.cid).forEach(x=>{try{x.send({t:'kicked'})}catch(e){}setTimeout(()=>{try{x.close()}catch(e){}},300)});
+  conns=conns.filter(x=>x.cid!==p.cid);
+  if(game){const i=game.cids.indexOf(p.cid);p.bot=true;p.away=false;p.level=Score.normRules(game.G.rules).botLevel;if(i>=0&&game.botLevels)game.botLevels[i]=p.level;
+    note(p.name+'’s seat is now played by a bot.');sendGame();fillPlayers()}
+  else{state.players=state.players.filter(x=>x.cid!==p.cid);broadcast()}
+}
+function fillPlayers(){   // the host's in-game list of people they can hand to a bot
+  const box=$('#gPlayers');if(!box)return;const ps=isHost&&game?state.players.filter(p=>!p.bot&&p.cid!==cid):[];
+  box.hidden=$('#gPlayersH').hidden=!ps.length;
+  box.replaceChildren(...ps.map(p=>{const r=el('div','prow'),b=el('button','alt'+(armedKick===p.cid?' armed':''),armedKick===p.cid?'Tap to confirm':'Give seat to a bot');b.onclick=()=>kick(p);
+    r.append(el('span',null,(p.avatar?p.avatar+' ':'')+p.name+(p.away?' (away)':'')),b);return r}));
+}
+// joining a game in progress: pick which empty-handed seat is yours
+function pickSeat(seats,done){
+  const box=$('#rulesBox');box.className='rulesbox';const inn=el('div','in');
+  inn.append(el('h2',null,'Which seat is yours?'),el('p',null,'This game is in progress. These seats are being played automatically until their player comes back.'));
+  seats.forEach(s=>{const b=el('button','alt seatpick',(s.avatar?s.avatar+' ':'')+s.name+'’s seat');b.onclick=()=>{box.hidden=true;done(s.cid)};inn.append(b)});
+  const x=el('button','link','Cancel');x.onclick=()=>{box.hidden=true;leave('')};inn.append(x);
+  box.replaceChildren(inn);box.hidden=false;
+}
 function handOver(p){
   if(!isHost||game)return;
   if(armedHost!==p.cid){armedHost=p.cid;render();setTimeout(()=>{if(armedHost===p.cid){armedHost=null;render()}},3000);return}
@@ -1689,7 +1741,7 @@ function buildSwatches(){
 const TILTS=[['Top-down',30],['Balanced',38],['Low',48]];let tiltSel=+store.get('tiltL')||38;
 function drawTilt(){const d=$('#tiltSeg');d.replaceChildren(...TILTS.map(([n,v])=>{const b=el('button',null,n);b.setAttribute('aria-pressed',String(v===tiltSel));b.onclick=()=>{tiltSel=v;store.set('tiltL',String(v));Board.setTilt(v);drawTilt()};return b}))}
 drawTilt();Board.setTilt(tiltSel);
-$('#gMenu').onclick=e=>{e.stopPropagation();$('#readyOn').checked=readyOn();syncIdx();document.querySelectorAll('#menu .hostOnly').forEach(x=>x.hidden=!isHost);$('#menu').hidden=!$('#menu').hidden};
+$('#gMenu').onclick=e=>{e.stopPropagation();$('#readyOn').checked=readyOn();syncIdx();document.querySelectorAll('#menu .hostOnly').forEach(x=>x.hidden=!isHost);fillPlayers();$('#menu').hidden=!$('#menu').hidden};
 $('#gRules').onclick=()=>{$('#menu').hidden=true;openRules()};   // only the host sees this in a game
 $('#menu').onclick=e=>e.stopPropagation();
 document.addEventListener('click',e=>{if(!$('#menu').hidden&&!e.target.closest('#menu'))$('#menu').hidden=true});
