@@ -116,6 +116,14 @@ body.ingame{background:radial-gradient(120% 90% at 50% 38%,var(--bg1) 0%,var(--b
 @media (orientation:landscape) and (max-height:500px),(orientation:portrait) and (max-width:500px){   /* phones, either way up: 70% of the original size */
  .cbadge{gap:5.6px;padding:3.5px 8.4px 3.5px 3.5px;border-radius:9.8px}.cbadge .zh{font-size:19.6px;width:28px;height:28px;border-radius:7px}
  .cbadge b{font-size:13.3px}.cbadge .tl .mt{width:15.4px}}
+/* upright phones: the zoomed-in table crops the side hands, so each player's called sets and flowers are shown at their side of the screen */
+.sidemelds{display:none}
+@media (orientation:portrait) and (max-width:500px){
+ .sidemelds{display:block}
+ .sm{position:fixed;z-index:3;pointer-events:none;display:flex;gap:4px;align-items:center;background:rgba(8,16,38,.72);border:1px solid rgba(160,180,230,.25);border-radius:7px;padding:3px}
+ .sm.left,.sm.right{flex-direction:column}.sm .g{display:flex;gap:1px}.sm.left .g,.sm.right .g{flex-direction:column}
+ .sm .mt{width:var(--tw,17px);box-shadow:0 0 0 1px rgba(40,30,10,.55)}.sm .fl .mt{width:calc(var(--tw,17px)*.8)}
+ .sm .mt.bk{background:var(--back,#dba04a);box-shadow:inset 0 0 0 1px rgba(255,255,255,.35),0 0 0 1px rgba(40,30,10,.55)}}
 @keyframes cbIn{0%{opacity:0;transform:scale(.6)}9%{opacity:1;transform:scale(1.08)}15%{transform:scale(1)}86%{opacity:1}100%{opacity:0}}
 .plate.called{border-color:var(--cc)!important;box-shadow:0 0 0 2px var(--cc),0 0 18px 4px var(--cg)!important;transition:box-shadow .3s}
 .plate .ct{font:800 14px/1 var(--serif,serif);color:#fff;background:var(--cc);border-radius:6px;padding:3px 5px;margin-left:2px}
@@ -477,8 +485,8 @@ body.ingame #homeBg{display:none}
   <div class="board" id="board" aria-label="Table">
     <canvas id="cv"></canvas><div id="plates"></div>
     <div class="gbar"><span id="gInfo"></span><span class="gtools"><button id="gReact" class="link" aria-label="Quick reaction">😀</button><button id="gMute" class="link mute" aria-label="Mute sounds"></button><button id="gMenu" class="link">Settings</button><button id="gLeave" class="link">Leave</button></span></div>
-    <div class="menu" id="menu" hidden><h3>Table</h3><div class="sw" id="swTable"></div><h3>Tile backs</h3><div class="sw" id="swBack"></div><h3>Tile faces</h3><div class="seg" id="faceSeg"></div><h3>Hand</h3><div class="sortrow"><label class="switch"><input type="checkbox" id="sortOn"><span class="track"></span>Sort my tiles</label></div><div class="sortrow"><label class="switch"><input type="checkbox" id="idxOn"><span class="track"></span>Corner numbers on tiles</label></div><div class="sortrow"><label class="switch"><input type="checkbox" id="readyOn"><span class="track"></span>Show tiles I am waiting on</label></div><div class="sortrow"><label class="switch"><input type="checkbox" id="dragOn"><span class="track"></span>Drag tiles to rearrange my hand</label></div><h3 class="landOnly">Table angle (landscape)</h3><div class="seg landOnly" id="tiltSeg"></div><h3 class="hostOnly">Rules</h3><button id="gRules" class="alt hostOnly" style="width:100%;padding:10px">Table rules</button><h3 id="gPlayersH" hidden>Players</h3><div id="gPlayers" class="plist" hidden></div><h3>Sound</h3><div class="sortrow"><label class="switch"><input type="checkbox" id="sfxOn"><span class="track"></span>Sound effects</label></div><div class="sortrow"><label class="switch"><input type="checkbox" id="hapOn"><span class="track"></span>Vibration</label></div><div class="sortrow"><label class="switch"><input type="checkbox" id="musOn"><span class="track"></span>Background music</label></div><div class="musrow" id="musRow"><span>🔈</span><input type="range" id="musVol" min="0" max="1" step="0.05"><span>🔊</span></div><div class="musnow" id="musNow"></div><small style="opacity:.55">App version 89</small><small id="sortHint" hidden>Sorting is off: new tiles go on the end.</small></div>
-    <div id="reveal" class="reveal" hidden></div><div id="myMelds" class="mymelds"></div><div id="ready" class="ready" hidden></div><div id="acts" class="acts" hidden></div><div id="rollBox" class="rollbox" hidden></div><div id="seenTag" class="seentag" hidden></div><div id="call" class="call" hidden></div>
+    <div class="menu" id="menu" hidden><h3>Table</h3><div class="sw" id="swTable"></div><h3>Tile backs</h3><div class="sw" id="swBack"></div><h3>Tile faces</h3><div class="seg" id="faceSeg"></div><h3>Hand</h3><div class="sortrow"><label class="switch"><input type="checkbox" id="sortOn"><span class="track"></span>Sort my tiles</label></div><div class="sortrow"><label class="switch"><input type="checkbox" id="idxOn"><span class="track"></span>Corner numbers on tiles</label></div><div class="sortrow"><label class="switch"><input type="checkbox" id="readyOn"><span class="track"></span>Show tiles I am waiting on</label></div><div class="sortrow"><label class="switch"><input type="checkbox" id="dragOn"><span class="track"></span>Drag tiles to rearrange my hand</label></div><h3 class="landOnly">Table angle (landscape)</h3><div class="seg landOnly" id="tiltSeg"></div><h3 class="hostOnly">Rules</h3><button id="gRules" class="alt hostOnly" style="width:100%;padding:10px">Table rules</button><h3 id="gPlayersH" hidden>Players</h3><div id="gPlayers" class="plist" hidden></div><h3>Sound</h3><div class="sortrow"><label class="switch"><input type="checkbox" id="sfxOn"><span class="track"></span>Sound effects</label></div><div class="sortrow"><label class="switch"><input type="checkbox" id="hapOn"><span class="track"></span>Vibration</label></div><div class="sortrow"><label class="switch"><input type="checkbox" id="musOn"><span class="track"></span>Background music</label></div><div class="musrow" id="musRow"><span>🔈</span><input type="range" id="musVol" min="0" max="1" step="0.05"><span>🔊</span></div><div class="musnow" id="musNow"></div><small style="opacity:.55">App version 90</small><small id="sortHint" hidden>Sorting is off: new tiles go on the end.</small></div>
+    <div id="reveal" class="reveal" hidden></div><div id="myMelds" class="mymelds"></div><div id="ready" class="ready" hidden></div><div id="acts" class="acts" hidden></div><div id="rollBox" class="rollbox" hidden></div><div id="sideMelds" class="sidemelds" hidden aria-label="Other players' sets"></div><div id="seenTag" class="seentag" hidden></div><div id="call" class="call" hidden></div>
     <div class="side">
       <p class="status" id="gStatus" role="status"></p>
       <div class="gactions">
@@ -492,13 +500,13 @@ body.ingame #homeBg{display:none}
 </main>
 
 <script src="https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js"></script>
-<script src="three.min.js?v=89"></script>
-<script src="scoring.js?v=89"></script>
-<script src="engine.js?v=89"></script>
-<script src="glyphs.js?v=89"></script>
-<script src="tiles.js?v=89"></script>
-<script src="tiles_bold.js?v=89"></script>
-<script src="board.js?v=89"></script>
+<script src="three.min.js?v=90"></script>
+<script src="scoring.js?v=90"></script>
+<script src="engine.js?v=90"></script>
+<script src="glyphs.js?v=90"></script>
+<script src="tiles.js?v=90"></script>
+<script src="tiles_bold.js?v=90"></script>
+<script src="board.js?v=90"></script>
 <script>
 const $=s=>document.querySelector(s);
 const WINDS=[['東','East'],['南','South'],['西','West'],['北','North']];
@@ -1230,13 +1238,37 @@ $('#sortOn').onchange=e=>{
   hand.addEventListener('pointerup',end);hand.addEventListener('pointercancel',end);
 })();
 
+const SIDE_MQ=matchMedia('(orientation:portrait) and (max-width:500px)');
+function renderSideMelds(v){
+  const box=$('#sideMelds');if(!box)return;
+  if(!v||!SIDE_MQ.matches){box.hidden=true;box.dataset.key='';return}
+  box.hidden=false;
+  const seats={left:(v.me+3)%4,across:(v.me+2)%4,right:(v.me+1)%4};
+  const key=JSON.stringify([v.me,v.melds,v.flowers,innerWidth,innerHeight,$('#board').getBoundingClientRect().top|0]);
+  if(box.dataset.key===key)return;box.dataset.key=key;box.replaceChildren();
+  const bd=$('#board').getBoundingClientRect(),W=innerWidth;
+  for(const [side,s] of Object.entries(seats)){
+    const ms=v.melds[s]||[],fl=v.flowers[s]||[];if(!ms.length&&!fl.length)continue;
+    const st=el('div','sm '+side);
+    ms.forEach(m=>{const g=el('span','g');(m.tiles||[]).forEach(t=>g.append(t.k==null?el('span','mt bk'):Tiles.el({id:-1,k:t.k})));st.append(g)});
+    if(fl.length){const g=el('span','g fl');fl.forEach(t=>g.append(Tiles.el({id:-1,k:t.k})));st.append(g)}
+    box.append(st);
+    // the side strips live between the name cards at the top and yours at the bottom
+    const tops=[seats.left,seats.across].map(x=>plateOf(v,x)).filter(Boolean).map(p=>p.getBoundingClientRect().bottom),mine=plateOf(v,v.me);
+    const y0=(tops.length?Math.max(...tops):bd.top)+8,y1=(mine?mine.getBoundingClientRect().top:bd.bottom)-8;
+    const vert=side!=='across',room=vert?y1-y0:W-16,size=()=>vert?st.offsetHeight:st.offsetWidth;
+    if(size()>room)st.style.setProperty('--tw',Math.max(8,17*room/size())+'px');   // lots of sets: shrink to fit
+    if(vert){st.style.top=Math.max(y0,Math.min(y1-st.offsetHeight,(y0+y1)/2-st.offsetHeight/2-20))+'px';if(side==='left')st.style.left='4px';else st.style.right='4px'}
+    else{const p=plateOf(v,s),top=p?p.getBoundingClientRect().bottom+6:bd.top+6;st.style.top=top+'px';st.style.left=(W-st.offsetWidth)/2+'px'}
+  }
+}
 function renderGame(){syncIdx();
   const v=gv;if(!v)return;
   const myTurn=v.canDiscard;
   const wt=v.claim?v.claim.waiting.filter(s=>s!==v.me).map(s=>v.players[s]):[];
   $('#gInfo').textContent=`${WINDS[v.wind][1]} round`+(wt.length&&!v.over?` · waiting for ${wt.join(', ')}`:'');
 
-  Board.update(v);Board.fit();
+  Board.update(v);Board.fit();renderSideMelds(v);
 
   // your hand: sorted, with the tile you just drew set apart at the end
   const btn=(t,drawn)=>{
@@ -1741,6 +1773,7 @@ function showCall(v){
   const p=plateOf(v,seat),W=innerWidth,H=innerHeight,bw=b.offsetWidth,bh=b.offsetHeight;
   if(p){const r=p.getBoundingClientRect();let x=r.left+r.width/2-bw/2,y=r.bottom+8;
     if(seat===v.me){x=r.left;y=r.top-bh-8}   // your own call: always above your card, so it never covers your tiles
+    else if(r.top>H/2)y=r.top-bh-8;   // a card down by your hand (upright phones): above it too
     else if(y+bh>H-8)y=r.top-bh-8;
     b.style.left=Math.max(8,Math.min(W-bw-8,x))+'px';b.style.top=Math.max(8,y)+'px'}
   else{b.style.left=(W-bw)/2+'px';b.style.top=(H*.36)+'px'}
@@ -1775,7 +1808,7 @@ function applyLook(){
   {const F=FACE_LOOK[faceId];document.documentElement.style.setProperty('--face',F.bg);Tiles.setFace(F.iv);TilesBold.setFace(F.iv)}
   const felt=tableId==='custom'?tableC:(TABLES.find(x=>x.id===tableId)||TABLES[0]).c;
   const back=backId==='custom'?backC:(BACKS.find(x=>x.id===backId)||BACKS[0]).c,st=document.documentElement.style;
-  st.setProperty('--bg1',shade(felt,1.25));st.setProperty('--bg2',shade(felt,.68));st.setProperty('--bg3',shade(felt,.34));st.setProperty('--edge',shade(back,.62));
+  st.setProperty('--bg1',shade(felt,1.25));st.setProperty('--bg2',shade(felt,.68));st.setProperty('--bg3',shade(felt,.34));st.setProperty('--edge',shade(back,.62));st.setProperty('--back',back);
   Board.setTheme({felt,back,face:faceId});
   $('#swTable').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.id===tableId));
   $('#swBack').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.id===backId));
