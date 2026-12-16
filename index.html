@@ -109,6 +109,13 @@ body.ingame{background:radial-gradient(120% 90% at 50% 38%,var(--bg1) 0%,var(--b
 .call{position:absolute;z-index:6;left:50%;top:36%;transform:translate(-50%,-50%);text-align:center;pointer-events:none;animation:pop 1.3s ease-out forwards}
 .call b{display:block;font:800 54px/1 var(--serif,serif);color:#ffd878;text-shadow:0 3px 12px rgba(0,0,0,.7)}
 .call span{display:block;margin-top:4px;font:700 16px system-ui,sans-serif;color:#fff;text-shadow:0 2px 8px rgba(0,0,0,.8)}
+.cbadge{position:fixed;z-index:40;pointer-events:none;display:flex;align-items:center;gap:8px;padding:5px 12px 5px 5px;border-radius:14px;color:#fff;border:2px solid #fff;background:var(--cc);box-shadow:0 6px 18px rgba(0,0,0,.55);white-space:nowrap;animation:cbIn 2.2s ease-out forwards}
+.cbadge .zh{font:800 28px/1 var(--serif,serif);width:40px;height:40px;display:grid;place-items:center;background:rgba(0,0,0,.22);border-radius:10px}
+.cbadge b{font:900 19px system-ui,sans-serif;text-shadow:0 1px 2px rgba(0,0,0,.3)}
+.cbadge .tl{display:flex;gap:2px}.cbadge .tl .mt{width:22px;box-shadow:0 0 0 1px rgba(40,30,10,.55)}
+@keyframes cbIn{0%{opacity:0;transform:scale(.6)}9%{opacity:1;transform:scale(1.08)}15%{transform:scale(1)}86%{opacity:1}100%{opacity:0}}
+.plate.called{border-color:var(--cc)!important;box-shadow:0 0 0 2px var(--cc),0 0 18px 4px var(--cg)!important;transition:box-shadow .3s}
+.plate .ct{font:800 14px/1 var(--serif,serif);color:#fff;background:var(--cc);border-radius:6px;padding:3px 5px;margin-left:2px}
 @keyframes pop{0%{opacity:0;transform:translate(-50%,-50%) scale(.6)}15%{opacity:1;transform:translate(-50%,-50%) scale(1.08)}30%{transform:translate(-50%,-50%) scale(1)}80%{opacity:1}100%{opacity:0}}
 .reveal{position:absolute;z-index:4;top:44px;left:50%;transform:translateX(-50%);width:min(470px,calc(100% - 16px));padding:10px 12px;border-radius:14px;background:rgba(8,16,38,.9);border:1px solid rgba(140,165,225,.3);display:grid;gap:8px}
 .reveal[hidden]{display:none}
@@ -464,7 +471,7 @@ body.ingame #homeBg{display:none}
   <div class="board" id="board" aria-label="Table">
     <canvas id="cv"></canvas><div id="plates"></div>
     <div class="gbar"><span id="gInfo"></span><span class="gtools"><button id="gReact" class="link" aria-label="Quick reaction">😀</button><button id="gMute" class="link mute" aria-label="Mute sounds"></button><button id="gMenu" class="link">Settings</button><button id="gLeave" class="link">Leave</button></span></div>
-    <div class="menu" id="menu" hidden><h3>Table</h3><div class="sw" id="swTable"></div><h3>Tile backs</h3><div class="sw" id="swBack"></div><h3>Tile faces</h3><div class="seg" id="faceSeg"></div><h3>Hand</h3><div class="sortrow"><label class="switch"><input type="checkbox" id="sortOn"><span class="track"></span>Sort my tiles</label></div><div class="sortrow"><label class="switch"><input type="checkbox" id="idxOn"><span class="track"></span>Corner numbers on tiles</label></div><div class="sortrow"><label class="switch"><input type="checkbox" id="readyOn"><span class="track"></span>Show tiles I am waiting on</label></div><div class="sortrow"><label class="switch"><input type="checkbox" id="dragOn"><span class="track"></span>Drag tiles to rearrange my hand</label></div><h3 class="landOnly">Table angle (landscape)</h3><div class="seg landOnly" id="tiltSeg"></div><h3 class="hostOnly">Rules</h3><button id="gRules" class="alt hostOnly" style="width:100%;padding:10px">Table rules</button><h3 id="gPlayersH" hidden>Players</h3><div id="gPlayers" class="plist" hidden></div><h3>Sound</h3><div class="sortrow"><label class="switch"><input type="checkbox" id="sfxOn"><span class="track"></span>Sound effects</label></div><div class="sortrow"><label class="switch"><input type="checkbox" id="hapOn"><span class="track"></span>Vibration</label></div><div class="sortrow"><label class="switch"><input type="checkbox" id="musOn"><span class="track"></span>Background music</label></div><div class="musrow" id="musRow"><span>🔈</span><input type="range" id="musVol" min="0" max="1" step="0.05"><span>🔊</span></div><div class="musnow" id="musNow"></div><small style="opacity:.55">App version 83</small><small id="sortHint" hidden>Sorting is off: new tiles go on the end.</small></div>
+    <div class="menu" id="menu" hidden><h3>Table</h3><div class="sw" id="swTable"></div><h3>Tile backs</h3><div class="sw" id="swBack"></div><h3>Tile faces</h3><div class="seg" id="faceSeg"></div><h3>Hand</h3><div class="sortrow"><label class="switch"><input type="checkbox" id="sortOn"><span class="track"></span>Sort my tiles</label></div><div class="sortrow"><label class="switch"><input type="checkbox" id="idxOn"><span class="track"></span>Corner numbers on tiles</label></div><div class="sortrow"><label class="switch"><input type="checkbox" id="readyOn"><span class="track"></span>Show tiles I am waiting on</label></div><div class="sortrow"><label class="switch"><input type="checkbox" id="dragOn"><span class="track"></span>Drag tiles to rearrange my hand</label></div><h3 class="landOnly">Table angle (landscape)</h3><div class="seg landOnly" id="tiltSeg"></div><h3 class="hostOnly">Rules</h3><button id="gRules" class="alt hostOnly" style="width:100%;padding:10px">Table rules</button><h3 id="gPlayersH" hidden>Players</h3><div id="gPlayers" class="plist" hidden></div><h3>Sound</h3><div class="sortrow"><label class="switch"><input type="checkbox" id="sfxOn"><span class="track"></span>Sound effects</label></div><div class="sortrow"><label class="switch"><input type="checkbox" id="hapOn"><span class="track"></span>Vibration</label></div><div class="sortrow"><label class="switch"><input type="checkbox" id="musOn"><span class="track"></span>Background music</label></div><div class="musrow" id="musRow"><span>🔈</span><input type="range" id="musVol" min="0" max="1" step="0.05"><span>🔊</span></div><div class="musnow" id="musNow"></div><small style="opacity:.55">App version 84</small><small id="sortHint" hidden>Sorting is off: new tiles go on the end.</small></div>
     <div id="reveal" class="reveal" hidden></div><div id="myMelds" class="mymelds"></div><div id="ready" class="ready" hidden></div><div id="acts" class="acts" hidden></div><div id="rollBox" class="rollbox" hidden></div><div id="seenTag" class="seentag" hidden></div><div id="call" class="call" hidden></div>
     <div class="side">
       <p class="status" id="gStatus" role="status"></p>
@@ -479,13 +486,13 @@ body.ingame #homeBg{display:none}
 </main>
 
 <script src="https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js"></script>
-<script src="three.min.js?v=83"></script>
-<script src="scoring.js?v=83"></script>
-<script src="engine.js?v=83"></script>
-<script src="glyphs.js?v=83"></script>
-<script src="tiles.js?v=83"></script>
-<script src="tiles_bold.js?v=83"></script>
-<script src="board.js?v=83"></script>
+<script src="three.min.js?v=84"></script>
+<script src="scoring.js?v=84"></script>
+<script src="engine.js?v=84"></script>
+<script src="glyphs.js?v=84"></script>
+<script src="tiles.js?v=84"></script>
+<script src="tiles_bold.js?v=84"></script>
+<script src="board.js?v=84"></script>
 <script>
 const $=s=>document.querySelector(s);
 const WINDS=[['東','East'],['南','South'],['西','West'],['北','North']];
@@ -1697,11 +1704,49 @@ function kongToast(v){
   const g=k.d[k.seat];toast(`${v.players[k.seat]} collects ${g} for the kong`+(k.how==='exposed'?` from ${v.players[k.d.findIndex(x=>x<0)]}`:' from everyone'));
 }
 let seenEvt=0;
+// ---- Calls from a discard: a badge pops out at the caller's name card (colour per call, with the tiles they took),
+// their card glows, and a small tag stays on it until the next player has had their turn.
+const CALL_CLR={chi:['#2fa866','rgba(47,168,102,.8)'],pung:['#3d7fe6','rgba(61,127,230,.8)'],kong:['#9150d6','rgba(145,80,214,.8)'],win:['#e0a11f','rgba(224,161,31,.85)']};
+let callTag=null,callGlow=null;
+function calledTiles(v,seat,act){   // the set they just made: the one that is new or changed since the last view
+  if(act==='win')return null;
+  const now=v.melds[seat]||[],was=(showCall.pm&&showCall.pm[seat])||[];
+  const m=now.find((x,i)=>!was[i]||JSON.stringify(was[i])!==JSON.stringify(x))||now[now.length-1];
+  if(!m||!m.tiles||m.tiles.some(t=>t.k==null))return null;
+  return m.tiles.map(t=>t.k).sort((a,b)=>a-b);
+}
 function showCall(v){
+  const pm=showCall.pm;showCall.pm=v.melds;
+  if(callTag&&(callTag.hid!==v.hid||v.over))callTag=null;
+  if(callTag&&v.turn!==callTag.turn){callTag.turn=v.turn;if(++callTag.moves>=2)callTag=null}
+  markCaller(v);
   if(!v.evt)return;if($('#cele')){seenEvt=v.evt.n;return}if(v.evt.n===seenEvt)return;
   const first=seenEvt===0&&v.evt.n===0;seenEvt=v.evt.n;if(first||!v.evt.act||!ACT_TXT[v.evt.act])return;
-  const c=$('#call');c.hidden=false;c.innerHTML='';const b=el('b',null,ACT_TXT[v.evt.act][0]),s=el('span',null,`${v.players[v.evt.seat]} · ${ACT_TXT[v.evt.act][1]}`);c.append(b,s);
-  c.style.animation='none';void c.offsetWidth;c.style.animation='';clearTimeout(showCall.t);showCall.t=setTimeout(()=>{c.hidden=true},1400);
+  const act=v.evt.act,seat=v.evt.seat,[clr,glow]=CALL_CLR[act];
+  showCall.pm=pm;const tiles=calledTiles(v,seat,act);showCall.pm=v.melds;
+  callTag={seat,act,hid:v.hid,turn:v.turn,moves:0};callGlow={seat,act,until:Date.now()+2200};markCaller(v);
+  setTimeout(()=>{if(gv)markCaller(gv)},2250);
+  document.querySelectorAll('.cbadge').forEach(x=>x.remove());
+  const b=el('div','cbadge');b.style.setProperty('--cc',clr);
+  b.append(el('span','zh',ACT_TXT[act][0]),el('b',null,ACT_TXT[act][1]));
+  if(tiles){const tl=el('span','tl');tiles.forEach(k=>tl.append(Tiles.el({id:-1,k})));b.append(tl)}
+  b.setAttribute('aria-label',`${v.players[seat]} called ${ACT_TXT[act][1]}`);
+  document.body.append(b);
+  const p=plateOf(v,seat),W=innerWidth,H=innerHeight,bw=b.offsetWidth,bh=b.offsetHeight;
+  if(p){const r=p.getBoundingClientRect();let x=r.left+r.width/2-bw/2,y=r.bottom+8;
+    if(y+bh>H-8)y=r.top-bh-8;   // no room under it (your own card at the bottom): show it above
+    b.style.left=Math.max(8,Math.min(W-bw-8,x))+'px';b.style.top=Math.max(8,y)+'px'}
+  else{b.style.left=(W-bw)/2+'px';b.style.top=(H*.36)+'px'}
+  setTimeout(()=>b.remove(),2300);
+}
+function markCaller(v){
+  const t=callTag,gl=callGlow&&Date.now()<callGlow.until?callGlow:null;
+  [...$('#plates').children].forEach((p,i)=>{const seat=(i+v.me)%4,on=!!(t&&t.seat===seat),glowing=!!(gl&&gl.seat===seat);
+    p.classList.toggle('called',glowing);
+    const src=glowing?gl:on?t:null;if(src){const[c,g]=CALL_CLR[src.act];p.style.setProperty('--cc',c);p.style.setProperty('--cg',g)}
+    let tag=p.querySelector('.ct');
+    if(on){if(!tag){tag=el('span','ct');p.append(tag)}tag.textContent=ACT_TXT[t.act][0]}
+    else if(tag)tag.remove()});
 }
 // ten felts you see on real mahjong tables, plus a custom colour
 const TABLES=[
