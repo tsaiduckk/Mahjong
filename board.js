@@ -6,7 +6,7 @@ const Board = (() => {
   const H = 9 + B / 2;                    // outer half-size of the wall ring (walls lie in a pinwheel)
   const TH = 14;                          // half-size of the table top
   let tiltWide = 38;                   // landscape screens: a lower camera, so the table spreads across the width like Mahjong Soul
-  const TILT = 32;                        // camera angle from straight down; larger = lower camera
+  const TILT_TALL = 20;                   // upright phones: look down more steeply so the table fills the tall screen
   const GAP = 1;                          // tiles in a row are drawn a touch narrower so the joins show
   const DS = 1.15;                        // discard tile scale
   const PLQ = 6 * (A * DS + .03);         // the centre plaque is exactly one row of six discards wide
@@ -250,11 +250,11 @@ const Board = (() => {
     if (wide !== wideMode) { wideMode = wide; if (last && ready) { rebuild(last); built = true; } }
     camera.fov = wide ? 24 : 36;               // landscape: a longer lens, so the far side is not shrunk by perspective
     camera.aspect = w / eh;
-    const tilt = (wide ? tiltWide : TILT) * Math.PI / 180, dir = new THREE.Vector3(0, -Math.sin(tilt), Math.cos(tilt));
-    const hw = w / eh < 0.9 ? 11.8 : 13.6;       // narrow screens crop the side hands rather than shrink the table
+    const tilt = (wide ? tiltWide : TILT_TALL) * Math.PI / 180, dir = new THREE.Vector3(0, -Math.sin(tilt), Math.cos(tilt));
     const pts = (wide
       ? [[-17.2, -7, 0], [17.2, -7, 0], [-17.2, 8, 0], [17.2, 8, 0], [-7.6, 13.6, 1.4], [7.6, 13.6, 1.4], [-5, -9.4, 0], [5, -9.4, 0]]   // the other three hands at the edges, your discards and flowers at the bottom
-      : [[-hw, -11.2, 0], [hw, -11.2, 0], [hw, 13.6, 1.4], [-hw, 13.6, 1.4]]).map(p => new THREE.Vector3(...p));
+      : [[-8.6, -9.2, 0], [8.6, -9.2, 0], [8.6, 10, 0], [-8.6, 10, 0]]   // upright screens: zoomed in so the discards fill the width (side hands are cropped)
+      ).map(p => new THREE.Vector3(...p));
     const target = new THREE.Vector3(), q = new THREE.Vector3();
     let dist = 70;
     camera.up.set(0, 0, 1);
