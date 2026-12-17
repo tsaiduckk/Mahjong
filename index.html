@@ -116,6 +116,38 @@ body.ingame{background:radial-gradient(120% 90% at 50% 38%,var(--bg1) 0%,var(--b
 @media (orientation:landscape) and (max-height:500px),(orientation:portrait) and (max-width:500px){   /* phones, either way up: 70% of the original size */
  .cbadge{gap:5.6px;padding:3.5px 8.4px 3.5px 3.5px;border-radius:9.8px}.cbadge .zh{font-size:19.6px;width:28px;height:28px;border-radius:7px}
  .cbadge b{font-size:13.3px}.cbadge .tl .mt{width:15.4px}}
+/* ---- hand tips 💡 ---- */
+.gtips{width:34px;height:34px;border-radius:50%;background:rgba(242,199,92,.18);border:1.5px solid rgba(242,199,92,.6);font-size:17px;line-height:1;padding:0;margin-right:4px;cursor:pointer;color:inherit}
+.gtips.on{background:#f2c75c;border-color:#fff3cf}.gtips.ready{box-shadow:0 0 0 3px rgba(63,191,127,.75)}
+.tipbox{position:fixed;z-index:34;max-height:calc(100vh - 60px);overflow:auto;-webkit-overflow-scrolling:touch}
+.tipbox.desk{width:300px}.tipbox.land{width:320px;max-height:calc(100vh - 56px)}
+.tcard{background:rgba(10,18,36,.95);border:1px solid rgba(232,190,90,.55);border-radius:14px;box-shadow:0 10px 30px rgba(0,0,0,.55);padding:9px 12px 10px;color:#eef2fb;font:500 12px/1.45 system-ui,-apple-system,sans-serif}
+.tcard h4{margin:0 0 4px;display:flex;align-items:center;gap:8px;font:800 14px system-ui;color:#f2c75c}.tcard h4 small{margin-left:auto;font:600 11px system-ui;color:#9fb0d0}
+.tcard button{box-shadow:none!important;min-height:0;margin:0;border-radius:0;transform:none!important}
+.tcard .tx{background:none;border:0;color:#9fb0d0;font-size:15px;padding:0 0 0 6px;cursor:pointer}
+.trow{display:grid;grid-template-columns:1fr auto;gap:1px 8px;padding:6px 0;border-top:1px solid rgba(255,255,255,.08)}.tcard h4+.trow{border-top:0}
+.trow>b,.tname b{font:700 13px system-ui;color:#eef2fb}.tname{background:none;border:0;padding:0;text-align:left;color:inherit;cursor:pointer}.tname i{font-style:normal;color:#9fb0d0;font-weight:600;margin-left:4px;font-size:12px}
+.tname b{text-decoration:underline dotted rgba(242,199,92,.6);text-underline-offset:3px}
+.trow .fa,.tipstrip .fa{font:800 11.5px system-ui;color:#0b1220;background:#f2c75c;border-radius:999px;padding:2px 8px;align-self:start;white-space:nowrap}
+.fa.ok{background:#3fbf7f;color:#04140b}.fa.dim{background:#3a4866;color:#dbe4f7}.fa.bad{background:#e2574c;color:#fff}
+.trow p{grid-column:1/3;margin:0;color:#c8d3ea}.tbar{grid-column:1/3;height:4px;border-radius:3px;background:rgba(255,255,255,.12);overflow:hidden;margin-top:3px}.tbar i{display:block;height:100%;background:#3fbf7f}
+.tcard .mt,.tipstrip .mt{display:inline-block!important;width:15px!important;vertical-align:-5px;margin:0 1px;box-shadow:0 0 0 1px rgba(40,30,10,.5)}
+.twarn{margin-top:5px;padding:5px 8px;border-radius:8px;background:rgba(226,87,76,.16);color:#ffb3ab;font-weight:600}
+.tmore{background:none;border:0;color:#f2c75c;font:700 12px system-ui;padding:4px 0;cursor:pointer}
+.tdisc{margin-top:5px;padding-top:7px;border-top:1px dashed rgba(242,199,92,.4);font-weight:700;color:#f2c75c}.tdisc span{color:#9fb0d0;font-weight:500}
+.tdisc em{display:block;font-style:normal;font-weight:600;margin-top:3px}.tdisc .safe{color:#8fe0b4}.tdisc .risk{color:#ffb3ab}
+.tnone{margin:4px 0 0;color:#c8d3ea}
+.tipstrip{position:fixed;z-index:34;display:flex;align-items:center;gap:6px;background:rgba(10,18,36,.92);border:1px solid rgba(232,190,90,.55);border-radius:999px;padding:4px 12px 4px 9px;font:600 12.5px system-ui;color:#eef2fb;white-space:nowrap;box-shadow:0 6px 16px rgba(0,0,0,.45);cursor:pointer}
+.tipstrip .more{color:#f2c75c}.tipstrip .twarnd{color:#ffb3ab}
+.tiplegend{position:fixed;z-index:4;display:flex;gap:10px;align-items:center;font:600 11px system-ui;color:#c8d3ea;background:rgba(10,18,36,.85);border-radius:8px;padding:3px 8px;pointer-events:none}
+.tiplegend span{display:flex;align-items:center;gap:4px}.tiplegend i{width:8px;height:8px;border-radius:50%;display:inline-block}.tiplegend .kp{background:#3fbf7f}.tiplegend .of{background:#8893aa}.tiplegend .dc{background:#e2574c}
+#hand .mt.hk,#hand .mt.hoff,#hand .mt.hdc{position:relative}
+#hand .mt.hk::before{content:'';position:absolute;left:50%;top:-7px;width:7px;height:7px;margin-left:-3.5px;border-radius:50%;background:#3fbf7f;box-shadow:0 0 0 1.5px #0b1220}
+#hand .mt.hoff{filter:saturate(.55) brightness(.82)}#hand .mt.hdc{outline:3px solid #e2574c;outline-offset:1px}
+.acts button .adv{display:block;font:600 10.5px/1.25 system-ui;font-style:normal;margin-top:3px;max-width:150px;white-space:normal}.adv .good{color:#9ff0c4}.adv .bad{color:#ffb3ab}
+.reveal .recap{margin-top:8px;font:600 13px system-ui;color:#f2c75c}
+.tipsubs{display:grid;gap:6px;margin:2px 0 6px 18px}.tipsubs .switch{font-size:13px}.tipsoff{margin:0 0 6px;font-size:12px;color:#9fb0d0}
+.hlex{display:flex;flex-wrap:wrap;gap:2px;margin:6px 0 12px}.hlex .mt{width:26px}
 /* upright phones: the zoomed-in table crops the side hands, so each player's called sets and flowers are shown at their side of the screen */
 .sidemelds{display:none}
 @media (orientation:portrait) and (max-width:500px){
@@ -486,9 +518,9 @@ body.ingame #homeBg{display:none}
 <section id="game" hidden>
   <div class="board" id="board" aria-label="Table">
     <canvas id="cv"></canvas><div id="plates"></div>
-    <div class="gbar"><span id="gInfo"></span><span class="gtools"><button id="gReact" class="link" aria-label="Quick reaction">😀</button><button id="gMute" class="link mute" aria-label="Mute sounds"></button><button id="gMenu" class="link">Settings</button><button id="gLeave" class="link">Leave</button></span></div>
-    <div class="menu" id="menu" hidden><h3>Table</h3><div class="sw" id="swTable"></div><h3>Tile backs</h3><div class="sw" id="swBack"></div><h3>Tile faces</h3><div class="seg" id="faceSeg"></div><h3>Hand</h3><div class="sortrow"><label class="switch"><input type="checkbox" id="sortOn"><span class="track"></span>Sort my tiles</label></div><div class="sortrow"><label class="switch"><input type="checkbox" id="idxOn"><span class="track"></span>Corner numbers on tiles</label></div><div class="sortrow"><label class="switch"><input type="checkbox" id="readyOn"><span class="track"></span>Show tiles I am waiting on</label></div><div class="sortrow"><label class="switch"><input type="checkbox" id="dragOn"><span class="track"></span>Drag tiles to rearrange my hand</label></div><h3 class="landOnly">Table angle (landscape)</h3><div class="seg landOnly" id="tiltSeg"></div><h3 class="hostOnly">Rules</h3><button id="gRules" class="alt hostOnly" style="width:100%;padding:10px">Table rules</button><h3 id="gPlayersH" hidden>Players</h3><div id="gPlayers" class="plist" hidden></div><h3>Sound</h3><div class="sortrow"><label class="switch"><input type="checkbox" id="sfxOn"><span class="track"></span>Sound effects</label></div><div class="sortrow"><label class="switch"><input type="checkbox" id="musOn"><span class="track"></span>Background music</label></div><div class="musrow" id="musRow"><span>🔈</span><input type="range" id="musVol" min="0" max="1" step="0.05"><span>🔊</span></div><div class="musnow" id="musNow"></div><small style="opacity:.55">App version 92</small><small id="sortHint" hidden>Sorting is off: new tiles go on the end.</small></div>
-    <div id="reveal" class="reveal" hidden></div><div id="myMelds" class="mymelds"></div><div id="ready" class="ready" hidden></div><div id="acts" class="acts" hidden></div><div id="rollBox" class="rollbox" hidden></div><div id="sideMelds" class="sidemelds" hidden aria-label="Other players' sets"></div><div id="seenTag" class="seentag" hidden></div><div id="call" class="call" hidden></div>
+    <div class="gbar"><span id="gInfo"></span><span class="gtools"><button id="gTips" class="gtips" hidden aria-label="Hand tips" aria-pressed="false">💡</button><button id="gReact" class="link" aria-label="Quick reaction">😀</button><button id="gMute" class="link mute" aria-label="Mute sounds"></button><button id="gMenu" class="link">Settings</button><button id="gLeave" class="link">Leave</button></span></div>
+    <div class="menu" id="menu" hidden><h3>Table</h3><div class="sw" id="swTable"></div><h3>Tile backs</h3><div class="sw" id="swBack"></div><h3>Tile faces</h3><div class="seg" id="faceSeg"></div><h3>Hand</h3><div class="sortrow"><label class="switch"><input type="checkbox" id="sortOn"><span class="track"></span>Sort my tiles</label></div><div class="sortrow"><label class="switch"><input type="checkbox" id="idxOn"><span class="track"></span>Corner numbers on tiles</label></div><div class="sortrow"><label class="switch"><input type="checkbox" id="readyOn"><span class="track"></span>Show tiles I am waiting on</label></div><div class="sortrow"><label class="switch"><input type="checkbox" id="tipsOn"><span class="track"></span>Hand tips 💡</label></div><p class="tipsoff" id="tipsOff" hidden>The host has turned hand tips off for this table.</p><div class="tipsubs" id="tipSubs"><label class="switch"><input type="checkbox" data-tip="call"><span class="track"></span>Advice when I can call</label><label class="switch"><input type="checkbox" data-tip="meter"><span class="track"></span>What a win is worth</label><label class="switch"><input type="checkbox" data-tip="dead"><span class="track"></span>Dead-tile warnings</label><label class="switch"><input type="checkbox" data-tip="safety"><span class="track"></span>Discard safety notes</label><label class="switch"><input type="checkbox" data-tip="recap"><span class="track"></span>After-hand recap</label><label class="switch"><input type="checkbox" data-tip="marks"><span class="track"></span>Marks on my tiles (computer)</label></div><div class="sortrow"><label class="switch"><input type="checkbox" id="dragOn"><span class="track"></span>Drag tiles to rearrange my hand</label></div><h3 class="landOnly">Table angle (landscape)</h3><div class="seg landOnly" id="tiltSeg"></div><h3 class="hostOnly">Rules</h3><button id="gRules" class="alt hostOnly" style="width:100%;padding:10px">Table rules</button><h3 id="gPlayersH" hidden>Players</h3><div id="gPlayers" class="plist" hidden></div><h3>Sound</h3><div class="sortrow"><label class="switch"><input type="checkbox" id="sfxOn"><span class="track"></span>Sound effects</label></div><div class="sortrow"><label class="switch"><input type="checkbox" id="musOn"><span class="track"></span>Background music</label></div><div class="musrow" id="musRow"><span>🔈</span><input type="range" id="musVol" min="0" max="1" step="0.05"><span>🔊</span></div><div class="musnow" id="musNow"></div><small style="opacity:.55">App version 93</small><small id="sortHint" hidden>Sorting is off: new tiles go on the end.</small></div>
+    <div id="reveal" class="reveal" hidden></div><div id="myMelds" class="mymelds"></div><div id="ready" class="ready" hidden></div><div id="acts" class="acts" hidden></div><div id="rollBox" class="rollbox" hidden></div><div id="tipBox" class="tipbox" hidden></div><div id="tipStrip" class="tipstrip" hidden role="button" tabindex="0"></div><div id="tipLegend" class="tiplegend" hidden><span><i class="kp"></i>keep</span><span><i class="of"></i>off-plan</span><span><i class="dc"></i>discard</span></div><div id="sideMelds" class="sidemelds" hidden aria-label="Other players' sets"></div><div id="seenTag" class="seentag" hidden></div><div id="call" class="call" hidden></div>
     <div class="side">
       <p class="status" id="gStatus" role="status"></p>
       <div class="gactions">
@@ -502,13 +534,14 @@ body.ingame #homeBg{display:none}
 </main>
 
 <script src="https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js"></script>
-<script src="three.min.js?v=92"></script>
-<script src="scoring.js?v=92"></script>
-<script src="engine.js?v=92"></script>
-<script src="glyphs.js?v=92"></script>
-<script src="tiles.js?v=92"></script>
-<script src="tiles_bold.js?v=92"></script>
-<script src="board.js?v=92"></script>
+<script src="three.min.js?v=93"></script>
+<script src="scoring.js?v=93"></script>
+<script src="engine.js?v=93"></script>
+<script src="glyphs.js?v=93"></script>
+<script src="tiles.js?v=93"></script>
+<script src="tiles_bold.js?v=93"></script>
+<script src="board.js?v=93"></script>
+<script src="hints.js?v=93"></script>
 <script>
 const $=s=>document.querySelector(s);
 const WINDS=[['東','East'],['南','South'],['西','West'],['北','North']];
@@ -748,7 +781,8 @@ function renderQuick(){
     seg('Min. faan',[[0,'Off'],[1,'1'],[3,'3'],[5,'5']],R.minOn?R.min:0,v=>set(v?{minOn:true,min:v}:{minOn:false}),R.mode==='chicken'),
     seg('Turn timer',[[0,'Off'],[10,'10s'],[20,'20s'],[30,'30s']],R.turnTimer,v=>set({turnTimer:v})),
     seg('Call timer',[[0,'Off'],[5,'5s'],[10,'10s'],[15,'15s']],R.callTimer,v=>set({callTimer:v})),
-    seg('Win tally',[[false,'Off'],[true,'On']],R.tally,v=>set({tally:v})));
+    seg('Win tally',[[false,'Off'],[true,'On']],R.tally,v=>set({tally:v})),
+    seg('Hand tips',[[true,'Allowed'],[false,'Off']],R.tips,v=>set({tips:v})));
 }
 const hostCid=()=>state.host||(state.players[0]&&state.players[0].cid);
 // ---- handing the table to another player (lobby only). The table code belongs to the host's connection, so the old host
@@ -819,7 +853,7 @@ function rulesLine(r){if(!r)return '';r=Score.normRules(r);
   const st=Score.STYLES[r.style].name,tb=r.table==='full'?'all doubles':r.table==='half'?'half doubles':'custom table';
   const parts=[r.mode==='chicken'?'Chicken Hands (any hand wins)':null,st,tb,r.mode==='chicken'?null:r.minOn?r.min+' faan to win':'no minimum',r.capOn?'capped at '+r.cap:'no cap',
     r.callTimer?r.callTimer+' s to call':'no call timer',r.turnTimer?r.turnTimer+' s per turn':'no turn timer',
-    r.firstTo?'first to '+r.firstTo+' wins':{east:'East round only',half:'East + South',full:'all four winds'}[r.length],r.kongPay?'kongs pay':null,r.tally?'win tally':null];
+    r.firstTo?'first to '+r.firstTo+' wins':{east:'East round only',half:'East + South',full:'all four winds'}[r.length],r.kongPay?'kongs pay':null,r.tally?'win tally':null,r.tips?null:'no hand tips'];
   return parts.filter(Boolean).join(' · ')}
 function openRules(){
   const box=$('#rulesBox'),ro=!isHost;let R=Score.normRules(state.rules);box.className='rulesbox'+(ro?' ro':'');
@@ -868,6 +902,7 @@ function openRules(){
     k.push(row(el('label',null,'First to'),seg([[0,'Off'],[3,'3 wins'],[5,'5 wins'],[7,'7 wins'],[10,'10 wins']],R.firstTo,v=>{R.firstTo=v;commit()}),
       note(R.firstTo?`The game ends after the hand in which someone reaches ${R.firstTo} wins, however many rounds that takes. Most wins takes first place.`:'The game ends after the wind rounds below.')));
     k.push(row(sw('Win tally on the name cards',R.tally,v=>{R.tally=v;commit()}),note('A 🏆 count of the hands each player has won this game.')));
+    k.push(row(sw('Allow hand tips 💡',R.tips,v=>{R.tips=v;commit()}),note('Players can turn on tips about their own hand: scoring plans, a suggested discard and call advice. Off means nobody at the table gets them.')));
     if(R.firstTo)k.push(row(note('Game length is not used while First to is on.')));
     else k.push(row(el('label',null,'Game length'),seg([['east','East only'],['half','East + South'],['full','All four winds']],R.length,v=>{R.length=v;commit()}),note({east:'One round: the game ends after the East round (about 4 hands or more).',half:'Half game: East and South rounds (about 8 hands or more).',full:'Full game: East, South, West and North rounds (about 16 hands or more).'}[R.length]+' The dealer keeps the deal while winning, so games can run longer.')));
     k.push(row(sw('Dealer passes the deal when the wall runs out',R.dealerRotatesOnDraw,v=>{R.dealerRotatesOnDraw=v;commit()}),note(R.dealerRotatesOnDraw?'A hand with no winner moves the deal to the next player.':'A hand with no winner is replayed with the same dealer.')));
@@ -1291,7 +1326,7 @@ function renderGame(){syncIdx();
   // your hand is dealt in step with the table; a redraw during the deal picks up where the deal is, rather than starting it again
   {const h=$('#hand'),di=Board.dealInfo(),left=di.hid===v.hid?di.start-performance.now():-1e9;
     if(dealAnim||(h.classList.contains('deal')&&left>-1500)){dealAnim=false;h.style.setProperty('--d0',Math.round(left>-1e8?left:1300)+'ms');h.classList.add('deal');clearTimeout(h._dt);h._dt=setTimeout(()=>h.classList.remove('deal'),Math.max(0,left)+1500)}}
-  renderReady(v);
+  renderReady(v);renderTips(v);
 
   const sel=[...v.hand,v.drawn].find(t=>t&&t.id===selected);
   const lp=v.last&&v.pile.find(t=>t.id===v.last.id),lastTxt=lp?`${lp.seat===v.me?'You':v.players[lp.seat]} discarded ${Tiles.NAMES[lp.k]}. `:'';
@@ -1457,14 +1492,16 @@ function renderActs(v){
   const a=$('#acts');a.replaceChildren();
   const mk=(cls,zh,en,fn,mini)=>{const b=el('button',cls);b.append(el('span',null,zh),el('small',null,en));
     if(mini){const m=el('span','mini');mini.forEach(k=>m.append(Tiles.el({id:-1,k})));b.append(m)}
-    b.onclick=()=>{a.hidden=true;fn()};a.append(b)};
+    b.onclick=()=>{a.hidden=true;fn()};a.append(b);return b};
   if(!v.over&&v.claim&&v.claim.mine){
     const o=v.claim.mine,k=v.claim.tile.k,r=x=>act({a:'resp',r:x});
-    if(o.win)mk('win','食糊','Sik Wu',()=>r({act:'win'}));
+    const btns={};
+    if(o.win)btns.win=mk('win','食糊','Sik Wu',()=>r({act:'win'}));
     if(o.fake!=null)fakeBtn(v,()=>r({act:'fake'}));
-    if(o.kong)mk('','槓','Kong',()=>r({act:'kong'}),[k,k,k,k]);   // every call shows the set it makes
-    if(o.pung)mk('','碰','Pung',()=>r({act:'pung'}),[k,k,k]);
-    (o.chi||[]).forEach(p=>mk('','上','Chi',()=>r({act:'chi',pair:p}),[...p,k].sort((x,y)=>x-y)));
+    if(o.kong)btns.kong=mk('','槓','Kong',()=>r({act:'kong'}),[k,k,k,k]);   // every call shows the set it makes
+    if(o.pung)btns.pung=mk('','碰','Pung',()=>r({act:'pung'}),[k,k,k]);
+    btns.chi=(o.chi||[]).map(p=>mk('','上','Chi',()=>r({act:'chi',pair:p}),[...p,k].sort((x,y)=>x-y)));
+    adviseCalls(v,btns);
     mk('pass','過','Pass',()=>r({act:'pass'}));
     const left=v.claimAt?Math.max(0,v.claimAt-Date.now()):0;
     if(left>0&&v.claimDur){const t=el('div','timer'),i=el('i');t.append(i);a.append(t);
@@ -1489,6 +1526,137 @@ function fakeBtn(v,fn){
   a.append(b);
 }
 // which tiles would complete your hand. With 13 tiles: right now. On your turn: after throwing the raised tile.
+// ---- Hand tips 💡: plans for your own hand, worked out on your own device from what you can see ----
+const TIP_OPTS=['call','meter','dead','safety','recap','marks'];
+const tipsAllowed=v=>!(v&&v.fullRules&&v.fullRules.tips===false);
+const tipsOn=()=>{const m=curMode(),x=store.get('tips_'+m);return x?x==='on':m==='chicken'};   // off in Standard, on in Chicken Hands, remembered per mode
+const tipOpt=n=>{try{return JSON.parse(store.get('tipOpts')||'{}')[n]!==false}catch(e){return true}};
+function setTipOpt(n,on){let o={};try{o=JSON.parse(store.get('tipOpts')||'{}')}catch(e){}o[n]=on;store.set('tipOpts',JSON.stringify(o))}
+const TIP_DEPS={shanten:(c,m)=>shanten(c,m),Score,isWinning:MJ.isWinning};
+const TIP_PORT=matchMedia('(orientation:portrait) and (max-width:500px)'),TIP_LAND=matchMedia('(orientation:landscape) and (max-height:500px)');
+const tipLayout=()=>TIP_PORT.matches?'port':TIP_LAND.matches?'land':'desk';   // phone upright: 💡 card; phone sideways: one-line strip; computer: docked card + tile marks
+let tipOpen=false,tipMore=false,tipHide=false,tipLast=null;
+const tipActive=v=>!!(v&&v.hand&&tipsAllowed(v)&&tipsOn());
+const tipTiles=ks=>ks.map(k=>Tiles.el({id:-1,k},{tag:'span'}));
+function tipBar(d){const b=el('div','tbar'),i=el('i');i.style.width=Math.max(6,100-d*14)+'%';b.append(i);return b}
+function tipPara(...parts){const p=el('p');parts.forEach(x=>p.append(typeof x==='string'?document.createTextNode(x):x));return p}
+function tipCard(info,v,compact,closable){
+  const c=el('div','tcard'),h=el('h4'),chickenMode=v.fullRules&&v.fullRules.mode==='chicken';
+  h.append(el('b',null,'💡 Tips'),el('small',null,info.chicken?(chickenMode?'Chicken Hands · any win counts':'No minimum'):'Table minimum '+info.min+' faan'));
+  if(closable){const x=el('button','tx','✕');x.setAttribute('aria-label','Close tips');x.onclick=e=>{e.stopPropagation();tipOpen=false;renderTips(gv)};h.append(x)}
+  c.append(h);
+  const rows=[],mineK=[...v.hand,...(v.drawn?[v.drawn]:[])].map(t=>t.k).filter(k=>k<34);
+  if(info.meter&&tipOpt('meter')){const mt=info.meter,good=info.chicken||mt.allOk,r=el('div','trow');
+    r.append(el('b',null,'Ready! A win is worth'),el('span','fa '+(good?'ok':mt.someOk?'':'bad'),(mt.lo===mt.hi?mt.lo:mt.lo+'–'+mt.hi)+' faan'+(good?' ✓':'')));
+    if(!good)r.append(tipPara(mt.someOk?(mt.selfOnly?'Only a self-draw reaches the minimum.':'Some of your waits fall short of the minimum.'):`Below the ${info.min}-faan minimum, so winning now would not count. Keep building.`));
+    rows.push(r)}
+  if(info.chicken&&!info.meter){const d=info.baseDist,r=el('div','trow');
+    r.append(el('b',null,'Closest win'),el('span','fa ok',d<=1?'Ready':`${d-1} away`),tipPara(d<=1?'One tile from a win.':`${d-1} tile${d>2?'s':''} from being ready.`),tipBar(d));rows.push(r)}
+  const plans=info.plans.slice(0,compact?1:3),pend=info.adds.filter(a=>a.need&&!a.dead);
+  plans.forEach(p=>{const r=el('div','trow'),nm=el('button','tname');nm.append(el('b',null,p.en),el('i',null,p.zh));nm.title='What is '+p.en+'?';nm.onclick=e=>{e.stopPropagation();tipHelp(p.id)};
+    const ok=p.meets&&!info.chicken;r.append(nm,el('span','fa '+(ok?'ok':p.dist>=4?'dim':''),(info.chicken?'+':'')+p.faan+' faan'+(ok?' ✓':'')));
+    const offs=[...new Set(mineK.filter(k=>!p.keep(k)))].sort((a,b)=>a-b),suit=info.suitName[p.suit];
+    const head=p.id==='mixed'?`Keep ${suit} + honours.`:p.id==='full'?`${suit[0].toUpperCase()+suit.slice(1)} only.`:p.id==='allTrip'?'Turn your pairs into pungs.':p.id==='simples'?'No 1s, 9s or honours.':p.id==='smallDragons'?'Two dragon pungs and a dragon pair.':'';
+    const parts=[head+' '];
+    if(offs.length&&p.id!=='allTrip'&&p.id!=='smallDragons'){parts.push('Let go of ',...tipTiles(offs.slice(0,5)),'. ')}
+    parts.push(p.dist<=0?'Complete!':`${p.dist} tile${p.dist>1?'s':''} away${p.dist>=4?', a long shot':''}.`);
+    if(!info.chicken&&!p.meets)parts.push(` Needs ${info.min-p.est} more faan.`);
+    r.append(tipPara(...parts),tipBar(p.dist));rows.push(r)});
+  if(!compact)pend.slice(0,2).forEach(a=>{const r=el('div','trow');r.append(el('b',null,`+ ${a.label} ${a.zh}`),el('span','fa',`+${a.faan}`),tipPara('You have ',...tipTiles([a.k,a.k]),`. One more: ${a.outs} still unseen.`));rows.push(r)});
+  if(tipOpt('dead'))info.dead.forEach(t=>rows.push(el('div','twarn','⚠ '+t)));
+  const hidden=(info.plans.length-plans.length)+(compact?pend.length:0);
+  if(compact&&hidden>0){const b=el('button','tmore',`${hidden} more idea${hidden>1?'s':''} ›`);b.onclick=e=>{e.stopPropagation();tipMore=true;renderTips(gv)};rows.push(b)}
+  else if(!compact&&tipLayout()==='desk'&&tipMore){const b=el('button','tmore','‹ Fewer');b.onclick=e=>{e.stopPropagation();tipMore=false;renderTips(gv)};rows.push(b)}
+  if(info.discard){const d=el('div','tdisc');d.append('Suggested discard ',...tipTiles([info.discard.k]),el('span',null,' '+info.discard.why));
+    if(tipOpt('safety')){if(info.discard.safe)d.append(el('em','safe',`Safe-ish: ${info.discard.safe}.`));
+      if(info.discard.risk)d.append(el('em','risk',`Careful: ${v.players[info.discard.risk.seat]}'s sets are all ${info.discard.risk.suit}.`))}
+    rows.push(d)}
+  if(!rows.length)rows.push(el('p','tnone','No clear plan yet. Keep pairs and runs together.'));
+  c.append(...rows);return c;
+}
+function tipStripContent(info){
+  const s=[el('span',null,'💡')];
+  if(info.meter&&tipOpt('meter')){const mt=info.meter,good=info.chicken||mt.allOk;s.push(el('span',null,'Ready · win ='),el('span','fa '+(good?'ok':'bad'),(mt.lo===mt.hi?mt.lo:mt.lo+'–'+mt.hi)+(good?' ✓':' short')))}
+  else if(info.chicken&&(!info.top||info.baseDist<=info.top.dist)){s.push(el('span',null,info.baseDist<=1?'One tile from a win':`${info.baseDist-1} tile${info.baseDist>2?'s':''} from ready`))}
+  else if(info.top){const p=info.top,ok=p.meets&&!info.chicken;s.push(el('span',null,p.en),el('span','fa '+(ok?'ok':''),p.faan+' faan'+(ok?' ✓':'')))}
+  else s.push(el('span',null,'No clear plan yet'));
+  if(info.discard)s.push(el('span',null,'drop'),...tipTiles([info.discard.k]));
+  if(tipOpt('dead')&&info.dead.length)s.push(el('span','twarnd','⚠'));
+  s.push(el('b','more',tipOpen?'‹':'›'));
+  return s;
+}
+function renderTips(v){
+  const box=$('#tipBox'),strip=$('#tipStrip'),btn=$('#gTips'),leg=$('#tipLegend');
+  const unmark=()=>document.querySelectorAll('#hand .mt.hk,#hand .mt.hoff,#hand .mt.hdc').forEach(b=>b.classList.remove('hk','hoff','hdc'));
+  const off=()=>{box.hidden=strip.hidden=leg.hidden=true;unmark()};
+  const on=tipActive(v),lay=tipLayout();
+  btn.hidden=!on||lay==='land'||!!(v&&v.over);
+  if(!on||v.over||v.awaitRoll){off();return}
+  let info;
+  try{info=Hints.analyze(v,Score.normRules(v.fullRules||state.rules),TIP_DEPS)}catch(e){console.warn('tips',e);off();return}
+  tipLast={hid:v.hid,info};
+  btn.classList.toggle('ready',!!(info.meter&&tipOpt('meter')));
+  const open=lay==='desk'?!tipHide:tipOpen;btn.classList.toggle('on',open);btn.setAttribute('aria-pressed',String(open));
+  const W=innerWidth,H=innerHeight,pl=plateOf(v,v.me),pr=pl?pl.getBoundingClientRect():null,hr=$('#hand').getBoundingClientRect();
+  const above=Math.min(hr.top||H,pr?pr.top:H);
+  // the strip (phones held sideways)
+  if(lay==='land'){strip.replaceChildren(...tipStripContent(info));strip.hidden=false;
+    strip.style.left=Math.max(6,(W-strip.offsetWidth)/2)+'px';strip.style.top=(above-strip.offsetHeight-8)+'px'}
+  else strip.hidden=true;
+  // the card
+  if(!open){box.hidden=true}
+  else{const compact=lay==='desk'&&!tipMore;box.replaceChildren(tipCard(info,v,compact,lay!=='desk'));box.hidden=false;box.className='tipbox '+lay;
+    if(lay==='port'){box.style.left='8px';box.style.right='8px';box.style.top='';box.style.bottom=(H-above+8)+'px'}
+    else if(lay==='land'){box.style.left='';box.style.right='12px';box.style.bottom='';box.style.top='48px'}
+    else{box.style.left='';box.style.right='16px';box.style.bottom='';box.style.top=Math.max(70,(H-box.offsetHeight)/2-60)+'px'}}
+  // marks on your tiles (computer)
+  unmark();
+  const marks=lay==='desk'&&open&&tipOpt('marks')&&(info.top||info.discard);
+  if(marks){const ks={};[...v.hand,...(v.drawn?[v.drawn]:[])].forEach(t=>ks[t.id]=t.k);
+    document.querySelectorAll('#hand .mt').forEach(b=>{const k=ks[b.dataset.id];if(k==null)return;
+      if(info.discard&&k===info.discard.k)b.classList.add('hdc');else if(info.top&&!info.chicken)b.classList.add(info.top.keep(k)?'hk':'hoff')});
+    leg.hidden=false;leg.style.left=(hr.left+hr.width/2-leg.offsetWidth/2)+'px';leg.style.top=(hr.top-leg.offsetHeight-14)+'px'}
+  else leg.hidden=true;
+}
+$('#gTips').onclick=e=>{e.stopPropagation();if(tipLayout()==='desk')tipHide=!tipHide;else tipOpen=!tipOpen;renderTips(gv)};
+$('#tipStrip').onclick=e=>{e.stopPropagation();tipOpen=!tipOpen;renderTips(gv)};
+$('#tipStrip').onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();$('#tipStrip').click()}};
+addEventListener('resize',()=>{if(gv)renderTips(gv)});
+// "What is Mixed Flush?": the hand list's description and example tiles
+function tipHelp(id){
+  const hd=Score.HANDS[id],hp=Score.HELP[id],box=$('#rulesBox');if(!hd)return;
+  const inn=el('div','in');inn.append(el('h2',null,`${hd.en} ${hd.zh}`),el('p',null,(hp?hp[0]+' ':'')+`Worth ${Score.hv(Score.normRules(gv&&gv.fullRules||state.rules),id)} faan at this table.`));
+  if(hp&&hp[1]){const t=el('div','hlex');hp[1].forEach(k=>t.append(Tiles.el({id:-1,k})));inn.append(t)}
+  const x=el('button','alt','Close');x.onclick=()=>{box.hidden=true};inn.append(x);
+  box.className='rulesbox';box.replaceChildren(inn);box.hidden=false;
+}
+// call advice: a line on each Pung / Chi / Kong / Win button
+function adviseCalls(v,btns){
+  if(!tipActive(v)||!tipOpt('call'))return;
+  let adv;try{adv=Hints.callAdvice(v,Score.normRules(v.fullRules||state.rules),TIP_DEPS)}catch(e){return}
+  let ci=0;
+  adv.forEach(a=>{const b=a.act==='chi'?(btns.chi||[])[ci++]:btns[a.act];if(!b||!a.bits.length)return;
+    const line=el('em','adv');a.bits.forEach((x,i)=>{if(i)line.append(' · ');line.append(el('span',x.bad?'bad':'good',x.t))});b.append(line)});
+}
+// after the hand: how close you were
+function addRecap(box,v,rows){
+  if(!tipActive(v)||!tipOpt('recap')||!tipLast||tipLast.hid!==v.hid)return;
+  const o=v.over;if(o&&(o.winner===v.me||(o.winners||[]).includes(v.me)))return;
+  const i=tipLast.info,p=i.top;
+  const t=i.meter?`💡 You were ready: a win would have been worth ${i.meter.lo===i.meter.hi?i.meter.lo:i.meter.lo+'–'+i.meter.hi} faan.`
+    :p&&p.dist>0?`💡 You were ${p.dist} tile${p.dist>1?'s':''} from ${p.en} (${p.faan} faan).`
+    :`💡 You were ${Math.max(1,i.baseDist)} tile${i.baseDist>1?'s':''} from a win.`;
+  const r=el('div','recap',t);if(rows)rows.push(r);else box.append(r);
+}
+// the tips switches in Settings
+function syncTipMenu(){
+  const allowed=tipsAllowed(gv),on=tipsOn();
+  $('#tipsOn').checked=on&&allowed;$('#tipsOn').disabled=!allowed;$('#tipsOff').hidden=allowed;
+  $('#tipSubs').hidden=!on||!allowed;
+  document.querySelectorAll('#tipSubs input').forEach(i=>{i.checked=tipOpt(i.dataset.tip)});
+}
+$('#tipsOn').onchange=e=>{store.set('tips_'+curMode(),e.target.checked?'on':'off');syncTipMenu();if(gv)renderGame()};
+document.querySelectorAll('#tipSubs input').forEach(i=>i.onchange=()=>{setTipOpt(i.dataset.tip,i.checked);if(gv)renderGame()});
 function waitsOf(tiles,nm){const out=[];for(let k=0;k<34;k++)if(MJ.isWinning([...tiles,{id:-1,k}],nm))out.push(k);return out}
 function renderReady(v){
   const box=$('#ready');
@@ -1521,7 +1689,7 @@ function renderReveal(v){
     if(v.hands){const row=el('div','rr');row.append(el('b',null,v.players[o.seat]));const ht=el('div','rt');v.hands[o.seat].filter(t=>t.k<34).sort((a,b)=>a.k-b.k).forEach(t=>ht.append(Tiles.el(t)));row.append(ht);rows.push(row)}
     box2.replaceChildren(...rows);box2.hidden=false;return}
   if(!v.over||(v.over.type!=='win'&&v.over.type!=='draw')){box.hidden=true;return}
-  if(v.over.type==='draw'){box.className='reveal draw';box.replaceChildren(el('div','rw','Draw. The wall ran out, so nobody wins this hand.'));box.hidden=false;return}
+  if(v.over.type==='draw'){box.className='reveal draw';box.replaceChildren(el('div','rw','Draw. The wall ran out, so nobody wins this hand.'));addRecap(box,v);box.hidden=false;return}
   box.className='reveal';
   if(!v.hands){box.hidden=true;return}
   const w=v.over.winner,ws=v.over.winners||[w];
@@ -1546,6 +1714,7 @@ function renderReveal(v){
     hand.forEach(t=>{const x=Tiles.el(t);if(won&&(t.id===v.over.tile||t.id===-1))x.style.outline='2px solid #f0c75e';ht.append(x)});
     const mt=el('div','rt sp');v.melds[s].forEach(m=>m.tiles.forEach(t=>mt.append(Tiles.el(t))));
     row.append(ht);if(mt.children.length)row.append(mt);rows.push(row)}
+  addRecap(null,v,rows);
   box.replaceChildren(...rows);box.hidden=false;
 }
 // ---- Win celebration: a short moment for the winning hand before the summary. Tap to skip.
@@ -1804,7 +1973,7 @@ function buildSwatches(){
 const TILTS=[['Top-down',30],['Balanced',38],['Low',48]];let tiltSel=+store.get('tiltL')||38;
 function drawTilt(){const d=$('#tiltSeg');d.replaceChildren(...TILTS.map(([n,v])=>{const b=el('button',null,n);b.setAttribute('aria-pressed',String(v===tiltSel));b.onclick=()=>{tiltSel=v;store.set('tiltL',String(v));Board.setTilt(v);drawTilt()};return b}))}
 drawTilt();Board.setTilt(tiltSel);
-$('#gMenu').onclick=e=>{e.stopPropagation();$('#readyOn').checked=readyOn();syncIdx();document.querySelectorAll('#menu .hostOnly').forEach(x=>x.hidden=!isHost);fillPlayers();$('#menu').hidden=!$('#menu').hidden};
+$('#gMenu').onclick=e=>{e.stopPropagation();$('#readyOn').checked=readyOn();syncIdx();syncTipMenu();document.querySelectorAll('#menu .hostOnly').forEach(x=>x.hidden=!isHost);fillPlayers();$('#menu').hidden=!$('#menu').hidden};
 $('#gRules').onclick=()=>{$('#menu').hidden=true;openRules()};   // only the host sees this in a game
 $('#menu').onclick=e=>e.stopPropagation();
 document.addEventListener('click',e=>{if(!$('#menu').hidden&&!e.target.closest('#menu'))$('#menu').hidden=true});

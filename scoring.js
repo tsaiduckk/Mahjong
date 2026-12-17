@@ -146,7 +146,7 @@ const Score = (() => {
     start: [500, 500, 500, 500], kongPay: false, dealerRotatesOnDraw: true,
     discardPay: 'discarder', discMult: 2, selfMult: 1, selfCap: 'hard',
     custom: {}, callTimer: 10,
-    mode: 'standard', firstTo: 0, tally: false, saved: null, length: 'east', multiWin: 'all', kongAmt: 8, botLevel: 'normal', falseWin: false, falsePay: 64, turnTimer: 20,
+    mode: 'standard', firstTo: 0, tally: false, tips: true, saved: null, length: 'east', multiWin: 'all', kongAmt: 8, botLevel: 'normal', falseWin: false, falsePay: 64, turnTimer: 20,
   };
   function normRules(r) {
     const o = Object.assign({}, DEFAULTS, r || {});
@@ -171,6 +171,7 @@ const Score = (() => {
     if (!['standard', 'chicken'].includes(o.mode)) o.mode = 'standard';
     o.firstTo = Math.max(0, Math.min(30, Math.round(+o.firstTo || 0)));   // the game ends when a player reaches this many wins (0 = play the wind rounds)
     o.tally = !!o.tally;
+    o.tips = o.tips !== false;   // the host can turn hand tips off for the whole table
     o.saved = o.saved && typeof o.saved === 'object' ? Object.assign({}, o.saved) : null;   // the Standard settings to bring back after Chicken Hands
     if (o.mode === 'chicken') { o.minOn = false; o.falseWin = false; }   // Chicken Hands: any complete hand wins
     return o;
